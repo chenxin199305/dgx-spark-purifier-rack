@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# Render every STL and the README/detail PNGs from cad/rack.scad.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+OPENSCAD="${OPENSCAD:-/Applications/OpenSCAD.app/Contents/MacOS/OpenSCAD}"
+cd "$ROOT"
+
+if [[ ! -x "$OPENSCAD" ]]; then
+  echo "OpenSCAD not found at $OPENSCAD (set OPENSCAD=...)" >&2
+  exit 1
+fi
+
+mkdir -p stl renders
+
+# Assembly/reference variants plus the print-oriented variants.
+parts=(base base_print module cap caddy caddy_feet caddy_lid caddy_lid_print clip)
+for part in "${parts[@]}"; do
+  echo "==> $part.stl"
+  "$OPENSCAD" -D "part=\"$part\"" -o "stl/$part.stl" \
+    --export-format binstl cad/rack.scad >/dev/null
+done
+
+echo "==> renders/assembly.png"
+"$OPENSCAD" -D 'part="assembly"' --render --imgsize=1800,1350 \
+  --viewall --autocenter --camera=0,0,0,55,0,25,680 \
+  -o renders/assembly.png cad/rack.scad >/dev/null
+
+echo "==> renders/assembly-rear.png"
+"$OPENSCAD" -D 'part="assembly"' --render --imgsize=1800,1350 \
+  --viewall --autocenter --camera=0,0,0,55,0,205,680 \
+  -o renders/assembly-rear.png cad/rack.scad >/dev/null
+
+echo "==> renders/detail-base.png"
+"$OPENSCAD" -D 'part="assembly"' -D 'detail="base"' --render --imgsize=1600,1200 \
+  --viewall --autocenter --camera=0,0,0,55,0,25,520 \
+  -o renders/detail-base.png cad/rack.scad >/dev/null
+
+echo "==> renders/detail-module.png"
+"$OPENSCAD" -D 'part="assembly"' -D 'detail="module"' --render --imgsize=1600,1200 \
+  --viewall --autocenter --camera=0,0,0,55,0,25,460 \
+  -o renders/detail-module.png cad/rack.scad >/dev/null
+
+echo "==> renders/detail-caddy.png"
+"$OPENSCAD" -D 'part="assembly"' -D 'detail="caddy"' --render --imgsize=1600,1200 \
+  --viewall --autocenter --camera=0,0,0,55,0,205,620 \
+  -o renders/detail-caddy.png cad/rack.scad >/dev/null
+
+echo "==> stl/check_gauge.stl"
+"$OPENSCAD" -D 'part="check"' -o stl/check_gauge.stl \
+  --export-format binstl cad/rack.scad >/dev/null
+
+echo "Done. STLs in stl/, renders in renders/."

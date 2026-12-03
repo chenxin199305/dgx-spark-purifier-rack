@@ -1,0 +1,240 @@
+{
+  "bambu_version": "02.08.02.61",
+  "preset": "h2c",
+  "profile_root": "/Users/xinchen/Library/Application Support/BambuStudio/system/BBL",
+  "bed_type": "Textured PEI Plate",
+  "plates": [
+    {
+      "number": 1,
+      "slug": "base",
+      "file": "plate_1_base.3mf",
+      "sha256": "68c416f82ed460cd65c878c14cb518e1c5f69be8423ee24b6822786580c1c7b9",
+      "brim": "outer",
+      "objects": [
+        {
+          "role": "base",
+          "count": 1,
+          "stl": "stl/base_print.stl"
+        }
+      ],
+      "printer_model": "Bambu Lab H2C",
+      "printer_preset": "Bambu Lab H2C 0.4 nozzle",
+      "process_name": "0.20mm Standard @BBL H2C",
+      "filament_preset": [
+        "Bambu PETG Basic @BBL H2C 0.4 nozzle"
+      ],
+      "filament_type": [
+        "PETG"
+      ],
+      "bed_type": "Textured PEI Plate",
+      "printable_area": [
+        "0x0",
+        "330x0",
+        "330x320",
+        "0x320"
+      ],
+      "printable_height": "325"
+    },
+    {
+      "number": 2,
+      "slug": "module_1",
+      "file": "plate_2_module_1.3mf",
+      "sha256": "0dbd0946b69997c45a3c743b9b882055e0458fd03e67a4dc15c9d2030da21e31",
+      "brim": "outer",
+      "objects": [
+        {
+          "role": "module",
+          "count": 1,
+          "stl": "stl/module.stl"
+        }
+      ],
+      "printer_model": "Bambu Lab H2C",
+      "printer_preset": "Bambu Lab H2C 0.4 nozzle",
+      "process_name": "0.20mm Standard @BBL H2C",
+      "filament_preset": [
+        "Bambu PETG Basic @BBL H2C 0.4 nozzle"
+      ],
+      "filament_type": [
+        "PETG"
+      ],
+      "bed_type": "Textured PEI Plate",
+      "printable_area": [
+        "0x0",
+        "330x0",
+        "330x320",
+        "0x320"
+      ],
+      "printable_height": "325"
+    },
+    {
+      "number": 3,
+      "slug": "module_2",
+      "file": "plate_3_module_2.3mf",
+      "sha256": "d10a201d6eadb0d71a76ca4dae539bb46790f5c81afcd0da82c41755277b164f",
+      "brim": "outer",
+      "objects": [
+        {
+          "role": "module",
+          "count": 1,
+          "stl": "stl/module.stl"
+        }
+      ],
+      "printer_model": "Bambu Lab H2C",
+      "printer_preset": "Bambu Lab H2C 0.4 nozzle",
+      "process_name": "0.20mm Standard @BBL H2C",
+      "filament_preset": [
+        "Bambu PETG Basic @BBL H2C 0.4 nozzle"
+      ],
+      "filament_type": [
+        "PETG"
+      ],
+      "bed_type": "Textured PEI Plate",
+      "printable_area": [
+        "0x0",
+        "330x0",
+        "330x320",
+        "0x320"
+      ],
+      "printable_height": "325"
+    },
+    {
+      "number": 4,
+      "slug": "module_3",
+      "file": "plate_4_module_3.3mf",
+      "sha256": "9ee11513f2aeacb3d9849dd56439a07d8a2f40e051ec833980396b4735295f0d",
+      "brim": "outer",
+      "objects": [
+        {
+          "role": "module",
+          "count": 1,
+          "stl": "stl/module.stl"
+        }
+      ],
+      "printer_model": "Bambu Lab H2C",
+      "printer_preset": "Bambu Lab H2C 0.4 nozzle",
+      "process_name": "0.20mm Standard @BBL H2C",
+      "filament_preset": [
+        "Bambu PETG Basic @BBL H2C 0.4 nozzle"
+      ],
+      "filament_type": [
+        "PETG"
+      ],
+      "bed_type": "Textured PEI Plate",
+      "printable_area": [
+        "0x0",
+        "330x0",
+        "330x320",
+        "0x320"
+      ],
+      "printable_height": "325"
+    },
+    {
+      "number": 5,
+      "slug": "module_4",
+      "file": "plate_5_module_4.3mf",
+      "sha256": "79be659c5ceba50b5ca21e6b56e236beefbe824e13d740fd53c981ad1de10d4c",
+      "brim": "outer",
+      "objects": [
+        {
+          "role": "module",
+          "count": 1,
+          "stl": "stl/module.stl"
+        }
+      ],
+      "printer_model": "Bambu Lab H2C",
+      "printer_preset": "Bambu Lab H2C 0.4 nozzle",
+      "process_name": "0.20mm Standard @BBL H2C",
+      "filament_preset": [
+        "Bambu PETG Basic @BBL H2C 0.4 nozzle"
+      ],
+      "filament_type": [
+        "PETG"
+      ],
+      "bed_type": "Textured PEI Plate",
+      "printable_area": [
+        "0x0",
+        "330x0",
+        "330x320",
+        "0x320"
+      ],
+      "printable_height": "325"
+    },
+    {
+      "number": 6,
+      "slug": "caddy_lid",
+      "file": "plate_6_caddy_lid.3mf",
+      "sha256": "55341efd73feb73b7f17ba5f83a9c5396446ba8db14e3f39eb0981e588ee7bc9",
+      "brim": "none",
+      "objects": [
+        {
+          "role": "caddy",
+          "count": 1,
+          "stl": "stl/caddy.stl"
+        },
+        {
+          "role": "feet",
+          "count": 1,
+          "stl": "stl/caddy_feet.stl"
+        },
+        {
+          "role": "lid",
+          "count": 1,
+          "stl": "stl/caddy_lid_print.stl"
+        },
+        {
+          "role": "clip",
+          "count": 4,
+          "stl": "stl/clip.stl"
+        }
+      ],
+      "printer_model": "Bambu Lab H2C",
+      "printer_preset": "Bambu Lab H2C 0.4 nozzle",
+      "process_name": "0.20mm Standard @BBL H2C",
+      "filament_preset": [
+        "Bambu PETG Basic @BBL H2C 0.4 nozzle"
+      ],
+      "filament_type": [
+        "PETG"
+      ],
+      "bed_type": "Textured PEI Plate",
+      "printable_area": [
+        "0x0",
+        "330x0",
+        "330x320",
+        "0x320"
+      ],
+      "printable_height": "325"
+    },
+    {
+      "number": 7,
+      "slug": "cap",
+      "file": "plate_7_cap.3mf",
+      "sha256": "7cfe32a4e3afa82876906af0941c89c621df7468bd7c8303b308b65e566827c2",
+      "brim": "none",
+      "objects": [
+        {
+          "role": "cap",
+          "count": 1,
+          "stl": "stl/cap.stl"
+        }
+      ],
+      "printer_model": "Bambu Lab H2C",
+      "printer_preset": "Bambu Lab H2C 0.4 nozzle",
+      "process_name": "0.20mm Standard @BBL H2C",
+      "filament_preset": [
+        "Bambu PETG Basic @BBL H2C 0.4 nozzle"
+      ],
+      "filament_type": [
+        "PETG"
+      ],
+      "bed_type": "Textured PEI Plate",
+      "printable_area": [
+        "0x0",
+        "330x0",
+        "330x320",
+        "0x320"
+      ],
+      "printable_height": "325"
+    }
+  ]
+}
