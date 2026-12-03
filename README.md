@@ -44,6 +44,8 @@
 
 可选诊断件：`stl/check_gauge.stl`（`part="check"`）用于试 Spark/电源/螺杆配合，不参与整机装配。
 
+建议先打印 `check_gauge.stl` 和一个 `module.stl`，用实物 Spark、电源和 M4 杆试装；确认凹槽/槽宽/孔距后再打印全套。
+
 ### 打印设置
 
 - 0.2 mm 层高，4 墙，5 顶/4 底，25% Gyroid，无支撑。
