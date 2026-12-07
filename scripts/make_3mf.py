@@ -6,8 +6,8 @@ inside that envelope:
 
   plate 1      base plate
   plates 2-5   one Spark module each (integrated module.stl, or 1 tray + 4 posts)
-  plate 6      PSU caddy + lid + cable clips
-  plate 7      top cap
+  plate 6      PSU caddy + feet + lid
+  plate 7      top cap + 4 clamps + 4 cable clips
 
 Each 3MF is exported with the flattened H2C 0.4 mm profile, arranged by
 BambuStudio, then patched so ``curr_bed_type`` is Textured PEI Plate.
@@ -49,10 +49,12 @@ ROLE_PATTERNS: Dict[str, List[str]] = {
     "caddy": ["*caddy*.stl", "*psu*.stl"],
     "feet": ["caddy_feet*.stl", "feet*.stl"],
     "lid": ["caddy_lid_print.stl"],
+    "clamp": ["clamp_print.stl"],
+    "clamp_caddy": ["clamp_caddy_print.stl"],
     "clip": ["*clip*.stl"],
 }
 OPTIONAL_ROLES = {"clip"}
-REQUIRED_ROLES = ["base", "cap", "caddy", "feet", "lid"]
+REQUIRED_ROLES = ["base", "cap", "caddy", "feet", "lid", "clamp", "clamp_caddy"]
 
 
 def display_path(path: Path) -> str:
@@ -103,8 +105,12 @@ def resolve_roles(stl_dir: Path, overrides: Dict[str, Path]) -> Dict[str, Path]:
         for pattern in patterns:
             for path in files:
                 if role == "caddy" and (
-                    "lid" in path.name.lower() or "feet" in path.name.lower()
+                    "lid" in path.name.lower()
+                    or "feet" in path.name.lower()
+                    or "clamp" in path.name.lower()
                 ):
+                    continue
+                if role == "clamp" and "caddy" in path.name.lower():
                     continue
                 if role == "module" and ("tray" in path.name.lower() or "post" in path.name.lower()):
                     continue
@@ -144,13 +150,15 @@ def plate_specs(resolved: Dict[str, Path]) -> List[Dict[str, object]]:
     plates.append(
         {"number": 6, "slug": "caddy_lid", "parts": [("caddy", 1), ("feet", 1), ("lid", 1)], "brim": "none"}
     )
-    plates.append({"number": 7, "slug": "cap", "parts": [("cap", 1)], "brim": "none"})
+    plates.append(
+        {"number": 7, "slug": "cap", "parts": [("cap", 1), ("clamp", 3), ("clamp_caddy", 1)], "brim": "none"}
+    )
     return plates
 
 
 def plate_parts(spec: Dict[str, object], resolved: Dict[str, Path]) -> List[Tuple[str, int]]:
     parts = list(spec["parts"])  # type: ignore[arg-type]
-    if spec["slug"] == "caddy_lid" and "clip" in resolved:
+    if spec["slug"] == "cap" and "clip" in resolved:
         parts.append(("clip", 4))
     return [(role, count) for role, count in parts if role in resolved]
 

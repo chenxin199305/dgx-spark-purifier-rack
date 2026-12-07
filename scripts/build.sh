@@ -14,7 +14,7 @@ fi
 mkdir -p stl renders
 
 # Assembly/reference variants plus the print-oriented variants.
-parts=(base base_print module cap caddy caddy_feet caddy_lid caddy_lid_print clip)
+parts=(base base_print module cap caddy caddy_feet caddy_lid caddy_lid_print clamp clamp_print clamp_caddy clamp_caddy_print clip)
 for part in "${parts[@]}"; do
   echo "==> $part.stl"
   "$OPENSCAD" -D "part=\"$part\"" -o "stl/$part.stl" \
@@ -45,6 +45,11 @@ echo "==> renders/detail-caddy.png"
 "$OPENSCAD" -D 'part="assembly"' -D 'detail="caddy"' --render --imgsize=1600,1200 \
   --viewall --autocenter --camera=0,0,0,55,0,205,620 \
   -o renders/detail-caddy.png cad/rack.scad >/dev/null
+
+echo "==> renders/detail-front.png"
+"$OPENSCAD" -D 'part="assembly"' -D 'detail="module"' --render --imgsize=1600,1200 \
+  --viewall --autocenter --camera=0,0,0,55,0,25,430 \
+  -o renders/detail-front.png cad/rack.scad >/dev/null
 
 echo "==> stl/check_gauge.stl"
 "$OPENSCAD" -D 'part="check"' -o stl/check_gauge.stl \
