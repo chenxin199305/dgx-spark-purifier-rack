@@ -28,8 +28,8 @@
 | 3 | `plate_3_module_2.3mf` | 风道模块 | 1 | 5 mm |
 | 4 | `plate_4_module_3.3mf` | 风道模块 | 1 | 5 mm |
 | 5 | `plate_5_module_4.3mf` | 风道模块 | 1 | 5 mm |
-| 6 | `plate_6_caddy_lid.3mf` | 电源仓 + 仓脚 + 仓盖 | 1+1+1 | 无 |
-| 7 | `plate_7_cap.3mf` | 顶盖 + 夹具 ×3 + 右夹具 ×1 + 线夹 ×4 | 1+4+4 | 无 |
+| 6 | `plate_6_caddy_lid.3mf` | 电源仓 + 仓脚 + 仓盖 + 角帽 ×4 | 1+1+1+4 | 无 |
+| 7 | `plate_7_cap.3mf` | 顶盖 + 线夹 ×4 | 1+4 | 无 |
 
 单左喷嘴下，底盘 300 + 5 mm brim = 310 mm，325 mm 宽度仍有余量。
 
@@ -42,22 +42,21 @@
 | `caddy.stl` | 底面着床，开口向上 | 仓体已去掉脚；槽/隔板垂直；无 10 mm 桥接 |
 | `caddy_feet.stl` | 4 个平放 | 打印后粘到仓底 4 个定位浅痕 |
 | `caddy_lid_print.stl` | 顶面朝下、唇向上 | 已预翻转；避免大面桥接 |
-| `clamp_print.stl` ×3 | 板面着床，臂/螺钉孔向上 | 已预旋转；35 mm 高，无支撑 |
-| `clamp_caddy_print.stl` ×1 | 同上 | 带 30 mm 电源仓耳板 |
+| `corner_cap_print.stl` ×4 | 法兰着床，翅片/下唇向上 | 已预翻转；45 mm 高，无支撑 |
 | `cap.stl` | 底面着床，刻字向上 | 8 mm 板，无支撑 |
 | `clip.stl` ×4 | 平放 | 方孔/卡口/线槽垂直 |
 
-`stl/base.stl`、`caddy_lid.stl`、`clamp.stl`、`clamp_caddy.stl` 是装配参考件，不用于打印。`stl/check_gauge.stl` 是可选试装量规。
+`stl/base.stl`、`caddy_lid.stl` 是装配参考件，不用于打印。`stl/check_gauge.stl` 是可选试装量规。
 
 ## 4. 导入与打印
 
 1. 用 BambuStudio 02.08 打开 `print/3mf/plate_1_base.3mf`（其余盘同理）。
 2. 确认打印机是 **Bambu Lab H2C 0.4 nozzle**；推荐单左喷嘴模式。
 3. 材料 **Bambu PETG Basic**，热床 **Textured PEI Plate**；检查 0.2 mm/4 墙/25% Gyroid/无支撑。
-4. GUI 预览：底盘脚朝上、仓盖唇朝上、仓体开口朝上、夹具臂朝上；不应出现大面积桥接。
+4. GUI 预览：底盘脚朝上、仓盖唇朝上、仓体开口朝上、角帽翅片朝上；不应出现大面积桥接。
 5. 按盘打印。PETG 拆 brim 趁热或略加热。
 
-**时间/耗材：** `print/slice-report.md` 的实际切片结果是 H2S 0.4 单喷嘴代理：合计约 **56 h 23 min、2208 g**。H2C 实际会不同；以 GUI 切片为准。
+**时间/耗材：** `print/slice-report.md` 的实际切片结果是 H2S 0.4 单喷嘴代理：合计约 **59 h 39 min、2336 g**。H2C 实际会不同；以 GUI 切片为准。
 
 ## 5. 已知 CLI 问题
 

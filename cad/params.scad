@@ -1,8 +1,8 @@
 // ============================================================================
 //  DGX Spark x4 rack for the Mi Whole-Effect Air Purifier -- v2
 //  Front-to-back airflow: purifier plenum -> front duct -> perforated plate ->
-//  each Spark front -> open rear exhaust.  Four side clamps grip the purifier
-//  top edge.  PSU caddy is on the right side, screwed to the right clamp.
+//  each Spark front -> open rear exhaust.  Four drop-on corner caps clip
+//  over the purifier corners.  PSU caddy is on the right, screwed to the base.
 //  All dimensions in millimetres.  Z is up.  Purifier top surface = z0.
 //  Tower centre = (-50, 0).  Caddy centre = (105, 0).
 //  Target printer: Bambu Lab H2C, 330 x 320 x 320, 0.4 mm, PETG.
@@ -68,25 +68,30 @@ acorn_h          = 8.0;
 base_nut_cb_d    = 9.5;
 base_nut_cb_depth= 4.5;
 
-// --------------------------------------------------------------- clamp ------
-// Four 100 mm wide L-clamps hook under the base edge and press pads down on
-// the purifier top rim at (+/-175).  The right clamp also carries the caddy tab.
-clamp_w          = 100;
-clamp_t          = 8;
-clamp_h          = 48;                 // z=-20..28
-clamp_arm_l      = 35;
-clamp_arm_z0     = 8;
-clamp_arm_z1     = 16;
-clamp_screw_x    = 25;                 // 25 mm out = at the purifier rim
-clamp_screw_y    = 25;
-clamp_screw_d    = 5.0;                // M5 self-tapping / thumbscrew
-clamp_base_screw_z = [24, 21];         // M4 into the base side
-clamp_tab_w      = 30;
-clamp_tab_h      = 30;                 // z=28..58
-clamp_tab_screw_z= [45, 52];
-clamp_tab_screw_y= [-10, 10];
-pad_d            = 12;
-pad_t            = 2;
+// ---------------------------------------------------------- corner caps -----
+// Four drop-on corner caps.  Each cap is screwed under one base corner (2x M4)
+// and clips over one purifier corner with two flexible fins and under-edge lips.
+// The cap local origin is the cap wall inner face, 2 mm outside the purifier.
+cap_clear        = 2;
+cap_origin       = purifier_w/2 + cap_clear;   // 177
+cap_wall_t       = 3;
+cap_w            = 61;                 // wall span from the corner
+cap_bottom_z     = -25;
+cap_top_z        = 20;
+cap_flange_w     = 45;
+cap_flange_z0    = 12;
+cap_flange_z1    = 20;
+cap_fin_t        = 1.5;
+cap_fin_len      = 22;
+cap_fin_y0       = -54;
+cap_fin_y1       = -32;
+cap_fin_z0       = -12;
+cap_fin_z1       = 2;
+cap_lip_t        = 3.0;
+cap_lip_z0       = -12;
+cap_lip_z1       = -9;
+cap_screw_xy     = [[-42,-42],[-32,-32]];  // both under the base edge
+caddy_base_screw_y = 106;
 
 // ------------------------------------------------------------------ tower ---
 tower_cx         = -50;
@@ -272,7 +277,7 @@ module validate() {
     assert(caddy_d <= h2c_bed_y - 2*print_margin, "caddy Y");
     assert(caddy_w <= h2c_bed_x - 2*print_margin, "caddy X");
     assert(lid_w <= h2c_bed_x - 2*print_margin && lid_d <= h2c_bed_y - 2*print_margin, "lid");
-    assert(clamp_w <= h2c_bed_x - 2*print_margin, "clamp X");
+    assert(cap_w <= h2c_bed_x - 2*print_margin, "cap X");
     assert(2*slot_w + 3 + 2*slot_wall_x == caddy_w, "caddy X layout");
     assert(2*slot_d + 3 + 2*slot_wall_y == caddy_d, "caddy Y layout");
 }
@@ -286,6 +291,7 @@ module report() {
     echo(str("CHECK|tower_caddy_gap|", tower_caddy_gap));
     echo(str("CHECK|stack_top|", stack_top));
     echo(str("CHECK|acorn_engagement|", rod_z_top - (stack_top - acorn_recess_depth)));
-    echo(str("CHECK|clamp_reach|", clamp_screw_x));
+    echo(str("CHECK|cap_w|", cap_w));
+echo(str("CHECK|cap_clear|", cap_clear));
     echo(str("CHECK|base_to_top_edge|", base_purifier_gap + 0));
 }

@@ -14,7 +14,7 @@ fi
 mkdir -p stl renders
 
 # Assembly/reference variants plus the print-oriented variants.
-parts=(base base_print module cap caddy caddy_feet caddy_lid caddy_lid_print clamp clamp_print clamp_caddy clamp_caddy_print clip)
+parts=(base base_print module cap caddy caddy_feet caddy_lid caddy_lid_print corner_cap corner_cap_print clip)
 for part in "${parts[@]}"; do
   echo "==> $part.stl"
   "$OPENSCAD" -D "part=\"$part\"" -o "stl/$part.stl" \

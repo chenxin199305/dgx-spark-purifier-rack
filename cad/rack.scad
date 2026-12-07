@@ -80,24 +80,14 @@ module base_part() {
                          h = base_nut_cb_depth + 0.01, $fn = 32);
         }
 
-        // M4 clamp mounting pilots, through the four side faces
-        for (y = [-25, 25])
-            for (z = clamp_base_screw_z) {
-                translate([ base_w/2 + 0.1, y, z]) rotate([0, -90, 0])
-                    cylinder(d = 3.2, h = base_plate_t + 0.2, $fn = 16);
-                translate([-base_w/2 - 0.1, y, z]) rotate([0, 90, 0])
-                    cylinder(d = 3.2, h = base_plate_t + 0.2, $fn = 16);
-            }
-        for (x = [-50, 0])
-            translate([x, -base_d/2 - 0.1, 0]) rotate([-90, 0, 0])
-                for (z = clamp_base_screw_z)
-                    translate([0, 0, z]) cylinder(d = 3.2,
-                                                 h = base_plate_t + 0.2, $fn = 16);
-        for (x = [-25, 25])
-            translate([x, base_d/2 + 0.1, 0]) rotate([90, 0, 0])
-                for (z = clamp_base_screw_z)
-                    translate([0, 0, z]) cylinder(d = 3.2,
-                                                         h = base_plate_t + 0.2, $fn = 16);
+        // M4 corner-cap pilots (2 per cap) and caddy pilots (2)
+        for (sx = [-1, 1], sy = [-1, 1], p = cap_screw_xy)
+            translate([sx*(cap_origin + p[0]), sy*(cap_origin + p[1]),
+                       base_plate_z0 - 1])
+                cylinder(d = 3.2, h = 4.5, $fn = 16);
+        for (y = [-caddy_base_screw_y, caddy_base_screw_y])
+            translate([caddy_cx, y, base_plate_z0 - 1])
+                cylinder(d = 3.2, h = 4.5, $fn = 16);
     }
 }
 
@@ -106,82 +96,73 @@ module base_print_part() {
     translate([0, 0, base_top_z]) rotate([180, 0, 0]) base_part();
 }
 
-// =================================================================== CLAMP ==
-// Local origin at the base side. +X points outward, Z up.
-module clamp_part(tab = false) {
+// ================================================================ CORNER CAP =
+// Local origin = cap wall inner face (2 mm outside the purifier corner).
+// The X/Y walls sit outside the corner; two fins + under-edge lips clip inside.
+module corner_cap() {
     difference() {
         union() {
-            translate([0, -clamp_w/2, -20]) cube([clamp_t, clamp_w, clamp_h]);
-            translate([0, -clamp_w/2, clamp_arm_z0])
-                cube([clamp_arm_l, clamp_w, clamp_arm_z1 - clamp_arm_z0]);
-            if (tab)
-                translate([0, -clamp_tab_w/2, 28])
-                    cube([clamp_t, clamp_tab_w, clamp_tab_h]);
+            // top flange screwed under the base corner
+            translate([-cap_flange_w, -cap_flange_w, cap_flange_z0])
+                cube([cap_flange_w, cap_flange_w,
+                      cap_flange_z1 - cap_flange_z0]);
+            // two outside corner walls
+            translate([0, -cap_w, cap_bottom_z])
+                cube([cap_wall_t, cap_w, cap_top_z - cap_bottom_z]);
+            translate([-cap_w, 0, cap_bottom_z])
+                cube([cap_w, cap_wall_t, cap_top_z - cap_bottom_z]);
+            // solid corner post (the two walls only meet at a line)
+            translate([0, 0, cap_bottom_z])
+                cube([cap_wall_t, cap_wall_t, cap_top_z - cap_bottom_z]);
+            // flexible fins + under-edge lips
+            translate([-cap_fin_t, cap_fin_y0, cap_fin_z0])
+                cube([cap_fin_t, cap_fin_len, cap_fin_z1 - cap_fin_z0]);
+            translate([-cap_lip_t, cap_fin_y0, cap_lip_z0])
+                cube([cap_lip_t, cap_fin_len, cap_lip_z1 - cap_lip_z0]);
+            translate([cap_fin_y0, -cap_fin_t, cap_fin_z0])
+                cube([cap_fin_len, cap_fin_t, cap_fin_z1 - cap_fin_z0]);
+            translate([cap_fin_y0, -cap_lip_t, cap_lip_z0])
+                cube([cap_fin_len, cap_lip_t, cap_lip_z1 - cap_lip_z0]);
         }
-        // M4 base-side clearance
-        for (y = [-clamp_screw_y, clamp_screw_y])
-            for (z = clamp_base_screw_z)
-                translate([-1, y, z]) rotate([0, 90, 0])
-                    cylinder(d = 4.4, h = clamp_t + 2, $fn = 16);
-        // M5 clamp-screw holes through the arm
-        for (y = [-clamp_screw_y, clamp_screw_y])
-            translate([clamp_screw_x, y, clamp_arm_z0 - 1])
-                cylinder(d = clamp_screw_d, h = clamp_arm_z1 - clamp_arm_z0 + 2, $fn = 20);
-        // tab M4 holes into the caddy
-        if (tab)
-            for (y = clamp_tab_screw_y, z = clamp_tab_screw_z)
-                translate([-1, y, z]) rotate([0, 90, 0])
-                    cylinder(d = 4.4, h = clamp_t + 2, $fn = 16);
-        // 2 mm edge chamfers on the plate
-        for (z = [-20, 28 - 2])
-            translate([-1, -clamp_w/2 - 1, z])
-                cube([clamp_t + 2, clamp_w + 2, 2.2]);
+        // two M4 holes through the flange
+        for (p = cap_screw_xy)
+            translate([p[0], p[1], cap_flange_z0 - 1])
+                cylinder(d = 4.4, h = cap_flange_z1 - cap_flange_z0 + 2, $fn = 16);
+        // 1.5 mm chamfers on the flange outer edges
+        translate([-cap_flange_w - 1, -cap_flange_w - 1, cap_flange_z1 - 1.5])
+            cube([cap_flange_w + 2, cap_flange_w + 2, 2]);
+        translate([-cap_flange_w - 1, -cap_flange_w - 1, cap_flange_z0 - 0.5])
+            cube([cap_flange_w + 2, cap_flange_w + 2, 1.5]);
     }
 }
 
-module clamp_print_part(tab = false) {
-    rotate([0, -90, 0]) clamp_part(tab);
+module corner_cap_print_part() {
+    translate([0, 0, cap_top_z]) rotate([180, 0, 0]) corner_cap();
 }
 
-module place_clamp(side, tab = false) {
-    if (side == "right")       translate([ base_w/2, 0, 0]) clamp_part(tab);
-    else if (side == "left")   translate([-base_w/2, 0, 0]) rotate([0, 0, 180]) clamp_part(false);
-    else if (side == "front")  translate([-25, -base_d/2, 0]) rotate([0, 0, -90]) clamp_part(false);
-    else if (side == "back")   translate([0, base_d/2, 0]) rotate([0, 0, 90]) clamp_part(false);
+module place_cap(corner) {
+    if (corner == 0) translate([ cap_origin,  cap_origin, 0]) corner_cap();
+    else if (corner == 1) translate([ cap_origin, -cap_origin, 0]) rotate([0,0,90]) corner_cap();
+    else if (corner == 2) translate([-cap_origin, -cap_origin, 0]) rotate([0,0,180]) corner_cap();
+    else                   translate([-cap_origin,  cap_origin, 0]) rotate([0,0,270]) corner_cap();
 }
 
-module clamp_screws_and_pads() {
+module cap_screws() {
     color(c_steel)
-        for (side = ["right", "left", "front", "back"])
-            for (y = [-clamp_screw_y, clamp_screw_y]) {
-                if (side == "right")
-                    translate([base_w/2 + clamp_screw_x, y, 0])
-                        cylinder(d = 5, h = 20, $fn = 16);
-                else if (side == "left")
-                    translate([-base_w/2 - clamp_screw_x, -y, 0])
-                        cylinder(d = 5, h = 20, $fn = 16);
-                else if (side == "front")
-                    translate([-25 + y, -base_d/2 - clamp_screw_x, 0])
-                        cylinder(d = 5, h = 20, $fn = 16);
+        for (corner = [0:3])
+            for (p = cap_screw_xy) {
+                if (corner == 0)
+                    translate([cap_origin + p[0], cap_origin + p[1], cap_flange_z0 - 8])
+                        cylinder(d = 4, h = 8, $fn = 16);
+                else if (corner == 1)
+                    translate([cap_origin + p[0], -cap_origin + p[1], cap_flange_z0 - 8])
+                        cylinder(d = 4, h = 8, $fn = 16);
+                else if (corner == 2)
+                    translate([-cap_origin + p[0], -cap_origin + p[1], cap_flange_z0 - 8])
+                        cylinder(d = 4, h = 8, $fn = 16);
                 else
-                    translate([-y, base_d/2 + clamp_screw_x, 0])
-                        cylinder(d = 5, h = 20, $fn = 16);
-            }
-    color(c_pad)
-        for (side = ["right", "left", "front", "back"])
-            for (y = [-clamp_screw_y, clamp_screw_y]) {
-                if (side == "right")
-                    translate([base_w/2 + clamp_screw_x, y, -pad_t])
-                        cylinder(d = pad_d, h = pad_t + 0.1, $fn = 24);
-                else if (side == "left")
-                    translate([-base_w/2 - clamp_screw_x, -y, -pad_t])
-                        cylinder(d = pad_d, h = pad_t + 0.1, $fn = 24);
-                else if (side == "front")
-                    translate([-25 + y, -base_d/2 - clamp_screw_x, -pad_t])
-                        cylinder(d = pad_d, h = pad_t + 0.1, $fn = 24);
-                else
-                    translate([-y, base_d/2 + clamp_screw_x, -pad_t])
-                        cylinder(d = pad_d, h = pad_t + 0.1, $fn = 24);
+                    translate([-cap_origin + p[0], cap_origin + p[1], cap_flange_z0 - 8])
+                        cylinder(d = 4, h = 8, $fn = 16);
             }
 }
 
@@ -291,10 +272,10 @@ module caddy_part() {
                 cube([caddy_w/2 - slot_w/2 + 2, cable_notch_w,
                       cable_notch_d + 0.1]);
 
-        // right-wall M4 holes into the clamp tab
-        for (y = clamp_tab_screw_y, z = caddy_tab_screw_z)
-            translate([caddy_w/2 - 0.1, y, z]) rotate([0, 90, 0])
-                cylinder(d = 4.4, h = 7, $fn = 16);
+        // M4 holes through the floor into the base
+        for (y = [-caddy_base_screw_y, caddy_base_screw_y])
+            translate([0, y, -0.1])
+                cylinder(d = 4.4, h = caddy_floor_t + 0.2, $fn = 16);
 
         // foot alignment marks
         for (p = caddy_feet_local)
@@ -429,9 +410,8 @@ module clips() {
 // ================================================================ ASSEMBLY ==
 module rack_assembly(show_refs = true) {
     color(c_body) base_part();
-    for (side = ["right", "left", "front", "back"])
-        color(c_body) place_clamp(side, side == "right");
-    clamp_screws_and_pads();
+    for (corner = [0:3]) color(c_body) place_cap(corner);
+    cap_screws();
 
     for (i = [0 : module_count - 1])
         color(c_body)
@@ -467,9 +447,8 @@ module rack_assembly(show_refs = true) {
 // ------------------------------------------------------------- detail views -
 module base_detail() {
     color(c_body) base_part();
-    for (side = ["right", "left", "front", "back"])
-        color(c_body) place_clamp(side, side == "right");
-    clamp_screws_and_pads();
+    for (corner = [0:3]) color(c_body) place_cap(corner);
+    cap_screws();
     purifier_ref();
     rods(16, 52);
     stage_floor();
@@ -485,6 +464,8 @@ module module_detail() {
 }
 
 module caddy_detail() {
+    for (corner = [0:3]) color(c_body) place_cap(corner);
+    cap_screws();
     for (p = caddy_feet_local)
         color(c_body) translate([caddy_cx + p[0], caddy_cy + p[1], base_top_z + eps])
             caddy_foot();
@@ -549,10 +530,8 @@ else if (part == "caddy") caddy_part();
 else if (part == "caddy_feet") caddy_feet_print();
 else if (part == "caddy_lid") caddy_lid();
 else if (part == "caddy_lid_print") caddy_lid_print_part();
-else if (part == "clamp") clamp_part(false);
-else if (part == "clamp_print") clamp_print_part(false);
-else if (part == "clamp_caddy") clamp_part(true);
-else if (part == "clamp_caddy_print") clamp_print_part(true);
+else if (part == "corner_cap") corner_cap();
+else if (part == "corner_cap_print") corner_cap_print_part();
 else if (part == "clip") clip_part();
 else if (part == "assembly") assembly_view();
 else if (part == "check") {

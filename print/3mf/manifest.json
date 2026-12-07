@@ -8,7 +8,7 @@
       "number": 1,
       "slug": "base",
       "file": "plate_1_base.3mf",
-      "sha256": "58833117377663aaeedddd8b3e3b5c30c248d2b2e089889ee126bc4f9ee32cc1",
+      "sha256": "22e0bd465f3ce73f2f90d82695f57d7e67234ad7b2735ba1811167abecd33d46",
       "brim": "outer",
       "objects": [
         {
@@ -39,7 +39,7 @@
       "number": 2,
       "slug": "module_1",
       "file": "plate_2_module_1.3mf",
-      "sha256": "cf1347ad5240872ca3b20f7acab242146ce14ef04165105d4cf6b7cd511c66f2",
+      "sha256": "2f1f1cd9489152e6feeb6eadc1ebb57d1415d41942537d7f28249a8983449f5b",
       "brim": "outer",
       "objects": [
         {
@@ -70,7 +70,7 @@
       "number": 3,
       "slug": "module_2",
       "file": "plate_3_module_2.3mf",
-      "sha256": "5b2379de4a944bf4404caeee32c3aee3e7b8d78d8a31ad9c02f363ce3978bf0d",
+      "sha256": "3ead8e063ca2d4c2f1c64795a3c391a1f2df8f9c19116685f630b01b44a99fb4",
       "brim": "outer",
       "objects": [
         {
@@ -101,7 +101,7 @@
       "number": 4,
       "slug": "module_3",
       "file": "plate_4_module_3.3mf",
-      "sha256": "190ee42c71b09ede83c847bd266d4ed2d70408fa90f0e7a9ccf522ccca0e2ce5",
+      "sha256": "981e426ff775f5ac5de4f7261cadfd7a8666a45c0de87869f5136afc902b0404",
       "brim": "outer",
       "objects": [
         {
@@ -132,7 +132,7 @@
       "number": 5,
       "slug": "module_4",
       "file": "plate_5_module_4.3mf",
-      "sha256": "b27f5a44d1e35132553dfaad6b9b78e3f9501f8113cd1de04ac46e06cb90c67f",
+      "sha256": "bc9e8f121211c33983d49e4179e27eafe226fb11055d30c280ea087c491b093f",
       "brim": "outer",
       "objects": [
         {
@@ -163,7 +163,7 @@
       "number": 6,
       "slug": "caddy_lid",
       "file": "plate_6_caddy_lid.3mf",
-      "sha256": "916bd9182bf9cb66de7752f2140adced9500ca3839e55761a9831350f23bfe08",
+      "sha256": "37d9fa02ceb3380448c29877e84ff57fa98d8b6b3e79dd42ab6892d1184437f3",
       "brim": "none",
       "objects": [
         {
@@ -180,6 +180,11 @@
           "role": "lid",
           "count": 1,
           "stl": "stl/caddy_lid_print.stl"
+        },
+        {
+          "role": "corner_cap",
+          "count": 4,
+          "stl": "stl/corner_cap_print.stl"
         }
       ],
       "printer_model": "Bambu Lab H2C",
@@ -204,23 +209,13 @@
       "number": 7,
       "slug": "cap",
       "file": "plate_7_cap.3mf",
-      "sha256": "407a737fc1b405f086281fce0187944e2444b1dd221eb2a196c1ba854bdf6e41",
+      "sha256": "76d8a5930d15f8e72addc3457d7d6c0ad694288c0e453358865d599fd419d79a",
       "brim": "none",
       "objects": [
         {
           "role": "cap",
           "count": 1,
           "stl": "stl/cap.stl"
-        },
-        {
-          "role": "clamp",
-          "count": 3,
-          "stl": "stl/clamp_print.stl"
-        },
-        {
-          "role": "clamp_caddy",
-          "count": 1,
-          "stl": "stl/clamp_caddy_print.stl"
         },
         {
           "role": "clip",
