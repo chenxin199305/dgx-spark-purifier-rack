@@ -6,8 +6,10 @@ inside that envelope:
 
   plate 1      base plate
   plates 2-5   one Spark module each (integrated module.stl, or 1 tray + 4 posts)
-  plate 6      PSU caddy + feet + lid + 4 corner caps
-  plate 7      top cap + 4 cable clips
+  plates 10-11 PSU caddy + feet + 2 corner caps (x2 towers)
+  plates 12-13 caddy lid + 2 corner caps (x2 towers)
+  plates 14-15 top cap + 4 cable clips (x2 towers)
+  plates 16-17 ballast tray (x2 towers)
 
 Each 3MF is exported with the flattened H2C 0.4 mm profile, arranged by
 BambuStudio, then patched so ``curr_bed_type`` is Textured PEI Plate.
@@ -50,10 +52,11 @@ ROLE_PATTERNS: Dict[str, List[str]] = {
     "feet": ["caddy_feet*.stl", "feet*.stl"],
     "lid": ["caddy_lid_print.stl"],
     "corner_cap": ["corner_cap_print.stl"],
+    "ballast_tray": ["ballast_tray.stl"],
     "clip": ["*clip*.stl"],
 }
 OPTIONAL_ROLES = {"clip"}
-REQUIRED_ROLES = ["base", "cap", "caddy", "feet", "lid", "corner_cap"]
+REQUIRED_ROLES = ["base", "cap", "caddy", "feet", "lid", "corner_cap", "ballast_tray"]
 
 
 def display_path(path: Path) -> str:
@@ -137,7 +140,7 @@ def plate_specs(resolved: Dict[str, Path]) -> List[Dict[str, object]]:
     plates: List[Dict[str, object]] = [
         {"number": 1, "slug": "base", "parts": [("base", 1)], "brim": "outer"}
     ]
-    for index in range(1, 5):
+    for index in range(1, 9):
         if "module" in resolved:
             parts: List[Tuple[str, int]] = [("module", 1)]
         else:
@@ -145,18 +148,30 @@ def plate_specs(resolved: Dict[str, Path]) -> List[Dict[str, object]]:
         plates.append(
             {"number": index + 1, "slug": "module_%d" % index, "parts": parts, "brim": "outer"}
         )
-    plates.append(
-        {"number": 6, "slug": "caddy_lid", "parts": [("caddy", 1), ("feet", 1), ("lid", 1), ("corner_cap", 4)], "brim": "none"}
-    )
-    plates.append(
-        {"number": 7, "slug": "cap", "parts": [("cap", 1)], "brim": "none"}
-    )
+    for i in range(2):
+        n = 10 + i
+        plates.append(
+            {"number": n, "slug": "caddy_%d" % (i+1), "parts": [("caddy", 1), ("feet", 1), ("corner_cap", 2)], "brim": "none"}
+        )
+    for i in range(2):
+        n = 12 + i
+        plates.append(
+            {"number": n, "slug": "lid_%d" % (i+1), "parts": [("lid", 1), ("corner_cap", 2)], "brim": "none"}
+        )
+    for i in range(2):
+        n = 14 + i
+        plates.append(
+            {"number": n, "slug": "cap_%d" % (i+1), "parts": [("cap", 1)], "brim": "none"}
+        )
+    for i in range(2):
+        n = 16 + i
+        plates.append({"number": n, "slug": "tray_%d" % (i+1), "parts": [("ballast_tray", 1)], "brim": "none"})
     return plates
 
 
 def plate_parts(spec: Dict[str, object], resolved: Dict[str, Path]) -> List[Tuple[str, int]]:
     parts = list(spec["parts"])  # type: ignore[arg-type]
-    if spec["slug"] == "cap" and "clip" in resolved:
+    if spec["slug"].startswith("cap") and "clip" in resolved:
         parts.append(("clip", 4))
     return [(role, count) for role, count in parts if role in resolved]
 

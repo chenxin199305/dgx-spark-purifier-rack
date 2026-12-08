@@ -1,122 +1,67 @@
-# 切片验证报告 — Bambu Lab H2C（v2）
+# 切片验证报告 — Bambu Lab H2C（双塔竖放 8 主机）
 
-生成日期：2026-12-07  
+生成日期：2026-12-08  
 BambuStudio：02.08.02.61  
-OpenSCAD：2025.12  
-系统 profile：`~/Library/Application Support/BambuStudio/system/BBL`
+OpenSCAD：2025.12
 
 ## 1. 结论
 
-1. 8 种打印几何、12 个 STL（含装配参考件和试装量规）全部水密、正体积，并满足 H2C 330×320×320 包络 + 5 mm/侧余量。
-2. 7 个分盘均以 H2C 0.4 配置导出 3MF；`printable_height=325`、`printable_area=330×320`、`filament_type=PETG`、`nozzle_diameter=0.4`、热床 `Textured PEI Plate`。
-3. 7/7 盘在 **H2S 0.4 单喷嘴代理**下切片成功；预计合计 **59 h 39 min、2335.80 g**。
-4. H2C/H2D 的系统 profile 在 CLI 切片阶段报 `No valid nozzle found`；H2S 可完整切片。**正式打印必须在 GUI 用 H2C 配置重新切片。**
-5. 打印姿态：`base_print` 预翻转；`caddy_lid_print` 预翻转；`corner_cap_print` 预翻转；仓脚独立；模块/仓体/顶盖无大面积桥接。
+1. 9 种打印几何、13 个 STL（含装配参考件/量规）全部水密、正体积，满足 H2C 330×320×320 + 5 mm/侧余量。
+2. 17 个分盘均以 H2C 0.4 配置导出；`printable_height=325`、`printable_area=330×320`、`filament_type=PETG`、`nozzle_diameter=0.4`、热床 `Textured PEI Plate`。
+3. 17/17 盘在 **H2S 0.4 单喷嘴代理**下切片成功；预计合计 **178 h 46 min、6668.43 g**（约 6.7 kg）。
+4. H2C/H2D CLI 切片报 `No valid nozzle found`；H2S 可完整切片。**正式打印必须在 GUI 用 H2C 重新切片。**
+5. 姿态：`base_print` 预翻转；`caddy_lid_print` 预翻转；`corner_cap_print` 预翻转；仓脚独立；模块/仓体/顶盖无大面积桥接。
 
 ## 2. 打印件校验
 
-包络：330×320×320，5 mm/侧余量，允许零件最大 320×310×310。
+包络 330×320×320，5 mm/侧；允许最大 320×310×310。
 
-| 零件 | 三角面 | 水密 | 体积 cm³ | bbox X×Y×Z mm | 用途 |
-|---|---:|---:|---:|---|---|
-| `base_print.stl` | 8452 | 是 | 671.20 | 300×300×28 | 底盘 |
-| `module.stl` | 11186 | 是 | 265.86 | 200×200×70 | 风道模块 ×4 |
-| `cap.stl` | 3534 | 是 | 315.52 | 200×200×8 | 顶盖 |
-| `caddy.stl` | 2774 | 是 | 635.02 | 90×220×115 | 电源仓 |
-| `caddy_feet.stl` | 752 | 是 | 12.30 | 110×20×10 | 4 仓脚 |
-| `caddy_lid_print.stl` | 3974 | 是 | 118.04 | 90×220×8 | 仓盖 |
-| `corner_cap_print.stl` | 276 | 是 | 28.69 | 64×64×45 | 角帽 ×4 |
-| `clip.stl` | 252 | 是 | 7.51 | 30×36×12 | 线夹 ×4 |
-| `check_gauge.stl` | 6958 | 是 | 381.49 | 300×200×8 | 试装量规（可选） |
+| 零件 | 三角面 | 水密 | 体积 cm³ | bbox X×Y×Z | 数量 | 用途 |
+|---|---:|---:|---:|---:|---:|---|
+| `base_print.stl` | 11636 | 是 | 603.43 | 300×300×28 | 1 | 底盘 |
+| `module.stl` | 21984 | 是 | 565.32 | 240×180×160 | 8 | 竖放 4 槽模块 |
+| `cap.stl` | 2878 | 是 | 316.89 | 230×174×8 | 2 | 顶盖 |
+| `caddy.stl` | 2268 | 是 | 520.49 | 268×244×50 | 2 | 顶部电源仓 |
+| `caddy_feet.stl` | 752 | 是 | 12.30 | 110×20×10 | 2 盘（各 4） | 仓脚 |
+| `caddy_lid_print.stl` | 4174 | 是 | 291.45 | 230×210×8 | 2 | 仓盖 |
+| `corner_cap_print.stl` | 276 | 是 | 29.31 | 64×64×45 | 8 | 角帽 |
+| `clip.stl` | 252 | 是 | 7.51 | 30×36×12 | 8 | 线夹 |
+| `ballast_tray.stl` | 2424 | 是 | 269.26 | 220×200×25 | 2 | 压重托盘 |
 
-装配参考件 `base.stl`、`caddy_lid.stl` 也通过校验，不用于打印。
+装配参考件 `base.stl`、`caddy_lid.stl` 通过校验，不打印。`check_gauge.stl` 可选。
 
 ## 3. 打印姿态
 
 | 零件 | 姿态 | 关键点 |
 |---|---|---|
-| `base_print` | 顶面朝下、脚朝上 | 300×300 完整首层；侧向 M4 孔水平；沉孔向上 |
-| `module` | 托盘着床、墙/板向上 | 200×200 首层；前墙/侧墙/均流板垂直；无支撑 |
-| `caddy` | 底着床、开口向上 | 90×220 完整首层；槽/隔板垂直 |
-| `caddy_feet` | 平放 | 4 个 Ø20×10 一行 |
-| `caddy_lid_print` | 顶面朝下、唇向上 | 90×220 首层；避免大面桥接 |
-| `corner_cap_print` | 法兰着床、角壁/翅片向上 | 已预翻转；45 mm 高；无支撑 |
-| `cap` | 底着床、刻字向上 | 200×200 实心板 |
+| `base_print` | 顶面朝下、脚朝上 | 300×300 首层；侧孔水平；沉孔向上 |
+| `module` | 底架着床、槽/窗向上 | 800 层；墙/板垂直；无支撑 |
+| `caddy` | 底臂着床、开口向上 | 四槽/墙垂直；无支撑 |
+| `caddy_feet` | 平放 | 4 个一行 |
+| `caddy_lid_print` | 顶面朝下、唇向上 | 预翻转 |
+| `corner_cap_print` | 法兰着床、翅片/下唇向上 | 预翻转；45 mm 高 |
+| `cap` | 底着床、刻字向上 | 实心板 |
 | `clip` | 平放 | 方孔/卡口垂直 |
+| `ballast_tray` | 底着床、开口向上 | 托盘 |
 
-## 4. Profile 继承链
+## 4. 分盘与结果（H2S 代理）
 
-CLI 只读叶子、不解析 `inherits`；直接加载会留下 `printable_height=100`、`filament_type=PLA`。`scripts/flatten_profiles.py` 递归展开。
+| 盘 | 内容 | 层数/盘 | 单盘时间 | 总时间 | 耗材 g |
+|---:|---|---:|---|---:|---:|
+| 1 | 底盘 | 140 | 10:27:44 | 10:27:44 | 345.45 |
+| 2–9 | 竖放模块 ×8 | 800 | 14:13:08 | 113:45:04 | 4191.84 |
+| 10–11 | 仓体 + 仓脚 + 角帽 ×2 | 250 | 11:21:53 | 22:43:46 | 884.86 |
+| 12–13 | 仓盖 + 角帽 ×2 | 225 | 6:00:21 | 12:00:42 | 466.02 |
+| 14–15 | 顶盖 + 线夹 ×4 | 60 | 5:14:34 | 10:29:08 | 381.60 |
+| 16–17 | 压重托盘 | 125 | 4:40:15 | 9:20:30 | 398.66 |
+| **合计** | 17 盘 |  |  | **178:46:51** | **6668.43** |
 
-| 用途 | 叶子 | 展开链 |
-|---|---|---|
-| H2C 机器 | `machine/Bambu Lab H2C 0.4 nozzle.json` | `fdm_bbl_3dp_002_common` → `fdm_machine_common` |
-| H2C 工艺 | `process/0.20mm Standard @BBL H2C.json` | `fdm_process_dual_0.20_nozzle_0.4` → `fdm_process_dual_common` → `fdm_process_common` |
-| H2C 材料 | `filament/Bambu PETG Basic @BBL H2C 0.4 nozzle.json` | `Bambu PETG Basic @base` → `fdm_filament_pet` → `fdm_filament_common` |
-| H2S 代理 | H2S 0.4 + 0.20mm Standard @BBL H2S + PETG | 单喷嘴链 |
+所有盘 `return_code=0`。
 
-展开后 H2C：330×320、高 325；H2S 代理：340×320、高 340。两者均 0.2 mm/4 墙/25% Gyroid/无支撑/PETG。
+## 5. 限制
 
-## 5. 切片设置
-
-| 设置 | 值 |
-|---|---|
-| 打印机 | H2C 0.4（3MF 导出）；H2S 0.4（切片代理） |
-| 工艺 | 0.20 mm Standard |
-| 层高 | 0.2 mm |
-| 墙数 | 4 |
-| 顶/底 | 5 / 4 |
-| 填充 | 25% Gyroid |
-| 支撑 | 关 |
-| 热床 | Textured PEI Plate |
-| brim | 底盘/模块 5 mm outer；其余无 |
-| 材料 | Bambu PETG Basic，70 °C |
-
-## 6. 切片结果（H2S 代理）
-
-| 盘 | 内容 | 层数 | 预计时间 | 耗材 g |
-|---:|---|---:|---|---:|
-| 1 | 底盘 `base_print` | 140 | 10 h 45 min 20 s | 367.08 |
-| 2 | 模块 1 | 350 | 6 h 40 min 45 s | 272.52 |
-| 3 | 模块 2 | 350 | 6 h 40 min 44 s | 272.52 |
-| 4 | 模块 3 | 350 | 6 h 40 min 46 s | 272.52 |
-| 5 | 模块 4 | 350 | 6 h 40 min 46 s | 272.52 |
-| 6 | 电源仓 + 仓脚 + 仓盖 + 角帽 ×4 | 575 | 16 h 52 min 04 s | 687.55 |
-| 7 | 顶盖 + 线夹 ×4 | 60 | 5 h 18 min 42 s | 191.09 |
-| **合计** | 7 盘 |  | **59 h 39 min 07 s** | **2335.80** |
-
-所有盘 `return_code=0`。排布：
-
-- 底盘 x=10..310、y=10..310；5 mm brim 后仍在单左喷嘴 325×320 内。
-- 模块 200×200、顶盖 200×200、电源仓 90×220、仓盖 90×220、角帽 64×64、仓脚 110×20 均在 330×320 内。
-- 第 6 盘：仓体/仓盖 180×220 + 4 角帽（2×2 128×128）+ 仓脚；切片通过。
-- 第 7 盘：顶盖 200×200 + 4 线夹；切片通过。
-
-## 7. CLI 失败证据
-
-```
-[error] found slicing or export error for partplate 1
-No valid nozzle found. Please check nozzle count.
-run found error, exit
-```
-
-H2D 0.4 同样失败；H2S 0.4 成功。3MF 导出不受影响，文件中的打印机仍是 H2C。
-
-## 8. 复现
-
-```bash
-./scripts/build.sh
-python3 scripts/validate_meshes.py
-python3 scripts/make_3mf.py
-./scripts/slice_h2c.sh
-```
-
-统计写入 `print/tmp/slice-stats.json`，gcode 写入 `print/tmp/gcode/plate_*/`，日志写入 `print/tmp/logs/`。
-
-## 9. 限制
-
-- H2S 代理区（340×320×340）比 H2C（330×320×325）更宽/高；只能证明可切片，不能替代 H2C 的碰撞/擦嘴/换嘴检查。
-- 59 h 39 min / 2336 g 是 H2S 代理估算；H2C 实际不同。
+- H2S 代理区（340×320×340）比 H2C（330×320×325）宽/高；只证明可切片，不替代 H2C 碰撞/擦嘴/换嘴检查。
+- 178 h 47 min / 6668 g 是 H2S 代理估算；H2C 实际不同。
 - 3MF 是 H2C 配置；正式打印用 GUI H2C 重切。
-- 悬垂/桥接/热变形仍需 GUI 预览复查；脚本“无支撑”不代表所有几何都无需支撑。
-- 本报告基于 2026-12-07 CAD：`params.scad` sha256 `311ae7d8…`，`rack.scad` sha256 `7c8a77d6…`。CAD 改动后重跑。
+- 模块 800 层、14 h/件，8 件；建议先打试装件 + 1 个模块。
+- 本报告基于 2026-12-08 CAD；改动后重跑。
