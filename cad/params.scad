@@ -28,15 +28,15 @@ base_purifier_gap   = (purifier_w - 300) / 2;  // 25, kept for the ref floor
 
 // ------------------------------------------------------------------- base ---
 // Four printed quadrants, butt-joined under the hub and bolted with lap tabs.
-base_w           = 550;
-base_d           = 550;
-base_q           = 275;                 // quadrant size
+base_w           = 440;
+base_d           = 440;
+base_q           = 220;                 // quadrant size
 base_plate_t     = 8;
 base_top_z       = 28;
 base_plate_z0    = base_top_z - base_plate_t;   // 20
 base_foot_h      = 20;
 base_foot_d      = 36;
-base_foot_xy     = 235;
+base_foot_xy     = 190;
 base_outer_r     = 12;
 base_lap_w       = 46;
 base_lap_d       = 60;
@@ -86,17 +86,19 @@ cap_lip_z1       = -9;
 cap_screw_xy     = [[-42,-42],[-32,-32]];
 
 // ------------------------------------------------------------- hub / arms ---
-hub_w            = 170;                 // plenum core
-hub_half         = hub_w/2;             // 85
+core_post_w      = 40;                  // solid centre post
+plen_w           = 117;                 // supply column (one per pair)
+plen_d           = 40;
+plen_r0          = core_post_w/2;       // 20
+plen_r1          = plen_r0 + plen_d;    // 60: bay face
+hub_face         = plen_r1;             // 60
 hub_h            = 160;
 hub_wall_t       = 3;
-tab_w            = 117;                 // front plenum tab, one-sided
-tab_d            = 40;
-hub_face         = hub_half + tab_d;    // 125: module bolt face
+plate_in         = 6;
 arm_w            = 117;
 arm_d            = 150;
 arm_len          = 150;
-outer_r          = hub_face + arm_len;  // 275
+outer_r          = hub_face + arm_len;  // 210
 arm_h            = 160;
 slot_w           = 54.5;                // 50.5 host + 2/side
 slot0_x          = 3;
@@ -141,7 +143,7 @@ cap_chamfer      = 1.0;
 cap_label        = "DGX SPARK x2";
 
 // -------------------------------------------------------- host bay holes ----
-bay_hole_rows    = [25, 70, 115, 135];
+bay_hole_rows    = [20, 65, 110, 135];
 bay_hole_x       = [28, 88];
 bay_hole_d       = 26;
 
@@ -164,8 +166,8 @@ caddy_slot_h     = 100;
 caddy_shelf_t    = 4;
 caddy_floor_t    = 4;
 caddy_slot_z     = [caddy_floor_t, caddy_floor_t + caddy_slot_h + caddy_shelf_t]; // 4, 108
-caddy_x0         = arm_w + 5;           // 122
-caddy_y0         = 2;
+caddy_x0         = arm_w + 20;          // 137: beside the bay, clear of the cap
+caddy_y0         = 65;
 caddy_cx         = caddy_x0 + caddy_w/2;
 caddy_cy         = caddy_y0 + caddy_d/2;
 caddy_notch_w    = 16;
@@ -178,8 +180,8 @@ caddy_pilot_d    = 3.2;
 caddy_pilot_depth= 4.5;
 
 // ------------------------------------------------------------- load pad -----
-plate_w          = 570;                 // carries feet under the arms
-plate_d          = 570;
+plate_w          = 460;                 // carries feet under the arms
+plate_d          = 460;
 pad_t            = 6;
 pad_window       = 208;
 pad_slot_x0      = 172;
@@ -190,7 +192,7 @@ pad_slot_y0      = pad_slot_y1 - cap_w;
 // ------------------------------------------------------------------ caps ----
 module_reserve    = 0;
 hub_cap_t        = 6;
-hub_cap_label    = "8 x DGX SPARK";
+hub_cap_label    = "DGX x8";
 tray_w           = 140;
 tray_d           = 140;
 tray_h           = 25;
@@ -220,12 +222,12 @@ rebate_c_all     = [for (k = [0:3], c = [80, 190], p = [[10, c], [c, 10]])
                       [p[0]*cos(k*90) - p[1]*sin(k*90),
                        p[0]*sin(k*90) + p[1]*cos(k*90)]];
 caddy_screw_all  = [for (k = [0:3], p = caddy_screw_xy)
-                      let (x = p[0] + caddy_x0, y = p[1] + caddy_y0)
-                      [x*cos(k*90) - y*sin(k*90), x*sin(k*90) + y*cos(k*90)]];
-feet_xy          = [for (k = [0:3]) [58*cos(k*90) - 250*sin(k*90),
-                                      58*sin(k*90) + 250*cos(k*90)]];
-base_cut         = 125;                 // corner chamfer leg
-pad_cut          = 125;
+                      let (q = [caddy_x0 + caddy_d - p[1], caddy_y0 + p[0]])
+                      rot2(k, q)];
+feet_xy          = [for (k = [0:3]) [58*cos(k*90) - 192*sin(k*90),
+                                      58*sin(k*90) + 192*cos(k*90)]];
+base_cut         = 65;                  // corner chamfer leg
+pad_cut          = 65;
 tray_levels      = [base_top_z];
 spark_levels     = [spark_z0];
 
@@ -256,31 +258,30 @@ base_all_holes = concat(grid_xy, bay_xy);
 // ------------------------------------------------------------- validation ---
 module validate() {
     assert(slot_w == spark_w + 4, "host slot must be 2 mm/side larger");
-    assert(hub_w >= tab_w, "hub face narrower than a bay");
-    assert(tab_w == arm_w, "tab and arm width");
-    assert(tab_d >= plate_inset + plate_t + 4, "tab depth for plate");
+    assert(plen_w == arm_w, "column and bay width");
+    assert(plen_d >= plate_in + plate_t + 2, "column depth");
     assert(base_w == 2*base_q && base_d == 2*base_q, "quadrants make the base");
     assert(base_cut + base_foot_d/2 < base_q, "chamfer fits quadrant");
+    assert(58 + 192 + base_foot_d/2 < base_w - base_cut - 5, "foot inside chamfer");
+    assert(base_w - base_cut > 2*cap_origin + 8, "chamfer clears corner caps");
     assert(base_q <= h2c_bed_x - 2*print_margin, "quadrant X");
     assert(base_q <= h2c_bed_y - 2*print_margin, "quadrant Y");
     assert(arm_w + (pillar_x1 - pillar_x0) <= h2c_bed_x - 2*print_margin, "module X");
     assert(arm_d <= h2c_bed_y - 2*print_margin, "module Y");
-    assert(hub_cap_t + 2*tab_d + hub_w <= 320, "hub assembly Y");
-    assert(hub_w + 2*tab_d <= h2c_bed_x - 2*print_margin, "hub X");
-    assert(hub_w + 2*tab_d <= h2c_bed_y - 2*print_margin, "hub Y");
+    assert(core_post_w + 2*plen_r1 <= h2c_bed_x - 2*print_margin, "hub X");
     assert(caddy_w <= h2c_bed_x - 2*print_margin, "caddy X");
     assert(caddy_h <= h2c_bed_z - 2*print_margin, "caddy Z");
     assert(cap_z0 == 188 && stack_top == 196, "cap height");
     assert(rod_z_top - (stack_top - acorn_recess_depth) >= 4, "acorn engagement");
     assert(caddy_z0 + caddy_h < tray_z0 + tray_h + 54, "caddy below ballast");
-    assert(caddy_x0 > arm_w, "caddy clear of bay");
+    assert(caddy_x0 > pillar_x1 + 3, "caddy clears cap");
+    assert(caddy_y0 + caddy_d < base_q - base_cut, "caddy inside pad");
     assert(caddy_slot_w > psu_t && caddy_slot_d > psu_w && caddy_slot_h > psu_h,
            "PSU does not fit");
     assert(caddy_slot_w + 2*caddy_wall == caddy_d, "caddy Y layout");
     assert(caddy_slot_d + 2*caddy_end_wall == caddy_w, "caddy X layout");
     assert(caddy_h == caddy_floor_t + caddy_shelf_t + 2*caddy_slot_h, "caddy stack");
-    assert(58 + 250 + base_foot_d/2 < 400 - 6, "foot inside chamfer");
-    assert(pad_window/2 > hub_half + 4, "pad window feeds hub");
+        assert(pad_window/2 > plen_r1 + 20, "pad window feeds columns");
     assert(pad_window/2 < base_foot_xy - base_foot_d/2 - 2, "pad window under feet");
     assert(rod_xy_all[2][0] != 0, "rod transform");
 }

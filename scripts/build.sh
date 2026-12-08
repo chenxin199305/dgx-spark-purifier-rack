@@ -53,7 +53,7 @@ echo "==> renders/assembly-top.png"
 
 echo "==> renders/airflow.png"
 "$OPENSCAD" -D 'part="assembly"' -D 'detail="air"' --render --imgsize=1400,1400 \
-  --camera=0,0,-150,0,0,0,2200 -o renders/airflow.png cad/rack.scad >/dev/null
+  --camera=0,0,-150,0,0,0,2250 -o renders/airflow.png cad/rack.scad >/dev/null
 
 echo "==> renders/detail-base.png"
 "$OPENSCAD" -D 'part="assembly"' -D 'detail="base"' --render --imgsize=1600,1200 \
