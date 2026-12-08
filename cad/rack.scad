@@ -18,7 +18,7 @@ c_body  = [0.20, 0.30, 0.38];
 c_clip  = [0.90, 0.48, 0.12];
 c_steel = [0.58, 0.60, 0.63];
 c_dark  = [0.33, 0.34, 0.36];
-c_pad   = [0.10, 0.10, 0.10];
+c_pad   = [0.74, 0.62, 0.46];
 c_ref   = [0.78, 0.78, 0.76, 0.35];
 c_spark = [0.05, 0.62, 0.72, 0.50];
 c_psu   = [0.95, 0.72, 0.10, 0.55];
@@ -89,6 +89,10 @@ module base_part() {
             translate([sx*(cap_origin + p[0]), sy*(cap_origin + p[1]),
                        base_plate_z0 - 1])
                 cylinder(d = 3.2, h = 4.5, $fn = 16);
+        // side-caddy arm pilots (4 per side)
+        for (p = side_arm_screw_xy)
+            translate([p[0], p[1], base_plate_z0 - 1])
+                cylinder(d = side_pilot_d, h = side_pilot_depth + 0.01, $fn = 16);
         // caddy inner-arm M4 pilots (2 per caddy; outer arms cantilever)
         for (x = [-5, 5], y = caddy_base_screw_y)
             translate([x, y, base_plate_z0 - 1])
@@ -303,6 +307,77 @@ module caddy_foot() {
         cylinder(d = caddy_foot_d, h = caddy_foot_h - 1.5, $fn = 32);
 }
 
+// ============================================================= SIDE CADDY ==
+// Local origin = bottom centre.  Four upright PSU slots, open top, cable
+// notches over each PSU, vents in every wall and divider.  Two inboard arms
+// are screwed down into the base; the left rack uses the same part rotated
+// 180 deg about Z.
+module side_caddy() {
+    difference() {
+        union() {
+            linear_extrude(side_caddy_h)
+                rrect_2d(side_caddy_w, side_caddy_d, 5);
+            for (y = side_arm_y) {
+                translate([side_arm_x0, y - side_arm_w/2, 0])
+                    cube([side_arm_x1 - side_arm_x0, side_arm_w, side_arm_t]);
+                // gusset under the arm root
+                translate([side_arm_x1 - 18, y - 1.5, 0])
+                    linear_extrude(side_arm_t)
+                        polygon([[0,0],[18,0],[18,20]]);
+            }
+        }
+        // upright PSU slots, open top
+        for (cx = side_slot_cx)
+            translate([cx - side_slot_w/2, -side_slot_d/2, side_floor_t])
+                cube([side_slot_w, side_slot_d, side_slot_h + 1]);
+        // cable notches over every PSU, both long walls
+        for (cx = side_slot_cx, sy = [-1, 1])
+            translate([cx - side_notch_w/2,
+                       sy > 0 ? side_caddy_d/2 - side_end_wall_t - 0.1
+                              : -side_caddy_d/2 - 0.2,
+                       side_caddy_h - side_notch_h])
+                cube([side_notch_w, side_end_wall_t + 0.3, side_notch_h + 1]);
+        // cable exits in the floor at both ends of every slot
+        for (cx = side_slot_cx, sx = [-1, 1])
+            translate([cx - side_notch_w/2,
+                       sx > 0 ? side_slot_d/2 - 8.1 : -side_slot_d/2 - 0.1,
+                       -0.1])
+                cube([side_notch_w, 8.2, side_floor_t + 0.1]);
+        // vents: long walls
+        for (cx = side_slot_cx, z = side_vent_z) {
+            vent_y(cx, -side_caddy_d/2 - 0.2, -side_slot_d/2 + 0.1,
+                   z, z + side_vent_h, side_vent_w);
+            vent_y(cx, side_slot_d/2 - 0.1, side_caddy_d/2 + 0.2,
+                   z, z + side_vent_h, side_vent_w);
+        }
+        // vents: end walls
+        for (y = [-25, 0, 25], z = side_vent_z) {
+            vent_x(y, -side_caddy_w/2 - 0.2, -side_caddy_w/2 + side_wall_t + 0.3,
+                   z, z + side_vent_h, side_vent_w);
+            vent_x(y, side_caddy_w/2 - side_wall_t - 0.3, side_caddy_w/2 + 0.2,
+                   z, z + side_vent_h, side_vent_w);
+        }
+        // vents through the three dividers
+        for (x = [-39, 0, 39], z = [24, 68])
+            translate([x, 0, z]) rotate([0, 90, 0])
+                cylinder(d = 6, h = divider_t + 2, $fn = 16, center = true);
+        // arm screws + head counterbores
+        for (x = side_arm_screw_x, y = side_arm_screw_y) {
+            translate([x, y, -1])
+                cylinder(d = 4.4, h = side_arm_t + 2, $fn = 16);
+            translate([x, y, side_arm_t - 2.1])
+                cylinder(d = 8, h = 2.2, $fn = 24);
+        }
+    }
+}
+
+module side_psus(s = 1, alpha = 0.9) {
+    color([c_psu[0], c_psu[1], c_psu[2], alpha])
+        for (x = side_slot_cx)
+            translate([s*(side_caddy_cx + x) - psu_t/2, -psu_d/2, psu_z0 + 2*eps])
+                cube([psu_t, psu_d, psu_h]);
+}
+
 module caddy_feet_print() {
     for (i = [0 : 3]) translate([-45 + 30*i, 0, 0]) caddy_foot();
 }
@@ -495,16 +570,35 @@ module spark_refs() {
 }
 
 module psu_refs(alpha = 0.9) {
-    color([c_psu[0], c_psu[1], c_psu[2], alpha])
-        for (tx = tower_offsets, p = psu_xy_global)
-            translate([tx + p[0] - psu_w/2, p[1] - psu_d/2, psu_bottom_z + 2*eps])
-                cube([psu_w, psu_d, psu_t]);
+    side_psus(1, alpha);
+    side_psus(-1, alpha);
+}
+
+module plate_2d() {
+    difference() {
+        union() {
+            square([pad_centre_w, plate_d], center = true);
+            for (sx = [-1, 1])
+                translate([sx > 0 ? pad_wing_x0 : -plate_w/2, -pad_wing_d/2])
+                    square([plate_w/2 - pad_wing_x0, pad_wing_d]);
+        }
+        square([pad_window, pad_window], center = true);
+        for (sx = [-1, 1], sy = [-1, 1])
+            translate([sx > 0 ? pad_slot_x0 : -pad_slot_x1,
+                       sy > 0 ? pad_slot_y0 : -pad_slot_y1])
+                square([pad_slot_x1 - pad_slot_x0, pad_slot_y1 - pad_slot_y0]);
+    }
+}
+
+module plate_part() {
+    color([c_pad[0], c_pad[1], c_pad[2], 0.85])
+        translate([0, 0, -pad_t]) linear_extrude(pad_t) plate_2d();
 }
 
 module stage_floor() {
     if (stage)
         color(c_stage)
-            translate([-220, -220, -purifier_h - 34]) cube([440, 440, 1]);
+            translate([-430, -230, -purifier_h - 34]) cube([860, 460, 1]);
 }
 
 module clips() {
@@ -516,6 +610,7 @@ module clips() {
 
 // ================================================================ ASSEMBLY ==
 module rack_assembly(show_refs = true) {
+    if (show_refs) plate_part();
     color(c_body) base_part();
     for (corner = [0:3]) color(c_body) place_cap(corner);
     cap_screws();
@@ -535,6 +630,11 @@ module rack_assembly(show_refs = true) {
         color(c_body)
             translate([tx, caddy_cy, tray_z0 + eps]) ballast_tray();
     }
+
+    for (s = [-1, 1])
+        color(c_body)
+            translate([s*side_caddy_cx, 0, side_caddy_z0 + eps])
+                rotate([0, 0, s < 0 ? 180 : 0]) side_caddy();
 
     rods();
     for (p = rod_xy_all)
@@ -556,6 +656,7 @@ module rack_assembly(show_refs = true) {
 
 // ------------------------------------------------------------- detail views -
 module base_detail() {
+    plate_part();
     color(c_body) base_part();
     for (corner = [0:3]) color(c_body) place_cap(corner);
     cap_screws();
@@ -582,7 +683,6 @@ module caddy_detail() {
     color([c_body[0], c_body[1], c_body[2], 0.45])
         translate([0, caddy_cy, cap_z0 + eps])
             caddy_part();
-    psu_refs(1.0);
     color(c_body)
         translate([0, caddy_cy + 150, lid_z0 - lid_lip_h + 55])
             caddy_lid();
@@ -595,10 +695,21 @@ module caddy_detail() {
     stage_floor();
 }
 
+module side_detail() {
+    plate_part();
+    color(c_body) base_part();
+    for (corner = [0:3]) color(c_body) place_cap(corner);
+    color(c_body) translate([side_caddy_cx, 0, side_caddy_z0 + eps]) side_caddy();
+    side_psus(1, 1.0);
+    purifier_ref();
+    stage_floor();
+}
+
 module assembly_view() {
     if (detail == "base") base_detail();
     else if (detail == "module") module_detail();
     else if (detail == "caddy") caddy_detail();
+    else if (detail == "side") side_detail();
     else {
         rack_assembly(true);
         stage_floor();
@@ -612,9 +723,9 @@ module check_gauge() {
         // Spark front 150 x 50.5 + 1.5 mm/side
         translate([-70, 0, -1]) linear_extrude(10)
             rrect_2d(153, 53.5, 3);
-        // PSU slot 36 x 101 + clearances
+        // PSU slot 37 x 101 + clearances
         translate([78, 0, -1]) linear_extrude(10)
-            rrect_2d(36.8, 101.4, 2);
+            rrect_2d(37.8, 101.4, 2);
         // boss 16.4
         translate([60, -68, -1]) linear_extrude(10)
             square([16.4, 16.4], center = true);
@@ -624,7 +735,7 @@ module check_gauge() {
         translate([-70, -88, 7.45]) linear_extrude(0.6)
             text("SPARK 153", size = 4, halign = "center", valign = "center");
         translate([78, -31, 7.45]) linear_extrude(0.6)
-            text("PSU 36x101", size = 4, halign = "center", valign = "center");
+            text("PSU 37x101", size = 4, halign = "center", valign = "center");
         translate([60, -82, 7.45]) linear_extrude(0.6)
             text("BOSS 16.4", size = 4, halign = "center", valign = "center");
         translate([120, -82, 7.45]) linear_extrude(0.6)
@@ -640,6 +751,7 @@ else if (part == "base_print") base_print_part();
 else if (part == "module") module_cell();
 else if (part == "cap") cap_part();
 else if (part == "caddy") caddy_part();
+else if (part == "side_caddy") side_caddy();
 else if (part == "caddy_feet") caddy_feet_print();
 else if (part == "caddy_lid") caddy_lid();
 else if (part == "caddy_lid_print") caddy_lid_print_part();

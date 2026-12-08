@@ -5,11 +5,12 @@ The H2C build plate is 330 x 320 mm. The plate plan keeps every printed part
 inside that envelope:
 
   plate 1      base plate
-  plates 2-5   one Spark module each (integrated module.stl, or 1 tray + 4 posts)
-  plates 10-11 PSU caddy + feet + 2 corner caps (x2 towers)
-  plates 12-13 caddy lid + 2 corner caps (x2 towers)
-  plates 14-15 top cap + 4 cable clips (x2 towers)
-  plates 16-17 ballast tray (x2 towers)
+  plates 2-9   one 4-slot Spark module each
+  plates 10-11 outboard PSU side caddy (x2 sides)
+  plates 12-13 top cable bay + feet + 2 corner caps (x2 towers)
+  plates 14-15 cable-bay lid + 2 corner caps (x2 towers)
+  plates 16-17 top cap + 4 cable clips (x2 towers)
+  plates 18-19 ballast tray (x2 towers)
 
 Each 3MF is exported with the flattened H2C 0.4 mm profile, arranged by
 BambuStudio, then patched so ``curr_bed_type`` is Textured PEI Plate.
@@ -49,6 +50,7 @@ ROLE_PATTERNS: Dict[str, List[str]] = {
     "post": ["*post*.stl"],
     "cap": ["cap.stl"],
     "caddy": ["*caddy*.stl", "*psu*.stl"],
+    "side_caddy": ["side_caddy*.stl"],
     "feet": ["caddy_feet*.stl", "feet*.stl"],
     "lid": ["caddy_lid_print.stl"],
     "corner_cap": ["corner_cap_print.stl"],
@@ -56,7 +58,7 @@ ROLE_PATTERNS: Dict[str, List[str]] = {
     "clip": ["*clip*.stl"],
 }
 OPTIONAL_ROLES = {"clip"}
-REQUIRED_ROLES = ["base", "cap", "caddy", "feet", "lid", "corner_cap", "ballast_tray"]
+REQUIRED_ROLES = ["base", "cap", "caddy", "side_caddy", "feet", "lid", "corner_cap", "ballast_tray"]
 
 
 def display_path(path: Path) -> str:
@@ -110,6 +112,7 @@ def resolve_roles(stl_dir: Path, overrides: Dict[str, Path]) -> Dict[str, Path]:
                     "lid" in path.name.lower()
                     or "feet" in path.name.lower()
                     or "corner_cap" in path.name.lower()
+                    or "side_caddy" in path.name.lower()
                 ):
                     continue
 
@@ -151,20 +154,25 @@ def plate_specs(resolved: Dict[str, Path]) -> List[Dict[str, object]]:
     for i in range(2):
         n = 10 + i
         plates.append(
-            {"number": n, "slug": "caddy_%d" % (i+1), "parts": [("caddy", 1), ("feet", 1), ("corner_cap", 2)], "brim": "none"}
+            {"number": n, "slug": "side_caddy_%d" % (i+1), "parts": [("side_caddy", 1)], "brim": "outer"}
         )
     for i in range(2):
         n = 12 + i
         plates.append(
-            {"number": n, "slug": "lid_%d" % (i+1), "parts": [("lid", 1), ("corner_cap", 2)], "brim": "none"}
+            {"number": n, "slug": "caddy_%d" % (i+1), "parts": [("caddy", 1), ("feet", 1), ("corner_cap", 2)], "brim": "none"}
         )
     for i in range(2):
         n = 14 + i
         plates.append(
-            {"number": n, "slug": "cap_%d" % (i+1), "parts": [("cap", 1)], "brim": "none"}
+            {"number": n, "slug": "lid_%d" % (i+1), "parts": [("lid", 1), ("corner_cap", 2)], "brim": "none"}
         )
     for i in range(2):
         n = 16 + i
+        plates.append(
+            {"number": n, "slug": "cap_%d" % (i+1), "parts": [("cap", 1)], "brim": "none"}
+        )
+    for i in range(2):
+        n = 18 + i
         plates.append({"number": n, "slug": "tray_%d" % (i+1), "parts": [("ballast_tray", 1)], "brim": "none"})
     return plates
 

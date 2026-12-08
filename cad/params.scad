@@ -1,10 +1,12 @@
 // ============================================================================
-//  DGX Spark x4 rack for the Mi Whole-Effect Air Purifier -- v2
+//  DGX Spark x8 rack for the Mi Whole-Effect Air Purifier -- v3
 //  Front-to-back airflow: purifier plenum -> front duct -> perforated plate ->
-//  each Spark front -> open rear exhaust.  Four drop-on corner caps clip
-//  over the purifier corners.  PSU caddy is on the right, screwed to the base.
+//  each Spark front -> open rear exhaust.  Two 4-slot towers, eight hosts
+//  vertical.  Eight PSUs stand upright in two outboard side caddies bolted to
+//  the base; the two top bays are now cable storage plus ballast trays.
+//  Four drop-on corner caps clip over the purifier corners.
 //  All dimensions in millimetres.  Z is up.  Purifier top surface = z0.
-//  Tower centre = (-50, 0).  Caddy centre = (105, 0).
+//  A 6 mm 820 x 340 pad spreads the load over the purifier top.
 //  Target printer: Bambu Lab H2C, 330 x 320 x 320, 0.4 mm, PETG.
 // ============================================================================
 
@@ -42,7 +44,7 @@ base_feet        = [[-base_foot_xy,-base_foot_xy],
                     [-base_foot_xy, base_foot_xy],
                     [ base_foot_xy, base_foot_xy]];
 base_hole_d      = 30;
-base_grid_i      = [-2.5,-1.5,-0.5,0.5,1.5,2.5];
+base_grid_i      = [-2,-1,0,1,2];
 base_grid_pitch  = 44;
 base_skip_clear  = 2;
 base_rod_boss_d  = 18;
@@ -51,7 +53,7 @@ base_text_size   = 5;
 
 // Extra plenum feed holes under the tower front duct.
 plenum_hole_y    = -88;
-plenum_hole_x    = [-110, -60, -10];
+plenum_hole_x    = [-85, -45, -5];
 
 // ------------------------------------------------------------ M4 hardware ---
 rod_d            = 4;
@@ -213,15 +215,64 @@ caddy_base_screw_x = [-120, 120];
 caddy_base_screw_y = [-84, 145];
 caddy_tab_screw_z= [7, 14];
 
-// PSU adapter (flat in the caddy now: 99 x 99 x 35.2)
+// PSU adapter (99 x 99 x 35.2, 0.542 kg) standing upright: 35.2 wide (X),
+// 99 deep (Y), 99 tall (Z).
 psu_w            = 99;
 psu_d            = 99;
 psu_t            = 35.2;
-psu_h            = 35.2;
+psu_h            = 99;
 psu_mass         = 0.542;
-psu_clear_x      = (slot_w - psu_w) / 2;    // 1 mm/side
-psu_clear_y      = (slot_d - psu_d) / 2;    // 1 mm/side
-psu_clear_z      = slot_h - psu_t;          // 4.8
+
+// --------------------------------------------------------- side PSU caddies -
+// Two outboard caddies, four upright PSUs each.  One STL is printed twice; the
+// left caddy is the same part rotated 180 deg.  Two inboard arms per caddy are
+// screwed down into the base plate, so the 6 mm pad only carries dead weight.
+side_caddy_cx    = 315;
+side_caddy_w     = 160;
+side_caddy_d     = 110;
+side_caddy_h     = 105;
+side_caddy_z0    = base_top_z;              // 28
+side_caddy_x0    = side_caddy_cx - side_caddy_w/2;   // 235
+side_caddy_x1    = side_caddy_cx + side_caddy_w/2;   // 395
+side_caddy_y0    = -side_caddy_d/2;         // -55
+side_caddy_y1    =  side_caddy_d/2;         //  55
+side_slot_count  = 4;
+side_slot_w      = psu_t + 1.8;             // 37
+side_slot_d      = psu_d + 2;               // 101
+side_slot_h      = 101;
+side_end_wall_t  = (side_caddy_d - side_slot_d) / 2;  // 4.5
+side_floor_t     = 4;
+side_slot_cx     = [-58.5, -19.5, 19.5, 58.5];
+side_notch_w     = 16;                      // cable pass over the PSU top
+side_notch_h     = 17;
+side_vent_w      = 6;
+side_vent_z      = [12, 60];
+side_vent_h      = 18;
+side_arm_x0      = -197;                    // 118 mm global: 3 mm off the tower
+side_arm_x1      = -80;
+side_arm_w       = 26;
+side_arm_t       = 5;
+side_arm_y       = [-35, 35];
+side_arm_screw_x = [-187, -175];            // 128 / 140 mm global
+side_arm_screw_y = [-35, 35];
+side_pilot_d     = 3.2;
+side_pilot_depth = 4.5;
+side_arm_screw_xy = [for (s = [-1, 1], x = side_arm_screw_x, y = side_arm_screw_y)
+                        [s*(side_caddy_cx - x), s*y]];
+
+// ------------------------------------------------------------- load pad -----
+// External 6 mm plywood / acrylic sheet between purifier top and base feet.
+plate_w          = 2*(side_caddy_x1 + 15);  // 820
+plate_d          = 340;
+pad_t            = 6;
+pad_centre_w     = 364;                 // 1 mm lap into each wing
+pad_wing_d       = 130;
+pad_wing_x0      = purifier_w/2 + cap_wall_t + 1;   // 181
+pad_window       = 208;                     // central outlet opening
+pad_slot_x0      = 172;                     // corner slots for the cap fins
+pad_slot_x1      = 186;
+pad_slot_y1      = plate_d/2;               // open at the pad edge
+pad_slot_y0      = pad_slot_y1 - cap_w;    // 109: clears the whole cap wall
 
 // ------------------------------------------------------------- caddy lid ---
 lid_w            = 230;
@@ -234,7 +285,7 @@ lid_lip_d        = 198;
 lid_lip_wall     = 5;
 lid_z0           = caddy_top_z + caddy_foot_h + 10;  // 253, 10 mm cord gap
 lid_z1           = lid_z0 + lid_t;
-lid_label        = "PSU 4x 240W";
+lid_label        = "CABLE BAY";
 ac_slot_w        = 20;
 ac_slot_d        = 12;
 ac_slot_x        = [-51.5, 51.5];
@@ -272,14 +323,18 @@ tower_y0         = tower_cy - tower_d/2;   // -89
 tower_y1         = tower_cy + tower_d/2;   // 85
 tray_levels      = [tray0_z];
 spark_levels     = [spark_z0];
-psu_xy_global    = [for (x = slot_cx) for (y = slot_cy_local) [x + caddy_cx, y + caddy_cy]];
+psu_x_global     = [for (s = [-1, 1], x = side_slot_cx) s*(side_caddy_cx + x)];
+psu_xy_global    = [for (x = psu_x_global) [x, 0]];
+psu_z0           = side_caddy_z0 + side_floor_t;   // 32
+tower_caddy_gap  = caddy_y1 - tower_y1;            // 68 rear overhang
 
 // ----------------------------------------------------------------- utils ---
 function d2(a,b) = sqrt((a[0]-b[0])*(a[0]-b[0]) + (a[1]-b[1])*(a[1]-b[1]));
 function min_d(p, pts) = min([for (q = pts) d2(p,q)]);
 function base_hole_ok(p) =
     min_d(p, base_feet) > base_hole_d/2 + base_foot_d/2 + base_skip_clear
-    && min_d(p, rod_xy_all) > base_hole_d/2 + base_rod_boss_d/2 + base_skip_clear;
+    && min_d(p, rod_xy_all) > base_hole_d/2 + base_rod_boss_d/2 + base_skip_clear
+    && min_d(p, side_arm_screw_xy) > base_hole_d/2 + side_pilot_d/2 + 2;
 
 base_hole_xy = [for (ix = base_grid_i) for (iy = base_grid_i)
                   let (p = [ix*base_grid_pitch, iy*base_grid_pitch])
@@ -291,11 +346,10 @@ base_all_holes = concat(base_hole_xy,
 // ------------------------------------------------------------- validation ---
 module validate() {
     assert(host_slot_w == spark_w + 4, "host slot must be 2 mm/side larger");
-    assert(psu_w < slot_w && psu_d < slot_d && psu_t < slot_h, "PSU does not fit");
     assert(tower_x0 >= -base_w/2 && tower_x1 <= base_w/2, "tower overhangs base X");
     assert(tower_y0 >= -base_d/2 && tower_y1 <= base_d/2, "tower overhangs base Y");
     assert(caddy_y0 >= -base_d/2 && caddy_y1 <= base_d/2 + 5, "caddy overhangs base Y");
-    assert(caddy_x1 <= base_w/2, "caddy overhangs base X");
+    assert(caddy_x1 <= base_w/2, "top caddy overhangs base X");
     assert(cap_z0 == 188 && stack_top == 196, "cap height");
     assert(tray_levels[0] == 28, "tray level");
     assert(caddy_top_z == 233 && lid_z0 == 253, "caddy height");
@@ -311,18 +365,47 @@ module validate() {
     assert(cap_w <= h2c_bed_x - 2*print_margin, "cap X");
     assert(2*slot_w + 2 + 2*slot_wall_x == caddy_w, "caddy X layout");
     assert(2*slot_d + 2 + 2*slot_wall_y == caddy_d, "caddy Y layout");
+    // side PSU caddies
+    assert(2*side_wall_t + 4*side_slot_w + 3*divider_t == side_caddy_w,
+           "side caddy X layout");
+    assert(2*side_end_wall_t + side_slot_d == side_caddy_d, "side caddy Y layout");
+    assert(psu_t < side_slot_w && psu_d < side_slot_d && psu_h < side_slot_h,
+           "PSU does not fit upright");
+    assert(side_caddy_z0 + side_caddy_h < cap_z0, "side caddy above tower cap");
+    assert(side_caddy_x0 > base_w/2, "side caddy clear of base");
+    assert(side_caddy_cx + side_arm_x0 < base_w/2, "side arm does not reach base");
+    assert(2*side_caddy_x1 < plate_w, "side caddies outside pad");
+    assert(plate_w/2 - side_caddy_x1 >= 10, "pad margin");
+    assert((plate_w - purifier_w)/2 == 235, "pad overhang");
+    assert(plate_d >= side_caddy_d + 2*15, "pad depth");
+    assert(pad_t >= 6, "pad thickness");
+    assert(pad_wing_x0 >= purifier_w/2 + cap_wall_t, "pad wing outside cap");
+    assert(pad_centre_w/2 > pad_wing_x0, "pad wing laps centre");
+    assert(pad_wing_d >= side_caddy_d + 20, "pad wing depth");
+    assert(pad_window/2 < base_foot_xy - base_foot_d/2 - 2, "pad window under feet");
+    assert(max([for (x = plenum_hole_x) abs(x)]) + base_hole_d/2 < pad_window/2,
+           "pad window covers plenum holes");
+    assert(max([for (i = base_grid_i) abs(i*base_grid_pitch)]) + base_hole_d/2
+           < pad_window/2, "pad window covers grid");
+    assert(pad_slot_x0 > base_foot_xy + base_foot_d/2 + 2, "pad slot clear of feet");
+    assert(pad_slot_x0 < purifier_w/2 - cap_fin_t && pad_slot_x1 > purifier_w/2,
+           "pad slot spans cap fin");
+    assert(pad_slot_y1 - pad_slot_y0 >= cap_w, "pad slot length");
+    assert(side_slot_h == side_caddy_h - side_floor_t, "side slot height");
 }
 
 module report() {
     echo(str("CHECK|base_holes|", len(base_all_holes)));
     echo(str("CHECK|spark_clear_side|", spark_clear_side));
-    echo(str("CHECK|psu_clear_x|", psu_clear_x));
-    echo(str("CHECK|psu_clear_y|", psu_clear_y));
-    echo(str("CHECK|psu_clear_z|", psu_clear_z));
+    echo(str("CHECK|side_clear|", (side_slot_w - psu_t) / 2));
+    echo(str("CHECK|side_depth_clear|", (side_slot_d - psu_d) / 2));
+    echo(str("CHECK|side_top_gap|", side_slot_h - psu_h));
     echo(str("CHECK|tower_caddy_gap|", tower_caddy_gap));
     echo(str("CHECK|stack_top|", stack_top));
     echo(str("CHECK|acorn_engagement|", rod_z_top - (stack_top - acorn_recess_depth)));
     echo(str("CHECK|cap_w|", cap_w));
-echo(str("CHECK|cap_clear|", cap_clear));
+    echo(str("CHECK|cap_clear|", cap_clear));
     echo(str("CHECK|base_to_top_edge|", base_purifier_gap + 0));
+    echo(str("CHECK|overall_w|", 2*side_caddy_x1));
+    echo(str("CHECK|pad_w|", plate_w));
 }
