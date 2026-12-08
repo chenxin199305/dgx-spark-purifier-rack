@@ -1,12 +1,10 @@
 // ============================================================================
-//  DGX Spark x8 rack for the Mi Whole-Effect Air Purifier -- v3
-//  Front-to-back airflow: purifier plenum -> front duct -> perforated plate ->
-//  each Spark front -> open rear exhaust.  Two 4-slot towers, eight hosts
-//  vertical.  Eight PSUs stand upright in two outboard side caddies bolted to
-//  the base; the two top bays are now cable storage plus ballast trays.
-//  Four drop-on corner caps clip over the purifier corners.
+//  DGX Spark x8 swastika (C4) rack for the Mi Whole-Effect Air Purifier -- v4
+//  Four twin host bays in 90-deg pinwheel, one central plenum hub, eight PSUs
+//  upright in four concave-corner caddies hugging the outline.
+//  Front-to-back airflow per host: pad window -> base plenum -> hub ->
+//  distribution plate -> host front -> open rear tips.
 //  All dimensions in millimetres.  Z is up.  Purifier top surface = z0.
-//  A 6 mm 820 x 340 pad spreads the load over the purifier top.
 //  Target printer: Bambu Lab H2C, 330 x 320 x 320, 0.4 mm, PETG.
 // ============================================================================
 
@@ -26,45 +24,35 @@ purifier_plinth_h   = 30;
 purifier_wheel_d    = 36;
 purifier_wheel_h    = 24;
 purifier_corner_r   = 22;
-purifier_grille_d   = 7;
-base_purifier_gap   = (purifier_w - 300) / 2;  // 25 mm
+base_purifier_gap   = (purifier_w - 300) / 2;  // 25, kept for the ref floor
 
 // ------------------------------------------------------------------- base ---
-base_w           = 300;
-base_d           = 300;
+// Four printed quadrants, butt-joined under the hub and bolted with lap tabs.
+base_w           = 550;
+base_d           = 550;
+base_q           = 275;                 // quadrant size
 base_plate_t     = 8;
 base_top_z       = 28;
 base_plate_z0    = base_top_z - base_plate_t;   // 20
 base_foot_h      = 20;
 base_foot_d      = 36;
-base_foot_xy     = 125;
-base_corner_r    = 12;
-base_feet        = [[-base_foot_xy,-base_foot_xy],
-                    [ base_foot_xy,-base_foot_xy],
-                    [-base_foot_xy, base_foot_xy],
-                    [ base_foot_xy, base_foot_xy]];
+base_foot_xy     = 235;
+base_outer_r     = 12;
+base_lap_w       = 46;
+base_lap_d       = 60;
+base_lap_screw   = 18;
 base_hole_d      = 30;
-base_grid_i      = [-2,-1,0,1,2];
+base_grid_i      = [-3,-2,-1,0,1,2,3];
 base_grid_pitch  = 44;
 base_skip_clear  = 2;
 base_rod_boss_d  = 18;
 base_text_depth  = 0.7;
 base_text_size   = 5;
 
-// Extra plenum feed holes under the tower front duct.
-plenum_hole_y    = -88;
-plenum_hole_x    = [-85, -45, -5];
-
 // ------------------------------------------------------------ M4 hardware ---
 rod_d            = 4;
 rod_hole_d       = 4.5;
-rod_len          = 300;
-rod_offset_x     = 88;                 // +/-88 about tower centre x=-50
-rod_offset_y     = 92;                 // +/-92 about tower centre y=0
-rod_xy_local     = [[-rod_offset_x,-rod_offset_y],
-                    [ rod_offset_x,-rod_offset_y],
-                    [-rod_offset_x, rod_offset_y],
-                    [ rod_offset_x, rod_offset_y]];
+rod_len          = 180;
 rod_z_bottom     = 18;
 rod_z_top        = rod_z_bottom + rod_len;   // 318
 nut_af           = 7.0;
@@ -77,13 +65,10 @@ base_nut_cb_d    = 9.5;
 base_nut_cb_depth= 4.5;
 
 // ---------------------------------------------------------- corner caps -----
-// Four drop-on corner caps.  Each cap is screwed under one base corner (2x M4)
-// and clips over one purifier corner with two flexible fins and under-edge lips.
-// The cap local origin is the cap wall inner face, 2 mm outside the purifier.
 cap_clear        = 2;
 cap_origin       = purifier_w/2 + cap_clear;   // 177
 cap_wall_t       = 3;
-cap_w            = 61;                 // wall span from the corner
+cap_w            = 61;
 cap_bottom_z     = -25;
 cap_top_z        = 20;
 cap_flange_w     = 45;
@@ -98,314 +83,216 @@ cap_fin_z1       = 2;
 cap_lip_t        = 4.0;
 cap_lip_z0       = -12;
 cap_lip_z1       = -9;
-cap_screw_xy     = [[-42,-42],[-32,-32]];  // both under the base edge
+cap_screw_xy     = [[-42,-42],[-32,-32]];
 
-// ------------------------------------------------------------------ tower ---
-// Four vertical host slots, side by side.  Host front is vertical and faces
-// the front plenum; rear ports face the open back; hosts drop in from the top.
-tower_cx         = 0;
-tower_count      = 2;
-tower_spacing    = 230;
-tower_offsets    = [-115, 115];
-tower_cy         = 0;
-tower_w          = 230;
-tower_d          = 174;
-module_count     = 8;
-module_h         = 160;
-host_slot_count  = 4;
-host_slot_w      = 54.5;               // 50.5 host + 2 mm/side
-host_slot_pitch  = 56.5;
-host_slot_cx     = [-84.75, -28.25, 28.25, 84.75];
-tray_t           = 5;                  // bottom shelf
-tray0_z          = base_top_z;          // 28
-side_wall_t      = 3;
-front_wall_t     = 3;
-plate_t          = 4;
-front_plenum_d   = 18;
-host_bay_d0      = -65;                 // host front (local)
-host_bay_d1      = 85;                  // host rear (local)
-plate_y0         = -68;
-plate_y1         = -64;
+// ------------------------------------------------------------- hub / arms ---
+hub_w            = 170;                 // plenum core
+hub_half         = hub_w/2;             // 85
+hub_h            = 160;
+hub_wall_t       = 3;
+tab_w            = 117;                 // front plenum tab, one-sided
+tab_d            = 40;
+hub_face         = hub_half + tab_d;    // 125: module bolt face
+arm_w            = 117;
+arm_d            = 150;
+arm_len          = 150;
+outer_r          = hub_face + arm_len;  // 275
+arm_h            = 160;
+slot_w           = 54.5;                // 50.5 host + 2/side
+slot0_x          = 3;
+slot1_x          = 59.5;
+divider_t        = 2;
+tray_t           = 5;                   // arm bottom shelf
+host_bay_y0      = 0;                   // local, front
+host_bay_y1      = arm_d;
+spark_w          = 50.5;
+spark_h          = 150;
+spark_d          = 150;
+spark_mass       = 1.2;
+spark_z0         = base_top_z + tray_t; // 33
+host_clear_side  = (slot_w - spark_w) / 2;
 rail_w           = 20;
 rail_t           = 5;
-front_stop_y     = [-65, -59];
-cap_z0           = tray0_z + module_h;  // 188
+front_stop_y     = [-0.0, 6];           // front rail at the hub face
+cap_z0           = base_top_z + arm_h;  // 188
 cap_h            = 8;
 stack_top        = cap_z0 + cap_h;      // 196
 post_w           = 16;
-post_h           = module_h;
-rod_boss_local   = [[-112,-82],[112,-82],[-112,82],[112,82]];
+rod_boss_local   = [[-8, 133], [125, 133]];
+pillar_x0        = 117;
+pillar_x1        = 133;
+pillar_y0        = 125;
+pillar_y1        = 141;
+pillar_in_x0     = -16;
+pillar_in_x1     = 0;
+plate_t          = 4;
+plate_inset      = 8;
+win_z0           = 33;
+win_z1           = 183;
+win_w            = spark_w;
 plate_hole_d     = 5;
-plate_hole_pitch = 8;
-plate_hole_x0    = -84.75;              // slot centres; 7 x 4 grid, offset by slot
-plate_hole_z0    = 6;
 plate_hole_nx    = 7;
-plate_hole_nz    = 4;
-cable_slot_y0    = 60;
-cable_slot_y1    = 85;
-cable_slot_h     = 12;
-cap_chamfer      = 1.0;
+plate_hole_nz    = 10;
+plate_hole_x0    = 8.5;
+plate_hole_z0    = 6;
 acorn_recess_d   = 10;
 acorn_recess_depth = 3;
-cap_label        = "DGX SPARK x4";
+cap_chamfer      = 1.0;
+cap_label        = "DGX SPARK x2";
 
-// vertical host: width 50.5, height 150, depth 150
-spark_w          = 50.5;                // vertical width (X)
-spark_h          = 150;                 // vertical height (Z)
-spark_d          = 150;                 // depth (Y)
-spark_mass       = 1.2;
-spark_z0         = tray0_z + rail_t;    // 33
-spark_clear_side = (host_slot_w - spark_w) / 2;  // 2 mm
-recess_w         = host_slot_w;
-host_centres     = [for (x = host_slot_cx) x];
-host_cy          = 0;                 // host depth centre in the module
+// -------------------------------------------------------- host bay holes ----
+bay_hole_rows    = [25, 70, 115, 135];
+bay_hole_x       = [28, 88];
+bay_hole_d       = 26;
 
-// -------------------------------------------------------- PSU caddy --------
-// The caddy now sits on top of the tower, overhanging the rear, with four
-// underside arms screwed to the corner caps at the cap tops.
-caddy_w          = 230;
-caddy_d          = 210;
-caddy_cx         = 0;
-caddy_cy         = 50;
-caddy_x0         = caddy_cx - caddy_w/2;   // -115
-caddy_x1         = caddy_cx + caddy_w/2;   // 115
-caddy_y0         = caddy_cy - caddy_d/2;   // -55
-caddy_y1         = caddy_cy + caddy_d/2;   // 155
-caddy_body_h     = 45;
-caddy_foot_h     = 10;                      // feet on the caddy top, lid above
-caddy_top_z      = cap_z0 + caddy_body_h;   // 233: caddy sits on the tower cap
-caddy_corner_r   = 6;
-caddy_floor_t    = 4;
-caddy_foot_d     = 20;
-caddy_feet_local = [[-100, -40],[100, -40],[-100, 130],[100, 130]];
-caddy_floor_z0   = 0;
-caddy_floor_z1   = cap_z0 + caddy_floor_t;  // 192
-caddy_local_top  = caddy_body_h;            // 45
-psu_bottom_z     = caddy_floor_z1;          // 192
-
-slot_w           = 101;
-slot_d           = 101;
-slot_h           = 40;
-slot_cx          = [-51.5, 51.5];
-slot_cy_local    = [-51, 51];
-slot_front_local = [-101.5, 0.5];
-slot_corner_r    = 3;
-slot_wall_x      = (caddy_w - (2*slot_w + 2)) / 2;  // 13
-slot_wall_y      = (caddy_d - (2*slot_d + 2)) / 2;  // 3
-divider_t        = 2;
-cable_notch_w    = 20;
-cable_notch_d    = 10;
-caddy_vent_w     = 6;
-caddy_vent_h     = 22;
-caddy_vent_z0    = 12;
-caddy_vent_z1    = 34;
-caddy_screw_x    = [-108, 108];
-caddy_screw_y    = 104;
-caddy_pilot_d    = 3.2;
-caddy_pilot_depth= 8;
-caddy_arm_w      = 26;
-caddy_arm_t      = 5;
-caddy_arm_x      = 108;                    // front arm inner edge
-caddy_arm_x1     = 134;                    // outer edge under the base
-caddy_arm_front_y0 = -89;                  // reaches the base front edge
-caddy_arm_front_y1 = -50;
-caddy_arm_rear_y0  = 85;                   // reaches the cap rear
-caddy_arm_rear_y1  = 152;
-caddy_base_screw_x = [-120, 120];
-caddy_base_screw_y = [-84, 145];
-caddy_tab_screw_z= [7, 14];
-
-// PSU adapter (99 x 99 x 35.2, 0.542 kg) standing upright: 35.2 wide (X),
-// 99 deep (Y), 99 tall (Z).
-psu_w            = 99;
+// ----------------------------------------------------------------- PSU bay --
+// Two upright PSUs stacked per corner caddy (height 2 x 100 + shelf).
+psu_w            = 99;                  // depth along X
 psu_d            = 99;
-psu_t            = 35.2;
+psu_t            = 35.2;                // thickness along Y
 psu_h            = 99;
 psu_mass         = 0.542;
-
-// --------------------------------------------------------- side PSU caddies -
-// Two outboard caddies, four upright PSUs each.  One STL is printed twice; the
-// left caddy is the same part rotated 180 deg.  Two inboard arms per caddy are
-// screwed down into the base plate, so the 6 mm pad only carries dead weight.
-side_caddy_cx    = 315;
-side_caddy_w     = 160;
-side_caddy_d     = 110;
-side_caddy_h     = 105;
-side_caddy_z0    = base_top_z;              // 28
-side_caddy_x0    = side_caddy_cx - side_caddy_w/2;   // 235
-side_caddy_x1    = side_caddy_cx + side_caddy_w/2;   // 395
-side_caddy_y0    = -side_caddy_d/2;         // -55
-side_caddy_y1    =  side_caddy_d/2;         //  55
-side_slot_count  = 4;
-side_slot_w      = psu_t + 1.8;             // 37
-side_slot_d      = psu_d + 2;               // 101
-side_slot_h      = 101;
-side_end_wall_t  = (side_caddy_d - side_slot_d) / 2;  // 4.5
-side_floor_t     = 4;
-side_slot_cx     = [-58.5, -19.5, 19.5, 58.5];
-side_notch_w     = 16;                      // cable pass over the PSU top
-side_notch_h     = 17;
-side_vent_w      = 6;
-side_vent_z      = [12, 60];
-side_vent_h      = 18;
-side_arm_x0      = -197;                    // 118 mm global: 3 mm off the tower
-side_arm_x1      = -80;
-side_arm_w       = 26;
-side_arm_t       = 5;
-side_arm_y       = [-35, 35];
-side_arm_screw_x = [-187, -175];            // 128 / 140 mm global
-side_arm_screw_y = [-35, 35];
-side_pilot_d     = 3.2;
-side_pilot_depth = 4.5;
-side_arm_screw_xy = [for (s = [-1, 1], x = side_arm_screw_x, y = side_arm_screw_y)
-                        [s*(side_caddy_cx - x), s*y]];
+caddy_w          = 113;
+caddy_d          = 49;
+caddy_h          = 208;
+caddy_z0         = base_top_z;
+caddy_wall       = 6;
+caddy_end_wall   = 6;
+caddy_slot_w     = 37;
+caddy_slot_d     = 101;
+caddy_slot_h     = 100;
+caddy_shelf_t    = 4;
+caddy_floor_t    = 4;
+caddy_slot_z     = [caddy_floor_t, caddy_floor_t + caddy_slot_h + caddy_shelf_t]; // 4, 108
+caddy_x0         = arm_w + 5;           // 122
+caddy_y0         = 2;
+caddy_cx         = caddy_x0 + caddy_w/2;
+caddy_cy         = caddy_y0 + caddy_d/2;
+caddy_notch_w    = 16;
+caddy_notch_h    = 14;
+caddy_vent_w     = 5;
+caddy_vent_z     = [14, 118];
+caddy_vent_h     = 16;
+caddy_screw_xy   = [[3.5, 3], [109.5, 3], [3.5, 40], [109.5, 40]];
+caddy_pilot_d    = 3.2;
+caddy_pilot_depth= 4.5;
 
 // ------------------------------------------------------------- load pad -----
-// External 6 mm plywood / acrylic sheet between purifier top and base feet.
-plate_w          = 2*(side_caddy_x1 + 15);  // 820
-plate_d          = 340;
+plate_w          = 570;                 // carries feet under the arms
+plate_d          = 570;
 pad_t            = 6;
-pad_centre_w     = 364;                 // 1 mm lap into each wing
-pad_wing_d       = 130;
-pad_wing_x0      = purifier_w/2 + cap_wall_t + 1;   // 181
-pad_window       = 208;                     // central outlet opening
-pad_slot_x0      = 172;                     // corner slots for the cap fins
+pad_window       = 208;
+pad_slot_x0      = 172;
 pad_slot_x1      = 186;
-pad_slot_y1      = plate_d/2;               // open at the pad edge
-pad_slot_y0      = pad_slot_y1 - cap_w;    // 109: clears the whole cap wall
+pad_slot_y1      = cap_origin + cap_wall_t + 1;   // 181
+pad_slot_y0      = pad_slot_y1 - cap_w;
 
-// ------------------------------------------------------------- caddy lid ---
-lid_w            = 230;
-lid_d            = 210;
-lid_t            = 6;
-lid_corner_r     = 6;
-lid_lip_h        = 2;
-lid_lip_w        = 218;
-lid_lip_d        = 198;
-lid_lip_wall     = 5;
-lid_z0           = caddy_top_z + caddy_foot_h + 10;  // 253, 10 mm cord gap
-lid_z1           = lid_z0 + lid_t;
-lid_label        = "CABLE BAY";
-ac_slot_w        = 20;
-ac_slot_d        = 12;
-ac_slot_x        = [-51.5, 51.5];
-ac_slot_y        = [-51, 51];
-lid_screw_d      = 3.2;
-lid_screw_x      = [-108, 108];
-lid_screw_y      = 104;
-
-// upper ballast tray (on the lid)
-tray_w           = 220;
-tray_d           = 200;
+// ------------------------------------------------------------------ caps ----
+module_reserve    = 0;
+hub_cap_t        = 6;
+hub_cap_label    = "8 x DGX SPARK";
+tray_w           = 140;
+tray_d           = 140;
 tray_h           = 25;
 tray_wall        = 3;
-tray_z0          = lid_z1;
+tray_z0          = cap_z0 + hub_cap_t;
 tray_label       = "BALLAST";
 
-// -------------------------------------------------------------- post clip ---
+// ------------------------------------------------------------------ clips ---
 clip_w           = 30;
 clip_d           = 36;
 clip_h           = 12;
-clip_bore        = 16.4;                // 16 mm boss + 0.4
+clip_bore        = 16.4;
 clip_mouth       = 14.8;
 clip_cable_d     = 5.2;
 clip_cable_y     = -12;
 clip_cable_slot  = 3.2;
-clip_count       = 4;
+clip_count       = 8;
 clip_z           = [84, 154];
 
 // --------------------------------------------------------------- derived ---
-rod_xy_global    = [for (p = rod_xy_local) [p[0] + tower_cx, p[1] + tower_cy]];
-rod_xy_all       = [for (tx = tower_offsets, p = rod_xy_local) [tx + p[0], p[1]]];
-tower_x0         = tower_cx - tower_w/2;   // -115
-tower_x1         = tower_cx + tower_w/2;   // 115
-tower_y0         = tower_cy - tower_d/2;   // -89
-tower_y1         = tower_cy + tower_d/2;   // 85
-tray_levels      = [tray0_z];
+rod_xy_all       = [for (k = [0:3], p = rod_boss_local)
+                      [p[0]*cos(k*90) - p[1]*sin(k*90),
+                       p[0]*sin(k*90) + p[1]*cos(k*90)]];
+cap_xy_all       = [for (sx = [-1,1], sy = [-1,1], p = cap_screw_xy)
+                      [sx*(cap_origin + p[0]), sy*(cap_origin + p[1])]];
+rebate_c_all     = [for (k = [0:3], c = [80, 190], p = [[10, c], [c, 10]])
+                      [p[0]*cos(k*90) - p[1]*sin(k*90),
+                       p[0]*sin(k*90) + p[1]*cos(k*90)]];
+caddy_screw_all  = [for (k = [0:3], p = caddy_screw_xy)
+                      let (x = p[0] + caddy_x0, y = p[1] + caddy_y0)
+                      [x*cos(k*90) - y*sin(k*90), x*sin(k*90) + y*cos(k*90)]];
+feet_xy          = [for (k = [0:3]) [58*cos(k*90) - 250*sin(k*90),
+                                      58*sin(k*90) + 250*cos(k*90)]];
+base_cut         = 125;                 // corner chamfer leg
+pad_cut          = 125;
+tray_levels      = [base_top_z];
 spark_levels     = [spark_z0];
-psu_x_global     = [for (s = [-1, 1], x = side_slot_cx) s*(side_caddy_cx + x)];
-psu_xy_global    = [for (x = psu_x_global) [x, 0]];
-psu_z0           = side_caddy_z0 + side_floor_t;   // 32
-tower_caddy_gap  = caddy_y1 - tower_y1;            // 68 rear overhang
 
 // ----------------------------------------------------------------- utils ---
 function d2(a,b) = sqrt((a[0]-b[0])*(a[0]-b[0]) + (a[1]-b[1])*(a[1]-b[1]));
 function min_d(p, pts) = min([for (q = pts) d2(p,q)]);
+function rot2(k, p) = [p[0]*cos(k*90) - p[1]*sin(k*90), p[0]*sin(k*90) + p[1]*cos(k*90)];
+
+// Grid holes: keep them off feet, rods, cap screws and caddy screws.
 function base_hole_ok(p) =
-    min_d(p, base_feet) > base_hole_d/2 + base_foot_d/2 + base_skip_clear
+    min_d(p, feet_xy) > base_hole_d/2 + base_foot_d/2 + base_skip_clear
     && min_d(p, rod_xy_all) > base_hole_d/2 + base_rod_boss_d/2 + base_skip_clear
-    && min_d(p, side_arm_screw_xy) > base_hole_d/2 + side_pilot_d/2 + 2;
+    && min_d(p, cap_xy_all) > base_hole_d/2 + 8
+    && min_d(p, caddy_screw_all) > base_hole_d/2 + caddy_pilot_d/2 + 2
+    && min_d(p, rebate_c_all) > 38;
 
-base_hole_xy = [for (ix = base_grid_i) for (iy = base_grid_i)
-                  let (p = [ix*base_grid_pitch, iy*base_grid_pitch])
-                  if (base_hole_ok(p)) p];
+grid_xy = [for (ix = base_grid_i) for (iy = base_grid_i)
+             let (p = [ix*base_grid_pitch, iy*base_grid_pitch])
+             if (base_hole_ok(p)) p];
 
-base_all_holes = concat(base_hole_xy,
-                        [for (x = plenum_hole_x) [x, plenum_hole_y]]);
+function bay_xy_dummy() = 0;
+bay_xy = [for (k = [0:3], x = bay_hole_x, y = bay_hole_rows)
+            let (p = rot2(k, [x + 0, y + hub_face]))
+            if (base_hole_ok(p)) p];
+
+base_all_holes = concat(grid_xy, bay_xy);
 
 // ------------------------------------------------------------- validation ---
 module validate() {
-    assert(host_slot_w == spark_w + 4, "host slot must be 2 mm/side larger");
-    assert(tower_x0 >= -base_w/2 && tower_x1 <= base_w/2, "tower overhangs base X");
-    assert(tower_y0 >= -base_d/2 && tower_y1 <= base_d/2, "tower overhangs base Y");
-    assert(caddy_y0 >= -base_d/2 && caddy_y1 <= base_d/2 + 5, "caddy overhangs base Y");
-    assert(caddy_x1 <= base_w/2, "top caddy overhangs base X");
-    assert(cap_z0 == 188 && stack_top == 196, "cap height");
-    assert(tray_levels[0] == 28, "tray level");
-    assert(caddy_top_z == 233 && lid_z0 == 253, "caddy height");
-    assert(rod_z_top > stack_top, "rod above cap");
-    assert(rod_z_top - (stack_top - acorn_recess_depth) >= 4, "acorn engagement");
-    assert(base_w <= h2c_bed_x - 2*print_margin, "base X");
-    assert(base_d <= h2c_bed_y - 2*print_margin, "base Y");
-    assert(tower_w <= h2c_bed_x - 2*print_margin, "module X");
-    assert(tower_d <= h2c_bed_y - 2*print_margin, "module Y");
-    assert(caddy_d <= h2c_bed_y - 2*print_margin, "caddy Y");
+    assert(slot_w == spark_w + 4, "host slot must be 2 mm/side larger");
+    assert(hub_w >= tab_w, "hub face narrower than a bay");
+    assert(tab_w == arm_w, "tab and arm width");
+    assert(tab_d >= plate_inset + plate_t + 4, "tab depth for plate");
+    assert(base_w == 2*base_q && base_d == 2*base_q, "quadrants make the base");
+    assert(base_cut + base_foot_d/2 < base_q, "chamfer fits quadrant");
+    assert(base_q <= h2c_bed_x - 2*print_margin, "quadrant X");
+    assert(base_q <= h2c_bed_y - 2*print_margin, "quadrant Y");
+    assert(arm_w + (pillar_x1 - pillar_x0) <= h2c_bed_x - 2*print_margin, "module X");
+    assert(arm_d <= h2c_bed_y - 2*print_margin, "module Y");
+    assert(hub_cap_t + 2*tab_d + hub_w <= 320, "hub assembly Y");
+    assert(hub_w + 2*tab_d <= h2c_bed_x - 2*print_margin, "hub X");
+    assert(hub_w + 2*tab_d <= h2c_bed_y - 2*print_margin, "hub Y");
     assert(caddy_w <= h2c_bed_x - 2*print_margin, "caddy X");
-    assert(lid_w <= h2c_bed_x - 2*print_margin && lid_d <= h2c_bed_y - 2*print_margin, "lid");
-    assert(cap_w <= h2c_bed_x - 2*print_margin, "cap X");
-    assert(2*slot_w + 2 + 2*slot_wall_x == caddy_w, "caddy X layout");
-    assert(2*slot_d + 2 + 2*slot_wall_y == caddy_d, "caddy Y layout");
-    // side PSU caddies
-    assert(2*side_wall_t + 4*side_slot_w + 3*divider_t == side_caddy_w,
-           "side caddy X layout");
-    assert(2*side_end_wall_t + side_slot_d == side_caddy_d, "side caddy Y layout");
-    assert(psu_t < side_slot_w && psu_d < side_slot_d && psu_h < side_slot_h,
-           "PSU does not fit upright");
-    assert(side_caddy_z0 + side_caddy_h < cap_z0, "side caddy above tower cap");
-    assert(side_caddy_x0 > base_w/2, "side caddy clear of base");
-    assert(side_caddy_cx + side_arm_x0 < base_w/2, "side arm does not reach base");
-    assert(2*side_caddy_x1 < plate_w, "side caddies outside pad");
-    assert(plate_w/2 - side_caddy_x1 >= 10, "pad margin");
-    assert((plate_w - purifier_w)/2 == 235, "pad overhang");
-    assert(plate_d >= side_caddy_d + 2*15, "pad depth");
-    assert(pad_t >= 6, "pad thickness");
-    assert(pad_wing_x0 >= purifier_w/2 + cap_wall_t, "pad wing outside cap");
-    assert(pad_centre_w/2 > pad_wing_x0, "pad wing laps centre");
-    assert(pad_wing_d >= side_caddy_d + 20, "pad wing depth");
+    assert(caddy_h <= h2c_bed_z - 2*print_margin, "caddy Z");
+    assert(cap_z0 == 188 && stack_top == 196, "cap height");
+    assert(rod_z_top - (stack_top - acorn_recess_depth) >= 4, "acorn engagement");
+    assert(caddy_z0 + caddy_h < tray_z0 + tray_h + 54, "caddy below ballast");
+    assert(caddy_x0 > arm_w, "caddy clear of bay");
+    assert(caddy_slot_w > psu_t && caddy_slot_d > psu_w && caddy_slot_h > psu_h,
+           "PSU does not fit");
+    assert(caddy_slot_w + 2*caddy_wall == caddy_d, "caddy Y layout");
+    assert(caddy_slot_d + 2*caddy_end_wall == caddy_w, "caddy X layout");
+    assert(caddy_h == caddy_floor_t + caddy_shelf_t + 2*caddy_slot_h, "caddy stack");
+    assert(58 + 250 + base_foot_d/2 < 400 - 6, "foot inside chamfer");
+    assert(pad_window/2 > hub_half + 4, "pad window feeds hub");
     assert(pad_window/2 < base_foot_xy - base_foot_d/2 - 2, "pad window under feet");
-    assert(max([for (x = plenum_hole_x) abs(x)]) + base_hole_d/2 < pad_window/2,
-           "pad window covers plenum holes");
-    assert(max([for (i = base_grid_i) abs(i*base_grid_pitch)]) + base_hole_d/2
-           < pad_window/2, "pad window covers grid");
-    assert(pad_slot_x0 > base_foot_xy + base_foot_d/2 + 2, "pad slot clear of feet");
-    assert(pad_slot_x0 < purifier_w/2 - cap_fin_t && pad_slot_x1 > purifier_w/2,
-           "pad slot spans cap fin");
-    assert(pad_slot_y1 - pad_slot_y0 >= cap_w, "pad slot length");
-    assert(side_slot_h == side_caddy_h - side_floor_t, "side slot height");
+    assert(rod_xy_all[2][0] != 0, "rod transform");
 }
 
 module report() {
     echo(str("CHECK|base_holes|", len(base_all_holes)));
-    echo(str("CHECK|spark_clear_side|", spark_clear_side));
-    echo(str("CHECK|side_clear|", (side_slot_w - psu_t) / 2));
-    echo(str("CHECK|side_depth_clear|", (side_slot_d - psu_d) / 2));
-    echo(str("CHECK|side_top_gap|", side_slot_h - psu_h));
-    echo(str("CHECK|tower_caddy_gap|", tower_caddy_gap));
+    echo(str("CHECK|spark_clear_side|", host_clear_side));
+    echo(str("CHECK|psu_clear|", (caddy_slot_w - psu_t) / 2));
+    echo(str("CHECK|overall_w|", 2*outer_r));
+    echo(str("CHECK|overall_h|", tray_z0 + tray_h + 54));
+    echo(str("CHECK|arm_d|", arm_d));
+    echo(str("CHECK|caddy_h|", caddy_h));
     echo(str("CHECK|stack_top|", stack_top));
     echo(str("CHECK|acorn_engagement|", rod_z_top - (stack_top - acorn_recess_depth)));
-    echo(str("CHECK|cap_w|", cap_w));
-    echo(str("CHECK|cap_clear|", cap_clear));
-    echo(str("CHECK|base_to_top_edge|", base_purifier_gap + 0));
-    echo(str("CHECK|overall_w|", 2*side_caddy_x1));
-    echo(str("CHECK|pad_w|", plate_w));
 }

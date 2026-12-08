@@ -44,21 +44,24 @@ BED_TYPE = fp.BED_TYPE
 BASE_X_MM = 10.0
 
 ROLE_PATTERNS: Dict[str, List[str]] = {
-    "base": ["base_print.stl"],
-    "module": ["module*.stl", "*_module.stl"],
-    "tray": ["*tray*.stl"],
-    "post": ["*post*.stl"],
+    "base0": ["base_quad_0.stl"],
+    "base1": ["base_quad_1.stl"],
+    "base2": ["base_quad_2.stl"],
+    "base3": ["base_quad_3.stl"],
+    "module": ["module.stl"],
+    "hub": ["hub.stl"],
+    "caddy": ["caddy.stl"],
     "cap": ["cap.stl"],
-    "caddy": ["*caddy*.stl", "*psu*.stl"],
-    "side_caddy": ["side_caddy*.stl"],
-    "feet": ["caddy_feet*.stl", "feet*.stl"],
-    "lid": ["caddy_lid_print.stl"],
+    "hub_cap": ["hub_cap_print.stl"],
+    "tray": ["ballast_tray.stl"],
     "corner_cap": ["corner_cap_print.stl"],
-    "ballast_tray": ["ballast_tray.stl"],
-    "clip": ["*clip*.stl"],
+    "clip": ["clip.stl"],
+    "key": ["splice_key.stl"],
+    "foot": ["base_foot.stl"],
+    "gauge": ["check_gauge.stl"],
 }
 OPTIONAL_ROLES = {"clip"}
-REQUIRED_ROLES = ["base", "cap", "caddy", "side_caddy", "feet", "lid", "corner_cap", "ballast_tray"]
+REQUIRED_ROLES = ["base0", "base1", "base2", "base3", "module", "hub", "caddy", "cap", "hub_cap", "tray", "corner_cap", "key", "foot"]
 
 
 def display_path(path: Path) -> str:
@@ -134,54 +137,36 @@ def resolve_roles(stl_dir: Path, overrides: Dict[str, Path]) -> Dict[str, Path]:
 
 def missing_required(resolved: Dict[str, Path]) -> List[str]:
     missing = [role for role in REQUIRED_ROLES if role not in resolved]
-    if "module" not in resolved:
-        missing.extend(role for role in ("tray", "post") if role not in resolved)
     return missing
 
 
 def plate_specs(resolved: Dict[str, Path]) -> List[Dict[str, object]]:
-    plates: List[Dict[str, object]] = [
-        {"number": 1, "slug": "base", "parts": [("base", 1)], "brim": "outer"}
-    ]
-    for index in range(1, 9):
-        if "module" in resolved:
-            parts: List[Tuple[str, int]] = [("module", 1)]
-        else:
-            parts = [("tray", 1), ("post", 4)]
-        plates.append(
-            {"number": index + 1, "slug": "module_%d" % index, "parts": parts, "brim": "outer"}
-        )
+    plates: List[Dict[str, object]] = []
+    for i in range(4):
+        plates.append({"number": i + 1, "slug": "base_%d" % (i + 1),
+                       "parts": [("base%d" % i, 1)], "brim": "outer"})
+    for i in range(4):
+        plates.append({"number": 5 + i, "slug": "module_%d" % (i + 1),
+                       "parts": [("module", 1)], "brim": "outer"})
+    plates.append({"number": 9, "slug": "hub", "parts": [("hub", 1)], "brim": "outer"})
     for i in range(2):
-        n = 10 + i
-        plates.append(
-            {"number": n, "slug": "side_caddy_%d" % (i+1), "parts": [("side_caddy", 1)], "brim": "outer"}
-        )
+        plates.append({"number": 10 + i, "slug": "caddy_%d" % (i + 1),
+                       "parts": [("caddy", 2)], "brim": "outer"})
     for i in range(2):
-        n = 12 + i
-        plates.append(
-            {"number": n, "slug": "caddy_%d" % (i+1), "parts": [("caddy", 1), ("feet", 1), ("corner_cap", 2)], "brim": "none"}
-        )
-    for i in range(2):
-        n = 14 + i
-        plates.append(
-            {"number": n, "slug": "lid_%d" % (i+1), "parts": [("lid", 1), ("corner_cap", 2)], "brim": "none"}
-        )
-    for i in range(2):
-        n = 16 + i
-        plates.append(
-            {"number": n, "slug": "cap_%d" % (i+1), "parts": [("cap", 1)], "brim": "none"}
-        )
-    for i in range(2):
-        n = 18 + i
-        plates.append({"number": n, "slug": "tray_%d" % (i+1), "parts": [("ballast_tray", 1)], "brim": "none"})
+        plates.append({"number": 12 + i, "slug": "cap_%d" % (i + 1),
+                       "parts": [("cap", 2), ("clip", 4)], "brim": "none"})
+    plates.append({"number": 14, "slug": "hub_cap_tray",
+                   "parts": [("hub_cap", 1), ("tray", 1)], "brim": "none"})
+    plates.append({"number": 15, "slug": "corner_caps_feet",
+                   "parts": [("corner_cap", 8), ("foot", 4)], "brim": "none"})
+    plates.append({"number": 16, "slug": "keys_gauge",
+                   "parts": [("key", 8), ("gauge", 1)], "brim": "none"})
     return plates
 
 
 def plate_parts(spec: Dict[str, object], resolved: Dict[str, Path]) -> List[Tuple[str, int]]:
     parts = list(spec["parts"])  # type: ignore[arg-type]
-    if spec["slug"].startswith("cap") and "clip" in resolved:
-        parts.append(("clip", 4))
-    return [(role, count) for role, count in parts if role in resolved]
+    return [(role, count) for role, count in parts if role in resolved and count]
 
 
 def patch_project_settings(path: Path, updates: Dict[str, object]) -> dict:

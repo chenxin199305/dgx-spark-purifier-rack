@@ -6,15 +6,15 @@
   "plates": [
     {
       "number": 1,
-      "slug": "base",
-      "file": "plate_1_base.3mf",
-      "sha256": "0ad475692234aca91cca6abfc21b4af14074195d92ce0d35eef8851b0eb32908",
+      "slug": "base_1",
+      "file": "plate_1_base_1.3mf",
+      "sha256": "4280cff6ae5b06c798cca8f1121ebd53779a1f0faf63c7fd83b53cd7efe1a62f",
       "brim": "outer",
       "objects": [
         {
-          "role": "base",
+          "role": "base0",
           "count": 1,
-          "stl": "stl/base_print.stl"
+          "stl": "stl/base_quad_0.stl"
         }
       ],
       "printer_model": "Bambu Lab H2C",
@@ -37,15 +37,15 @@
     },
     {
       "number": 2,
-      "slug": "module_1",
-      "file": "plate_2_module_1.3mf",
-      "sha256": "81e8719408e155aaf3eae9119fe9a902ad8db7a7bc60aeda01e28f02746fc078",
+      "slug": "base_2",
+      "file": "plate_2_base_2.3mf",
+      "sha256": "f35df444dff174ccfc6f975d1d01e9a16107ca99950a5344cd132e38c7a7e604",
       "brim": "outer",
       "objects": [
         {
-          "role": "module",
+          "role": "base1",
           "count": 1,
-          "stl": "stl/module.stl"
+          "stl": "stl/base_quad_1.stl"
         }
       ],
       "printer_model": "Bambu Lab H2C",
@@ -68,15 +68,15 @@
     },
     {
       "number": 3,
-      "slug": "module_2",
-      "file": "plate_3_module_2.3mf",
-      "sha256": "9f0d2b69bd1873dc407b7d9dfdfc99343a41968ddf44ae27d0a631ad87381e4c",
+      "slug": "base_3",
+      "file": "plate_3_base_3.3mf",
+      "sha256": "a6539ec157bf9a4359c1d63da4231993cba7458712e7b01008a27b148f7d40a4",
       "brim": "outer",
       "objects": [
         {
-          "role": "module",
+          "role": "base2",
           "count": 1,
-          "stl": "stl/module.stl"
+          "stl": "stl/base_quad_2.stl"
         }
       ],
       "printer_model": "Bambu Lab H2C",
@@ -99,15 +99,15 @@
     },
     {
       "number": 4,
-      "slug": "module_3",
-      "file": "plate_4_module_3.3mf",
-      "sha256": "fe6d3da4f96f4f892ac0930d45db62d210bd8bf6c128e4b7aa3f9b2aa7b3398b",
+      "slug": "base_4",
+      "file": "plate_4_base_4.3mf",
+      "sha256": "168fde8960beb423dd09b1a6c219983ad34fe901a2509c1ff70f1c081003835e",
       "brim": "outer",
       "objects": [
         {
-          "role": "module",
+          "role": "base3",
           "count": 1,
-          "stl": "stl/module.stl"
+          "stl": "stl/base_quad_3.stl"
         }
       ],
       "printer_model": "Bambu Lab H2C",
@@ -130,9 +130,9 @@
     },
     {
       "number": 5,
-      "slug": "module_4",
-      "file": "plate_5_module_4.3mf",
-      "sha256": "95f1d1269181f204ee4f3ee6ce5983bec8c5b718497a1ef043771d0a21e1c8be",
+      "slug": "module_1",
+      "file": "plate_5_module_1.3mf",
+      "sha256": "09014d1a1b9e157ef742f5b01c196c2ebcb0d78ebf81cb079f57f9bcaec1eb5a",
       "brim": "outer",
       "objects": [
         {
@@ -161,9 +161,9 @@
     },
     {
       "number": 6,
-      "slug": "module_5",
-      "file": "plate_6_module_5.3mf",
-      "sha256": "9a55f7f7f3351bd6ceb9c684a53948a74d13da47fec0f7c7e7f33c99a6a8b26b",
+      "slug": "module_2",
+      "file": "plate_6_module_2.3mf",
+      "sha256": "3ce2c51496f440a64c8a3504777cd16cb541463bea2f5df029fce6245b50cddb",
       "brim": "outer",
       "objects": [
         {
@@ -192,9 +192,9 @@
     },
     {
       "number": 7,
-      "slug": "module_6",
-      "file": "plate_7_module_6.3mf",
-      "sha256": "3f60704a83bc08df2c2745df317ba546bc3c959f7cb5aa0a8060fbb4ce74dc87",
+      "slug": "module_3",
+      "file": "plate_7_module_3.3mf",
+      "sha256": "fb9e6086d789980ec2b1f42d08e76fc27f48c49fad02b2edbf35503ffd731d44",
       "brim": "outer",
       "objects": [
         {
@@ -223,9 +223,9 @@
     },
     {
       "number": 8,
-      "slug": "module_7",
-      "file": "plate_8_module_7.3mf",
-      "sha256": "07c5edf2d3172acef1717868dbc91585a20c50599ea1e727fdead1ef79cf00cf",
+      "slug": "module_4",
+      "file": "plate_8_module_4.3mf",
+      "sha256": "b6a80320e6ab6994bc0475fd1dd04d3c314b621870c83da1e2516ad1249a13cc",
       "brim": "outer",
       "objects": [
         {
@@ -254,15 +254,15 @@
     },
     {
       "number": 9,
-      "slug": "module_8",
-      "file": "plate_9_module_8.3mf",
-      "sha256": "20efc1da17c81ce0c1f6d37facbf550c2644770519aadd49774794d5880999b3",
+      "slug": "hub",
+      "file": "plate_9_hub.3mf",
+      "sha256": "19071b4994e813bfd5ecfda76b5934cfab114e00c8708817991f926375dce40f",
       "brim": "outer",
       "objects": [
         {
-          "role": "module",
+          "role": "hub",
           "count": 1,
-          "stl": "stl/module.stl"
+          "stl": "stl/hub.stl"
         }
       ],
       "printer_model": "Bambu Lab H2C",
@@ -285,15 +285,15 @@
     },
     {
       "number": 10,
-      "slug": "side_caddy_1",
-      "file": "plate_10_side_caddy_1.3mf",
-      "sha256": "f8455ad92b63c7000efea2f8df748e18c81df35c3ee219a721685fe74a4c3c95",
+      "slug": "caddy_1",
+      "file": "plate_10_caddy_1.3mf",
+      "sha256": "45cdce2da05fb1e28931fb889ac65d51cacafa7416a1a29a7e7d760ce80b98c6",
       "brim": "outer",
       "objects": [
         {
-          "role": "side_caddy",
-          "count": 1,
-          "stl": "stl/side_caddy.stl"
+          "role": "caddy",
+          "count": 2,
+          "stl": "stl/caddy.stl"
         }
       ],
       "printer_model": "Bambu Lab H2C",
@@ -316,15 +316,15 @@
     },
     {
       "number": 11,
-      "slug": "side_caddy_2",
-      "file": "plate_11_side_caddy_2.3mf",
-      "sha256": "61ea475ee543beeef7bc54ca026742d7793b7e760975c4683c74a8b2f7a9dcf3",
+      "slug": "caddy_2",
+      "file": "plate_11_caddy_2.3mf",
+      "sha256": "7f2b125ca05caebc89421365160e3e46339d96dbc8c6210c8a4fe09078d060b6",
       "brim": "outer",
       "objects": [
         {
-          "role": "side_caddy",
-          "count": 1,
-          "stl": "stl/side_caddy.stl"
+          "role": "caddy",
+          "count": 2,
+          "stl": "stl/caddy.stl"
         }
       ],
       "printer_model": "Bambu Lab H2C",
@@ -347,25 +347,20 @@
     },
     {
       "number": 12,
-      "slug": "caddy_1",
-      "file": "plate_12_caddy_1.3mf",
-      "sha256": "0cb6d5466a03271bc05d9d40e6d9f5f02d073d01054cd2fa9a1c5ad727434729",
+      "slug": "cap_1",
+      "file": "plate_12_cap_1.3mf",
+      "sha256": "e7ed9a0a8ae0617fce069e4bc8b1ec817abdc1b3ec7c1d09e969f8cd87defd04",
       "brim": "none",
       "objects": [
         {
-          "role": "caddy",
-          "count": 1,
-          "stl": "stl/caddy.stl"
-        },
-        {
-          "role": "feet",
-          "count": 1,
-          "stl": "stl/caddy_feet.stl"
-        },
-        {
-          "role": "corner_cap",
+          "role": "cap",
           "count": 2,
-          "stl": "stl/corner_cap_print.stl"
+          "stl": "stl/cap.stl"
+        },
+        {
+          "role": "clip",
+          "count": 4,
+          "stl": "stl/clip.stl"
         }
       ],
       "printer_model": "Bambu Lab H2C",
@@ -388,25 +383,20 @@
     },
     {
       "number": 13,
-      "slug": "caddy_2",
-      "file": "plate_13_caddy_2.3mf",
-      "sha256": "46da4a073473cdc138151af6bcb5020c21e30b7adb6347bcc67ab7487e335c55",
+      "slug": "cap_2",
+      "file": "plate_13_cap_2.3mf",
+      "sha256": "2c1295728953bdffa1ea74ed90843fa058ff79fa8cc38d73941feb4962a04be8",
       "brim": "none",
       "objects": [
         {
-          "role": "caddy",
-          "count": 1,
-          "stl": "stl/caddy.stl"
-        },
-        {
-          "role": "feet",
-          "count": 1,
-          "stl": "stl/caddy_feet.stl"
-        },
-        {
-          "role": "corner_cap",
+          "role": "cap",
           "count": 2,
-          "stl": "stl/corner_cap_print.stl"
+          "stl": "stl/cap.stl"
+        },
+        {
+          "role": "clip",
+          "count": 4,
+          "stl": "stl/clip.stl"
         }
       ],
       "printer_model": "Bambu Lab H2C",
@@ -429,20 +419,20 @@
     },
     {
       "number": 14,
-      "slug": "lid_1",
-      "file": "plate_14_lid_1.3mf",
-      "sha256": "3b089282d87987110676eb99e3d5e05f6c449b4207e72211a07789ec0fd9e86d",
+      "slug": "hub_cap_tray",
+      "file": "plate_14_hub_cap_tray.3mf",
+      "sha256": "6e470676a611f4a99e5da9dfc61939ec461607fb7595245fdea4f7d7e7d900da",
       "brim": "none",
       "objects": [
         {
-          "role": "lid",
+          "role": "hub_cap",
           "count": 1,
-          "stl": "stl/caddy_lid_print.stl"
+          "stl": "stl/hub_cap_print.stl"
         },
         {
-          "role": "corner_cap",
-          "count": 2,
-          "stl": "stl/corner_cap_print.stl"
+          "role": "tray",
+          "count": 1,
+          "stl": "stl/ballast_tray.stl"
         }
       ],
       "printer_model": "Bambu Lab H2C",
@@ -465,20 +455,20 @@
     },
     {
       "number": 15,
-      "slug": "lid_2",
-      "file": "plate_15_lid_2.3mf",
-      "sha256": "0b6dc3a732a4224e70d9ce782097eff6dadd15d7c6ab6f64f1d0eb559324fe5d",
+      "slug": "corner_caps_feet",
+      "file": "plate_15_corner_caps_feet.3mf",
+      "sha256": "6daad242ce922e160932728689284eb062e4a3d23e73f939e91d18a8abacd039",
       "brim": "none",
       "objects": [
         {
-          "role": "lid",
-          "count": 1,
-          "stl": "stl/caddy_lid_print.stl"
+          "role": "corner_cap",
+          "count": 8,
+          "stl": "stl/corner_cap_print.stl"
         },
         {
-          "role": "corner_cap",
-          "count": 2,
-          "stl": "stl/corner_cap_print.stl"
+          "role": "foot",
+          "count": 4,
+          "stl": "stl/base_foot.stl"
         }
       ],
       "printer_model": "Bambu Lab H2C",
@@ -501,118 +491,20 @@
     },
     {
       "number": 16,
-      "slug": "cap_1",
-      "file": "plate_16_cap_1.3mf",
-      "sha256": "a59fc56cac70f2c95ec38595cf1e285c5e0c7b5e1ecdc2a03b5d6ffc79219617",
+      "slug": "keys_gauge",
+      "file": "plate_16_keys_gauge.3mf",
+      "sha256": "04b6bd8893bc4366e77de3ccfee375b8a7757446dbcd9b3dfda949eb0b732ae6",
       "brim": "none",
       "objects": [
         {
-          "role": "cap",
-          "count": 1,
-          "stl": "stl/cap.stl"
+          "role": "key",
+          "count": 8,
+          "stl": "stl/splice_key.stl"
         },
         {
-          "role": "clip",
-          "count": 4,
-          "stl": "stl/clip.stl"
-        }
-      ],
-      "printer_model": "Bambu Lab H2C",
-      "printer_preset": "Bambu Lab H2C 0.4 nozzle",
-      "process_name": "0.20mm Standard @BBL H2C",
-      "filament_preset": [
-        "Bambu PETG Basic @BBL H2C 0.4 nozzle"
-      ],
-      "filament_type": [
-        "PETG"
-      ],
-      "bed_type": "Textured PEI Plate",
-      "printable_area": [
-        "0x0",
-        "330x0",
-        "330x320",
-        "0x320"
-      ],
-      "printable_height": "325"
-    },
-    {
-      "number": 17,
-      "slug": "cap_2",
-      "file": "plate_17_cap_2.3mf",
-      "sha256": "beefc4c96dd09d37309f8e6596ca11e2647cf469814e2e1b65f185d73869aaa9",
-      "brim": "none",
-      "objects": [
-        {
-          "role": "cap",
+          "role": "gauge",
           "count": 1,
-          "stl": "stl/cap.stl"
-        },
-        {
-          "role": "clip",
-          "count": 4,
-          "stl": "stl/clip.stl"
-        }
-      ],
-      "printer_model": "Bambu Lab H2C",
-      "printer_preset": "Bambu Lab H2C 0.4 nozzle",
-      "process_name": "0.20mm Standard @BBL H2C",
-      "filament_preset": [
-        "Bambu PETG Basic @BBL H2C 0.4 nozzle"
-      ],
-      "filament_type": [
-        "PETG"
-      ],
-      "bed_type": "Textured PEI Plate",
-      "printable_area": [
-        "0x0",
-        "330x0",
-        "330x320",
-        "0x320"
-      ],
-      "printable_height": "325"
-    },
-    {
-      "number": 18,
-      "slug": "tray_1",
-      "file": "plate_18_tray_1.3mf",
-      "sha256": "258545bfc460a34d8e2431a21565cf911e3dbba249d7070ebbc7378577433cee",
-      "brim": "none",
-      "objects": [
-        {
-          "role": "ballast_tray",
-          "count": 1,
-          "stl": "stl/ballast_tray.stl"
-        }
-      ],
-      "printer_model": "Bambu Lab H2C",
-      "printer_preset": "Bambu Lab H2C 0.4 nozzle",
-      "process_name": "0.20mm Standard @BBL H2C",
-      "filament_preset": [
-        "Bambu PETG Basic @BBL H2C 0.4 nozzle"
-      ],
-      "filament_type": [
-        "PETG"
-      ],
-      "bed_type": "Textured PEI Plate",
-      "printable_area": [
-        "0x0",
-        "330x0",
-        "330x320",
-        "0x320"
-      ],
-      "printable_height": "325"
-    },
-    {
-      "number": 19,
-      "slug": "tray_2",
-      "file": "plate_19_tray_2.3mf",
-      "sha256": "4a231b1c1dcea616f364b80e90d1e099702ef6bce777061e78773cc18bc5b633",
-      "brim": "none",
-      "objects": [
-        {
-          "role": "ballast_tray",
-          "count": 1,
-          "stl": "stl/ballast_tray.stl"
+          "stl": "stl/check_gauge.stl"
         }
       ],
       "printer_model": "Bambu Lab H2C",
