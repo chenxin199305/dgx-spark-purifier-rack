@@ -1,14 +1,14 @@
 # 切片验证报告 — Bambu Lab H2C（v4 风车）
 
-生成日期：2026-12-08 · BambuStudio 02.08.02.61 · OpenSCAD 2025.12
+生成日期：2026-12-08 · BambuStudio 02.08.02.61 / 02.09.02.65 · OpenSCAD 2025.12
 
 ## 1. 结论
 
 1. 17 个 STL（含参考件/量规）全部水密、正体积，满足 H2C 330×320×320 + 5 mm/侧；最大件 `hub` 234×234×160、`base_quad` 220×220×28。
 2. 16 个分盘按 H2C 0.4 导出；`printable_height=325`、`printable_area=330×320`、`filament_type=PETG`、`nozzle_diameter=0.4`、`Textured PEI`。
 3. 16/16 盘在 **H2S 0.4 单喷嘴代理**下切片成功；合计 **124 h 41 min、4913.06 g**。
-4. H2C/H2D CLI 报 `No valid nozzle found`，部分盘会挂在 0% CPU；用 `--engine h2s` 重跑。
-5. 正式打印必须在 GUI 用 H2C 重切。
+4. H2C/H2D CLI 报 `No valid nozzle found`；已在 02.08.02.61 与 02.09.02.65 两版复现（同一句）。部分盘 H2C 尝试还会挂在 0% CPU；CLI 验证请用 `--engine h2s`。
+5. **GUI 用 H2C 切片已验证**：02.09.02.65 打开 `plate_9_hub.3mf`（打印机/热床/喷嘴/材料分别为 H2C / 纹理 PEI / 0.4 / PETG），点“切片单盘”得到 **19h12m、550.09 g** 的切片结果。正式打印即在 GUI 逐盘打开、重切。
 
 ## 2. 校验
 
