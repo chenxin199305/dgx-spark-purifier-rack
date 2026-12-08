@@ -19,6 +19,12 @@ purifier_w          = 350;
 purifier_d          = 350;
 purifier_h          = 736;
 purifier_ref_h      = 20;
+purifier_top_t      = 12;
+purifier_plinth_h   = 30;
+purifier_wheel_d    = 36;
+purifier_wheel_h    = 24;
+purifier_corner_r   = 22;
+purifier_grille_d   = 7;
 base_purifier_gap   = (purifier_w - 300) / 2;  // 25 mm
 
 // ------------------------------------------------------------------- base ---

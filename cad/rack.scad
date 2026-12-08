@@ -23,6 +23,10 @@ c_ref   = [0.78, 0.78, 0.76, 0.35];
 c_spark = [0.05, 0.62, 0.72, 0.50];
 c_psu   = [0.95, 0.72, 0.10, 0.55];
 c_stage = [0.93, 0.93, 0.91];
+c_purifier = [0.88, 0.88, 0.86];
+c_purifier_dark = [0.10, 0.10, 0.10];
+c_screen = [0.10, 0.85, 0.45];
+c_grille = [0.18, 0.18, 0.18];
 
 eps = 0.02;
 
@@ -380,6 +384,91 @@ module purifier_ref() {
             cube([purifier_w, purifier_d, purifier_ref_h]);
 }
 
+// Visual approximation of the Mi Whole-Effect Air Purifier (not a print part).
+module purifier_model() {
+    body_top = -purifier_top_t;
+    body_bottom = -purifier_h;
+    color(c_purifier) {
+        translate([0, 0, body_bottom])
+            linear_extrude(body_top - body_bottom)
+                rrect_2d(purifier_w, purifier_d, purifier_corner_r);
+        // plinth
+        translate([0, 0, body_bottom - 2])
+            linear_extrude(purifier_plinth_h + 2)
+                rrect_2d(purifier_w - 20, purifier_d - 20, 12);
+    }
+    // casters
+    color(c_purifier_dark)
+        for (p = [[-120,-120],[120,-120],[-120,120],[120,120]])
+            translate([p[0], p[1], -purifier_h - purifier_wheel_h/2])
+                rotate([90, 0, 0])
+                    cylinder(d = purifier_wheel_d, h = 18, center = true, $fn = 32);
+    // black top panel + four-leaf outlet recess
+    color(c_purifier_dark) {
+        translate([0, 0, body_top])
+            linear_extrude(purifier_top_t)
+                rrect_2d(purifier_w, purifier_d, purifier_corner_r);
+        translate([0, 0, -0.4])
+            linear_extrude(0.5)
+                union() {
+                    for (a = [0:90:270])
+                        translate([55*cos(a), 55*sin(a), 0]) circle(d = 92, $fn = 48);
+                    circle(d = 70, $fn = 48);
+                }
+    }
+    // outlet grille (dark green/grey)
+    color(c_grille)
+        translate([0, 0, -3.2])
+            linear_extrude(0.4)
+                union() {
+                    for (a = [0:90:270])
+                        translate([55*cos(a), 55*sin(a), 0]) circle(d = 86, $fn = 48);
+                    circle(d = 64, $fn = 48);
+                }
+    // front seam + Mi mark
+    color(c_purifier_dark) {
+        translate([25, -purifier_d/2 - 0.1, body_bottom + 30])
+            cube([1.2, 0.4, body_top - body_bottom - 40]);
+        translate([-105, -purifier_d/2 - 3, -70])
+            rotate([90, 0, 0])
+                linear_extrude(0.5)
+                    text("mi", size = 14, halign = "center", valign = "center");
+    }
+    // front display
+    color(c_purifier_dark)
+        translate([45, -purifier_d/2 - 1.2, -142])
+            linear_extrude(1.4)
+                rrect_2d(58, 40, 6);
+    color(c_screen)
+        translate([49, -purifier_d/2 - 1.5, -138])
+            linear_extrude(0.6)
+                rrect_2d(50, 30, 4);
+    color([0.04,0.35,0.16])
+        translate([55, -purifier_d/2 - 1.7, -132])
+            linear_extrude(0.4)
+                rrect_2d(38, 3, 1);
+    // side intake grilles
+    color(c_grille)
+        for (sx = [-1, 1])
+            for (iy = [-4 : 4])
+                for (iz = [0 : 9])
+                    translate([sx*(purifier_w/2 + 0.1) - (sx>0?0:0.6),
+                               iy*24, body_bottom + 70 + iz*58])
+                        rotate([0, sx*90, 0])
+                            linear_extrude(0.7)
+                                rrect_2d(5, 34, 2);
+    // rear vent
+    color(c_grille)
+        translate([-70, purifier_d/2 + 0.1, body_bottom + 80])
+            rotate([90, 0, 0])
+                linear_extrude(0.6)
+                    union() {
+                        for (ix = [0 : 6])
+                            translate([ix*22, 0, 0])
+                                square([8, 560]);
+                    }
+}
+
 module spark_refs() {
     color(c_spark)
         for (z = spark_levels)
@@ -397,7 +486,7 @@ module psu_refs(alpha = 0.9) {
 module stage_floor() {
     if (stage)
         color(c_stage)
-            translate([-220, -220, -21]) cube([440, 440, 1]);
+            translate([-220, -220, -purifier_h - 34]) cube([440, 440, 1]);
 }
 
 module clips() {
@@ -438,7 +527,7 @@ module rack_assembly(show_refs = true) {
     clips();
 
     if (show_refs) {
-        purifier_ref();
+        purifier_model();
         spark_refs();
         psu_refs();
     }
@@ -530,6 +619,7 @@ else if (part == "caddy") caddy_part();
 else if (part == "caddy_feet") caddy_feet_print();
 else if (part == "caddy_lid") caddy_lid();
 else if (part == "caddy_lid_print") caddy_lid_print_part();
+else if (part == "purifier") purifier_model();
 else if (part == "corner_cap") corner_cap();
 else if (part == "corner_cap_print") corner_cap_print_part();
 else if (part == "clip") clip_part();

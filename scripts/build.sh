@@ -11,7 +11,7 @@ if [[ ! -x "$OPENSCAD" ]]; then
   exit 1
 fi
 
-mkdir -p stl renders
+mkdir -p stl renders ref
 
 # Assembly/reference variants plus the print-oriented variants.
 parts=(base base_print module cap caddy caddy_feet caddy_lid caddy_lid_print corner_cap corner_cap_print clip)
@@ -21,14 +21,18 @@ for part in "${parts[@]}"; do
     --export-format binstl cad/rack.scad >/dev/null
 done
 
+echo "==> ref/purifier.stl"
+"$OPENSCAD" -D 'part="purifier"' -o ref/purifier.stl \
+  --export-format binstl cad/rack.scad >/dev/null
+
 echo "==> renders/assembly.png"
-"$OPENSCAD" -D 'part="assembly"' --render --imgsize=1800,1350 \
-  --viewall --autocenter --camera=0,0,0,55,0,25,680 \
+"$OPENSCAD" -D 'part="assembly"' --render --imgsize=1400,1900 \
+  --camera=0,0,-150,50,0,20,4400 \
   -o renders/assembly.png cad/rack.scad >/dev/null
 
 echo "==> renders/assembly-rear.png"
-"$OPENSCAD" -D 'part="assembly"' --render --imgsize=1800,1350 \
-  --viewall --autocenter --camera=0,0,0,55,0,205,680 \
+"$OPENSCAD" -D 'part="assembly"' --render --imgsize=1400,1900 \
+  --camera=0,0,-150,50,0,202,4400 \
   -o renders/assembly-rear.png cad/rack.scad >/dev/null
 
 echo "==> renders/detail-base.png"
