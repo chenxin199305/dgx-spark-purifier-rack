@@ -71,7 +71,7 @@ echo "==> renders/detail-base.png"
 
 echo "==> renders/detail-corner.png"
 "$OPENSCAD" -D 'part="assembly"' -D 'detail="corner"' --render --imgsize=1600,1200 \
-  --camera=168,168,-2,112,0,45,480 -o renders/detail-corner.png cad/rack.scad >/dev/null
+  --camera=165,165,-5,112,0,45,340 -o renders/detail-corner.png cad/rack.scad >/dev/null
 
 echo "==> renders/detail-duct.png"
 "$OPENSCAD" -D 'part="assembly"' -D 'detail="duct"' --render --imgsize=1600,1200 \

@@ -233,7 +233,7 @@ module module_cell() {
         translate([0, rod_y, -0.1])
             cylinder(d = rod_hole_d, h = mod_h + 0.2, $fn = 16);
         // corner cap screw clearance through the floor
-        for (x = [129, 139], y = [107, 117])
+        for (x = [130, 140], y = [108, 118])
             translate([x, y, -1]) cylinder(d = 4.5, h = tray_t + 2, $fn = 12);
         translate([mod_w/2, mod_d + 0.6, 100]) rotate([90, 0, 0])
             linear_extrude(0.6)

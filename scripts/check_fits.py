@@ -71,6 +71,7 @@ CASES: List[Tuple] = [
     ("key", "rod"),
     ("cap_screws", "pad"),
     ("cap_screws", "module"),
+    ("cap_screws", "caddy"),
     ("cap_screws", "psu"),
     ("cap_screws", "base", 1.0),
 ]
