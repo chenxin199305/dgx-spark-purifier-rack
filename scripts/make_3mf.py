@@ -1,19 +1,24 @@
 #!/usr/bin/env python3
 """Build per-plate BambuStudio 3MF projects for the DGX Spark rack.
 
-The H2C build plate is 330 x 320 mm. The plate plan keeps every printed part
-inside that envelope:
+The H2C build plate is 330 x 320 mm, but the single-nozzle usable area is
+325 x 320 mm. Every printed part must stay inside that area with a 2 mm edge
+margin (plus the brim where one is used). The 16-plate plan is:
 
-  plate 1      base plate
-  plates 2-9   one 4-slot Spark module each
-  plates 10-11 outboard PSU side caddy (x2 sides)
-  plates 12-13 top cable bay + feet + 2 corner caps (x2 towers)
-  plates 14-15 cable-bay lid + 2 corner caps (x2 towers)
-  plates 16-17 top cap + 4 cable clips (x2 towers)
-  plates 18-19 ballast tray (x2 towers)
+  plates 1-4   base quadrant 0..3, one per plate
+  plates 5-6   module, one per plate
+  plates 7-8   cap, one per plate
+  plates 9-10  duct 0/1, one per plate
+  plates 11-12 duct cap 0/1, one per plate
+  plates 13-14 caddy, three per plate
+  plate 14     + ballast tray standing upright
+  plate 15     corner cap x8 + base foot x4 + splice key x8
+  plate 16     check gauge
 
 Each 3MF is exported with the flattened H2C 0.4 mm profile, arranged by
-BambuStudio, then patched so ``curr_bed_type`` is Textured PEI Plate.
+BambuStudio, then patched so ``curr_bed_type`` is Textured PEI Plate. The
+resulting build items are re-measured and shifted as a group if the automatic
+arrangement leaves any part outside the 325 x 320 mm usable area.
 """
 
 from __future__ import annotations
@@ -38,10 +43,17 @@ import flatten_profiles as fp  # noqa: E402
 
 BAMBU_DEFAULT = "/Applications/BambuStudio.app/Contents/MacOS/BambuStudio"
 BED_TYPE = fp.BED_TYPE
-# BambuStudio arranges the 300 mm base at x=25 on the H2C, which puts its 5 mm
-# brim exactly on the 330 mm plate edge and outside the 325 mm single-nozzle
-# area. x=10 keeps 5 mm clearance on both sides in single-left-nozzle mode.
-BASE_X_MM = 10.0
+# The H2C single-nozzle usable area is the first ``extruder_printable_area``
+# entry in the flattened machine profile: 0x0,325x0,325x320,0x320.
+# The base quadrant is 175 mm wide. Centre it in the usable X range:
+# (325 - 175) / 2 = 75 mm. The 5 mm brim still clears the 2 mm margin.
+BASE_X_MM = 75.0
+BASE_Y_MM = 75.0
+USABLE_X_MM = 325.0
+USABLE_Y_MM = 320.0
+EDGE_MARGIN_MM = 2.0
+BRIM_MM = 5.0
+BASE_PLATES = {1, 2, 3, 4}
 
 ROLE_PATTERNS: Dict[str, List[str]] = {
     "base0": ["base_quad_0.stl"],
@@ -49,19 +61,36 @@ ROLE_PATTERNS: Dict[str, List[str]] = {
     "base2": ["base_quad_2.stl"],
     "base3": ["base_quad_3.stl"],
     "module": ["module.stl"],
-    "hub": ["hub.stl"],
-    "caddy": ["caddy.stl"],
     "cap": ["cap.stl"],
-    "hub_cap": ["hub_cap_print.stl"],
-    "tray": ["ballast_tray.stl"],
+    "duct0": ["duct_0.stl"],
+    "duct1": ["duct_1.stl"],
+    "duct_cap0": ["duct_cap_0.stl"],
+    "duct_cap1": ["duct_cap_1.stl"],
+    "caddy": ["caddy.stl"],
     "corner_cap": ["corner_cap_print.stl"],
-    "clip": ["clip.stl"],
-    "key": ["splice_key.stl"],
     "foot": ["base_foot.stl"],
+    "key": ["splice_key.stl"],
+    "tray": ["ballast_tray.stl"],
     "gauge": ["check_gauge.stl"],
 }
-OPTIONAL_ROLES = {"clip"}
-REQUIRED_ROLES = ["base0", "base1", "base2", "base3", "module", "hub", "caddy", "cap", "hub_cap", "tray", "corner_cap", "key", "foot"]
+REQUIRED_ROLES = [
+    "base0",
+    "base1",
+    "base2",
+    "base3",
+    "module",
+    "cap",
+    "duct0",
+    "duct1",
+    "duct_cap0",
+    "duct_cap1",
+    "caddy",
+    "corner_cap",
+    "foot",
+    "key",
+    "tray",
+    "gauge",
+]
 
 
 def display_path(path: Path) -> str:
@@ -111,16 +140,6 @@ def resolve_roles(stl_dir: Path, overrides: Dict[str, Path]) -> Dict[str, Path]:
         matches: List[Path] = []
         for pattern in patterns:
             for path in files:
-                if role == "caddy" and (
-                    "lid" in path.name.lower()
-                    or "feet" in path.name.lower()
-                    or "corner_cap" in path.name.lower()
-                    or "side_caddy" in path.name.lower()
-                ):
-                    continue
-
-                if role == "module" and ("tray" in path.name.lower() or "post" in path.name.lower()):
-                    continue
                 if fnmatch.fnmatch(path.name.lower(), pattern.lower()) and path not in matches:
                     matches.append(path)
 
@@ -145,22 +164,28 @@ def plate_specs(resolved: Dict[str, Path]) -> List[Dict[str, object]]:
     for i in range(4):
         plates.append({"number": i + 1, "slug": "base_%d" % (i + 1),
                        "parts": [("base%d" % i, 1)], "brim": "outer"})
-    for i in range(4):
+    for i in range(2):
         plates.append({"number": 5 + i, "slug": "module_%d" % (i + 1),
                        "parts": [("module", 1)], "brim": "outer"})
-    plates.append({"number": 9, "slug": "hub", "parts": [("hub", 1)], "brim": "outer"})
     for i in range(2):
-        plates.append({"number": 10 + i, "slug": "caddy_%d" % (i + 1),
-                       "parts": [("caddy", 2)], "brim": "outer"})
+        plates.append({"number": 7 + i, "slug": "cap_%d" % (i + 1),
+                       "parts": [("cap", 1)], "brim": "none"})
     for i in range(2):
-        plates.append({"number": 12 + i, "slug": "cap_%d" % (i + 1),
-                       "parts": [("cap", 2), ("clip", 4)], "brim": "none"})
-    plates.append({"number": 14, "slug": "hub_cap_tray",
-                   "parts": [("hub_cap", 1), ("tray", 1)], "brim": "none"})
-    plates.append({"number": 15, "slug": "corner_caps_feet",
-                   "parts": [("corner_cap", 8), ("foot", 4)], "brim": "none"})
-    plates.append({"number": 16, "slug": "keys_gauge",
-                   "parts": [("key", 8), ("gauge", 1)], "brim": "none"})
+        plates.append({"number": 9 + i, "slug": "duct_%d" % (i + 1),
+                       "parts": [("duct%d" % i, 1)], "brim": "outer"})
+    for i in range(2):
+        plates.append({"number": 11 + i, "slug": "duct_cap_%d" % (i + 1),
+                       "parts": [("duct_cap%d" % i, 1)], "brim": "none"})
+    for i in range(2):
+        parts = [("caddy", 3)]
+        if i == 1:
+            parts.append(("tray", 1))
+        plates.append({"number": 13 + i, "slug": "caddy_%d" % (i + 1),
+                       "parts": parts, "brim": "outer"})
+    plates.append({"number": 15, "slug": "corner_caps_feet_keys",
+                   "parts": [("corner_cap", 8), ("foot", 4), ("key", 8)], "brim": "none"})
+    plates.append({"number": 16, "slug": "gauge",
+                   "parts": [("gauge", 1)], "brim": "none"})
     return plates
 
 
@@ -169,22 +194,29 @@ def plate_parts(spec: Dict[str, object], resolved: Dict[str, Path]) -> List[Tupl
     return [(role, count) for role, count in parts if role in resolved and count]
 
 
-def patch_project_settings(path: Path, updates: Dict[str, object]) -> dict:
+def read_3mf(path: Path) -> Tuple[List[zipfile.ZipInfo], Dict[str, bytes]]:
     with zipfile.ZipFile(path, "r") as archive:
         entries = [(info, archive.read(info.filename)) for info in archive.infolist()]
+    return entries, {info.filename: data for info, data in entries}
 
-    patched: Dict[str, object] = {}
+
+def write_3mf(path: Path, entries: List[zipfile.ZipInfo], files: Dict[str, bytes]) -> None:
     temp_path = path.with_suffix(path.suffix + ".tmp")
     with zipfile.ZipFile(temp_path, "w", zipfile.ZIP_DEFLATED) as out:
-        for info, data in entries:
-            if info.filename == "Metadata/project_settings.config":
-                settings = json.loads(data.decode("utf-8"))
-                settings.update(updates)
-                patched = dict(settings)
-                data = json.dumps(settings, indent=4, ensure_ascii=False).encode("utf-8")
-            out.writestr(info, data)
+        for info, _ in entries:
+            out.writestr(info, files[info.filename])
     temp_path.replace(path)
-    return patched
+
+
+def patch_project_settings(path: Path, updates: Dict[str, object]) -> dict:
+    entries, files = read_3mf(path)
+    settings = json.loads(files["Metadata/project_settings.config"].decode("utf-8"))
+    settings.update(updates)
+    files["Metadata/project_settings.config"] = json.dumps(
+        settings, indent=4, ensure_ascii=False
+    ).encode("utf-8")
+    write_3mf(path, entries, files)
+    return settings
 
 
 def _attribute(tag: str, name: str) -> Optional[str]:
@@ -198,31 +230,37 @@ def _transform_values(raw: Optional[str], what: str) -> List[float]:
     values = [float(value) for value in raw.replace(",", " ").split()]
     if len(values) != 12:
         raise RuntimeError("%s transform has %d values, expected 12" % (what, len(values)))
-    identity = [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]
-    if any(abs(a - b) > 1e-6 for a, b in zip(values[:9], identity)):
-        raise RuntimeError("%s is rotated; automatic X shift is unsafe" % what)
     return values
 
 
-def shift_first_object_x(path: Path, new_x: float) -> None:
-    """Shift the first build item so its world-space minimum X equals ``new_x``.
+def _split_transform(values: List[float]) -> Tuple[List[List[float]], List[float]]:
+    # 3MF stores a row-vector 4x3 affine matrix: translation lives in 9..11.
+    rotation = [values[0:3], values[3:6], values[6:9]]
+    translation = values[9:12]
+    return rotation, translation
 
-    BambuStudio stores the placement either as a corner offset or as a centre
-    offset depending on the mesh coordinates, so the shift is computed from the
-    3MF's own vertices and component transform instead of assuming one.
-    """
-    with zipfile.ZipFile(path, "r") as archive:
-        entries = [(info, archive.read(info.filename)) for info in archive.infolist()]
-    files = {info.filename: data for info, data in entries}
 
-    model = files["3D/3dmodel.model"].decode("utf-8")
-    item_tags = re.findall(r"<item\b[^>]*>", model)
-    if len(item_tags) != 1:
-        raise RuntimeError("expected one build item in %s, found %d" % (path.name, len(item_tags)))
-    item_tag = item_tags[0]
+def _compose_outer(outer, inner):
+    """Compose two (rotation, translation) pairs: apply ``inner``, then ``outer``."""
+    outer_rotation, outer_translation = outer
+    inner_rotation, inner_translation = inner
+    rotation = [
+        [
+            sum(inner_rotation[row][k] * outer_rotation[k][col] for k in range(3))
+            for col in range(3)
+        ]
+        for row in range(3)
+    ]
+    translation = [
+        sum(inner_translation[k] * outer_rotation[k][col] for k in range(3))
+        + outer_translation[col]
+        for col in range(3)
+    ]
+    return rotation, translation
+
+
+def _item_meshes(model: str, item_tag: str, files: Dict[str, bytes], path: Path):
     object_id = _attribute(item_tag, "objectid")
-    item_values = _transform_values(_attribute(item_tag, "transform"), "build item")
-
     object_match = re.search(
         r'<object\b[^>]*\bid="%s"[^>]*>(.*?)</object>' % re.escape(object_id or ""),
         model,
@@ -234,7 +272,7 @@ def shift_first_object_x(path: Path, new_x: float) -> None:
     if not component_tags:
         raise RuntimeError("object %s in %s has no components" % (object_id, path.name))
 
-    component_minima = []
+    meshes = []
     for component_tag in component_tags:
         component_path = (_attribute(component_tag, "p:path") or "").lstrip("/")
         if component_path not in files:
@@ -243,30 +281,201 @@ def shift_first_object_x(path: Path, new_x: float) -> None:
             _attribute(component_tag, "transform"), "component"
         )
         mesh = files[component_path].decode("utf-8")
-        x_values = []
-        for vertex_tag in re.findall(r"<vertex\b[^>]*>", mesh):
-            value = _attribute(vertex_tag, "x")
-            if value is not None:
-                x_values.append(float(value))
-        if not x_values:
-            raise RuntimeError("no vertices in %s" % component_path)
-        component_minima.append(min(x_values) + component_values[9])
+        meshes.append((mesh, component_values))
+    return meshes
 
-    world_min_x = min(component_minima)
-    item_values[9] = new_x - world_min_x
+
+def plate_bounds(path: Path) -> Tuple[float, float, float, float, float, float]:
+    """Return world min/max X, Y and Z over every build item and mesh vertex."""
+    _, files = read_3mf(path)
+    model = files["3D/3dmodel.model"].decode("utf-8")
+    item_tags = re.findall(r"<item\b[^>]*>", model)
+    if not item_tags:
+        raise RuntimeError("no build items in %s" % path.name)
+
+    min_x = min_y = min_z = float("inf")
+    max_x = max_y = max_z = float("-inf")
+    for item_tag in item_tags:
+        item_transform = _split_transform(
+            _transform_values(_attribute(item_tag, "transform"), "build item")
+        )
+        for mesh, component_values in _item_meshes(model, item_tag, files, path):
+            component_transform = _split_transform(component_values)
+            rotation, translation = _compose_outer(item_transform, component_transform)
+            for vertex_tag in re.findall(r"<vertex\b[^>]*>", mesh):
+                x_value = _attribute(vertex_tag, "x")
+                y_value = _attribute(vertex_tag, "y")
+                z_value = _attribute(vertex_tag, "z")
+                if x_value is None or y_value is None or z_value is None:
+                    continue
+                x = float(x_value)
+                y = float(y_value)
+                z = float(z_value)
+                world_x = x * rotation[0][0] + y * rotation[1][0] + z * rotation[2][0] + translation[0]
+                world_y = x * rotation[0][1] + y * rotation[1][1] + z * rotation[2][1] + translation[1]
+                world_z = x * rotation[0][2] + y * rotation[1][2] + z * rotation[2][2] + translation[2]
+                min_x = min(min_x, world_x)
+                max_x = max(max_x, world_x)
+                min_y = min(min_y, world_y)
+                max_y = max(max_y, world_y)
+                min_z = min(min_z, world_z)
+                max_z = max(max_z, world_z)
+    if min_x == float("inf"):
+        raise RuntimeError("no vertices in %s" % path.name)
+    return min_x, min_y, min_z, max_x, max_y, max_z
+
+
+def shift_all_items(path: Path, dx: float, dy: float, dz: float = 0.0) -> None:
+    entries, files = read_3mf(path)
+    model = files["3D/3dmodel.model"].decode("utf-8")
+    for item_tag in re.findall(r"<item\b[^>]*>", model):
+        values = _transform_values(_attribute(item_tag, "transform"), "build item")
+        values[9] += dx
+        values[10] += dy
+        values[11] += dz
+        old_transform = _attribute(item_tag, "transform") or ""
+        new_transform = " ".join("%g" % value for value in values)
+        patched_tag = item_tag.replace(
+            'transform="%s"' % old_transform, 'transform="%s"' % new_transform, 1
+        )
+        model = model.replace(item_tag, patched_tag, 1)
+    files["3D/3dmodel.model"] = model.encode("utf-8")
+    write_3mf(path, entries, files)
+
+
+def _item_bounds(
+    files: Dict[str, bytes], model: str, item_tag: str, path: Path
+) -> Tuple[float, float, float, float, float, float]:
+    item_transform = _split_transform(
+        _transform_values(_attribute(item_tag, "transform"), "build item")
+    )
+    min_x = min_y = min_z = float("inf")
+    max_x = max_y = max_z = float("-inf")
+    for mesh, component_values in _item_meshes(model, item_tag, files, path):
+        rotation, translation = _compose_outer(
+            item_transform, _split_transform(component_values)
+        )
+        for vertex_tag in re.findall(r"<vertex\b[^>]*>", mesh):
+            x_value = _attribute(vertex_tag, "x")
+            y_value = _attribute(vertex_tag, "y")
+            z_value = _attribute(vertex_tag, "z")
+            if x_value is None or y_value is None or z_value is None:
+                continue
+            x = float(x_value)
+            y = float(y_value)
+            z = float(z_value)
+            world_x = x * rotation[0][0] + y * rotation[1][0] + z * rotation[2][0] + translation[0]
+            world_y = x * rotation[0][1] + y * rotation[1][1] + z * rotation[2][1] + translation[1]
+            world_z = x * rotation[0][2] + y * rotation[1][2] + z * rotation[2][2] + translation[2]
+            min_x = min(min_x, world_x)
+            max_x = max(max_x, world_x)
+            min_y = min(min_y, world_y)
+            max_y = max(max_y, world_y)
+            min_z = min(min_z, world_z)
+            max_z = max(max_z, world_z)
+    return min_x, min_y, min_z, max_x, max_y, max_z
+
+
+def _item_xy_extent(files: Dict[str, bytes], model: str, item_tag: str, path: Path) -> Tuple[float, float]:
+    min_x, min_y, _, max_x, max_y, _ = _item_bounds(files, model, item_tag, path)
+    return max_x - min_x, max_y - min_y
+
+
+def stand_last_item(path: Path) -> None:
+    """Rotate the 140 x 140 mm tray item 90 deg about X so it stands upright."""
+    entries, files = read_3mf(path)
+    model = files["3D/3dmodel.model"].decode("utf-8")
+    item_tags = re.findall(r"<item\b[^>]*>", model)
+    matches = []
+    for item_tag in item_tags:
+        extent_x, extent_y = _item_xy_extent(files, model, item_tag, path)
+        if abs(extent_x - 140.0) < 0.5 and abs(extent_y - 140.0) < 0.5:
+            matches.append(item_tag)
+    if len(matches) != 1:
+        raise RuntimeError(
+            "expected exactly one 140 x 140 mm tray item in %s, found %d"
+            % (path.name, len(matches))
+        )
+    item_tag = matches[0]
+    values = _transform_values(_attribute(item_tag, "transform"), "build item")
+    rotation, translation = _split_transform(values)
+    standing_rotation, standing_translation = _split_transform(
+        [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0, 0.0, 0.0]
+    )
+    rotation, translation = _compose_outer(
+        (rotation, translation), (standing_rotation, standing_translation)
+    )
+    values[:9] = [value for row in rotation for value in row]
+    values[9:12] = translation
     old_transform = _attribute(item_tag, "transform") or ""
-    new_transform = " ".join("%g" % value for value in item_values)
+    new_transform = " ".join("%g" % value for value in values)
+    first_tag = item_tag.replace(
+        'transform="%s"' % old_transform, 'transform="%s"' % new_transform, 1
+    )
+    rotated_min_z = _item_bounds(
+        files, model.replace(item_tag, first_tag, 1), first_tag, path
+    )[2]
+    values[11] -= rotated_min_z
+    new_transform = " ".join("%g" % value for value in values)
     patched_tag = item_tag.replace(
         'transform="%s"' % old_transform, 'transform="%s"' % new_transform, 1
     )
     model = model.replace(item_tag, patched_tag, 1)
     files["3D/3dmodel.model"] = model.encode("utf-8")
+    write_3mf(path, entries, files)
 
-    temp_path = path.with_suffix(path.suffix + ".tmp")
-    with zipfile.ZipFile(temp_path, "w", zipfile.ZIP_DEFLATED) as out:
-        for info, _ in entries:
-            out.writestr(info, files[info.filename])
-    temp_path.replace(path)
+
+def place_single_item(path: Path, x: float, y: float) -> None:
+    """Shift the only build item so its world-space minimum corner is (x, y)."""
+    min_x, min_y, _, _, _, _ = plate_bounds(path)
+    shift_all_items(path, x - min_x, y - min_y)
+
+
+def check_plate_bounds(path: Path, brim: str, number: int) -> Tuple[float, float, float, float, float, float]:
+    """Fit the plate inside the usable area with margin, then verify it.
+
+    The automatic arrangement may leave a brim close to the edge; shift the
+    whole plate group as one block when that happens.
+    """
+    margin = EDGE_MARGIN_MM + (BRIM_MM if brim == "outer" else 0.0)
+    low = margin
+    high_x = USABLE_X_MM - margin
+    high_y = USABLE_Y_MM - margin
+
+    min_x, min_y, _, max_x, max_y, _ = plate_bounds(path)
+    if max_x - min_x > high_x - low or max_y - min_y > high_y - low:
+        raise RuntimeError(
+            "plate %d is %.1f x %.1f mm, larger than the %.1f x %.1f mm usable area"
+            % (number, max_x - min_x, max_y - min_y, high_x - low, high_y - low)
+        )
+
+    dx = 0.0
+    dy = 0.0
+    if max_x > high_x:
+        dx = high_x - max_x
+    elif min_x < low:
+        dx = low - min_x
+    if max_y > high_y:
+        dy = high_y - max_y
+    elif min_y < low:
+        dy = low - min_y
+    if dx or dy:
+        shift_all_items(path, dx, dy)
+
+    bounds = plate_bounds(path)
+    min_x, min_y, _, max_x, max_y, _ = bounds
+    if (
+        min_x < low - 1e-3
+        or min_y < low - 1e-3
+        or max_x > high_x + 1e-3
+        or max_y > high_y + 1e-3
+    ):
+        raise RuntimeError(
+            "plate %d exceeds %.1f x %.1f mm with %.1f mm margin: "
+            "X %.2f..%.2f, Y %.2f..%.2f"
+            % (number, USABLE_X_MM, USABLE_Y_MM, margin, min_x, max_x, min_y, max_y)
+        )
+    return bounds
 
 
 def check_settings(settings: dict, preset: str) -> List[str]:
@@ -382,7 +591,21 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     profile_root = fp.find_profile_root(args.profile_root)
     out_dir.mkdir(parents=True, exist_ok=True)
-    plate_records: List[dict] = []
+    if not selected and not args.dry_run:
+        for stale in out_dir.glob("plate_*.3mf"):
+            stale.unlink()
+    manifest_path = out_dir / "manifest.json"
+    plate_records: Dict[int, dict] = {}
+    if selected and manifest_path.is_file():
+        try:
+            existing = json.loads(manifest_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            existing = {}
+        for record in existing.get("plates", []):
+            if not isinstance(record, dict) or not isinstance(record.get("number"), int):
+                continue
+            if (out_dir / str(record.get("file", ""))).is_file():
+                plate_records[int(record["number"])] = record
 
     for spec in plate_specs(resolved):
         number = int(spec["number"])
@@ -437,16 +660,30 @@ def main(argv: Optional[List[str]] = None) -> int:
             print("Invalid project settings in plate %d: %s" % (number, "; ".join(problems)), file=sys.stderr)
             return 1
 
-        if number == 1:
-            shift_first_object_x(out_path, BASE_X_MM)
+        try:
+            if number in BASE_PLATES:
+                place_single_item(out_path, BASE_X_MM, BASE_Y_MM)
+            elif number == 14:
+                stand_last_item(out_path)
+            bounds = check_plate_bounds(out_path, brim, number)
+        except RuntimeError as exc:
+            print("Boundary check failed for plate %d: %s" % (number, exc), file=sys.stderr)
+            return 1
 
-        plate_records.append(
+        plate_records[number] = (
             {
                 "number": number,
                 "slug": slug,
                 "file": out_path.name,
                 "sha256": sha256_file(out_path),
                 "brim": brim,
+                "bounds_mm": {
+                    "min_x": round(bounds[0], 2),
+                    "min_y": round(bounds[1], 2),
+                    "max_x": round(bounds[3], 2),
+                    "max_y": round(bounds[4], 2),
+                    "margin_required": EDGE_MARGIN_MM + (BRIM_MM if brim == "outer" else 0.0),
+                },
                 "objects": [
                     {"role": role, "count": count, "stl": display_path(resolved[role])}
                     for role, count in parts
@@ -461,22 +698,28 @@ def main(argv: Optional[List[str]] = None) -> int:
                 "printable_height": settings.get("printable_height"),
             }
         )
-        print("           -> %s (%d bytes)" % (out_path.name, out_path.stat().st_size))
+        print(
+            "           -> %s (%d bytes, X %.1f..%.1f Y %.1f..%.1f)"
+            % (out_path.name, out_path.stat().st_size, bounds[0], bounds[3], bounds[1], bounds[4])
+        )
 
     if args.dry_run:
         return 0
 
+    ordered_records = [plate_records[number] for number in sorted(plate_records)]
     manifest = {
         "bambu_version": bambu_version(bambu),
         "preset": args.preset,
         "profile_root": str(profile_root),
         "bed_type": BED_TYPE,
-        "plates": plate_records,
+        "usable_area_mm": [USABLE_X_MM, USABLE_Y_MM],
+        "edge_margin_mm": EDGE_MARGIN_MM,
+        "plates": ordered_records,
     }
     manifest_path = out_dir / "manifest.json"
     manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print("wrote %s (%d plates)" % (manifest_path, len(plate_records)))
-    return 0 if plate_records else 2
+    print("wrote %s (%d plates)" % (manifest_path, len(ordered_records)))
+    return 0 if ordered_records else 2
 
 
 if __name__ == "__main__":
