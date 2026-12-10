@@ -23,10 +23,13 @@ LIMIT_MM3 = 1.0
 
 ARMS = "for (k = [0:2]) rotate([0, 0, 120*k])"
 GROUPS = {
-    "hub": "hub_part();",
-    "module": ARMS + " translate([arm_shift, hub_face, base_top_z]) module_cell();",
-    "host": "translate([-53.5, hub_face + 0.04, spark_z0 + 0.04]) cube([spark_w, spark_d, spark_h]);",
-    "cap": ARMS + " translate([arm_shift, hub_face, cap_z0]) cap_part();",
+    "module": "module_at(1);",
+    "module_l": "module_at(-1);",
+    "host": "for (sx = [-1, 1], x = host_x) translate([sx*x - host_w/2, mod_y0 + 0.04, host_z0 + 0.04]) cube([host_w, host_d, host_h]);",
+    "duct": "duct_at(1);",
+    "duct_l": "duct_at(-1);",
+    "duct_cap": "for (sx = [-1, 1]) duct_cap_at(sx);",
+    "cap": "for (sx = [-1, 1]) watch_cap_at(sx);",
     "pad": "plate_part();",
     "key": (
         "for (k = [0:3], c = [85, 145]) {"
@@ -35,16 +38,18 @@ GROUPS = {
         " rotate([0, 0, 90]) splice_key(); }"
     ),
     "base": "base_part();",
-    "caddy": "for (k = [0:2]) caddy_at(k) translate([0, 0, caddy_z0]) caddy_part();",
+    "caddy": "for (x = caddy_x) caddy_at(x);",
 }
 CASES: List[Tuple[str, str]] = [
-    ("hub", "module"),
-    ("hub", "host"),
+    ("module", "module_l"),
+    ("module", "duct"),
+    ("duct", "duct_l"),
+    ("duct", "caddy"),
+    ("module", "caddy"),
     ("cap", "pad"),
     ("key", "base"),
-    ("hub", "caddy"),
-    ("module", "caddy"),
     ("cap", "caddy"),
+    ("cap", "duct"),
 ]
 
 

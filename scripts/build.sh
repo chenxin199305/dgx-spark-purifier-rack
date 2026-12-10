@@ -12,7 +12,6 @@ if [[ ! -x "$OPENSCAD" ]]; then
 fi
 
 mkdir -p stl renders ref print/tmp
-# exactly the 17 files of the 6x C3 kit, nothing left over from earlier versions
 rm -f stl/*.stl
 
 emit() {
@@ -27,56 +26,56 @@ emit() {
 
 for k in 0 1 2 3; do emit base_quad_print "stl/base_quad_$k.stl" "$k"; done
 emit module stl/module.stl
-emit hub stl/hub.stl
-emit hub_cap_print stl/hub_cap_print.stl
-emit caddy stl/caddy.stl
+for k in 0 1; do emit duct "stl/duct_$k.stl"; done
+for k in 0 1; do emit duct_cap "stl/duct_cap_$k.stl"; done
 emit cap stl/cap.stl
+emit caddy stl/caddy.stl
 emit corner_cap_print stl/corner_cap_print.stl
-emit splice_key stl/splice_key.stl
 emit base_foot stl/base_foot.stl
+emit splice_key stl/splice_key.stl
 emit ballast_tray stl/ballast_tray.stl
 emit purifier ref/purifier.stl
 emit check stl/check_gauge.stl
 
 echo "==> renders/assembly.png"
 "$OPENSCAD" -D 'part="assembly"' --render --imgsize=1400,1700 \
-  --camera=0,0,-110,50,0,35,2400 -o renders/assembly.png cad/rack.scad >/dev/null
+  --camera=0,20,-130,42,0,200,2400 -o renders/assembly.png cad/rack.scad >/dev/null
 
-echo "==> renders/assembly-rear.png"
+echo "==> renders/assembly-front.png"
 "$OPENSCAD" -D 'part="assembly"' --render --imgsize=1400,1700 \
-  --camera=0,0,-110,50,0,145,2400 -o renders/assembly-rear.png cad/rack.scad >/dev/null
+  --camera=0,20,-130,42,0,20,2400 -o renders/assembly-front.png cad/rack.scad >/dev/null
 
 echo "==> renders/assembly-top.png"
-"$OPENSCAD" -D 'part="assembly"' -D 'detail="top"' --render --imgsize=1400,1400 \
-  --projection=o --camera=0,0,-40,0,0,0,1600 -o renders/assembly-top.png cad/rack.scad >/dev/null
+"$OPENSCAD" -D 'part="assembly"' -D 'detail="top"' --render --projection=o --imgsize=1400,1400 \
+  --camera=0,0,10,0,0,0,1500 -o renders/assembly-top.png cad/rack.scad >/dev/null
 
 echo "==> renders/airflow.png"
-"$OPENSCAD" -D 'part="assembly"' -D 'detail="air"' --render --imgsize=1400,1400 \
-  --projection=o --camera=0,0,-40,0,0,0,1100 -o renders/airflow.png cad/rack.scad >/dev/null
+"$OPENSCAD" -D 'part="assembly"' -D 'detail="air"' --render --projection=o --imgsize=1400,1400 \
+  --camera=0,0,10,0,0,0,1500 -o renders/airflow.png cad/rack.scad >/dev/null
 
 echo "==> renders/airflow-iso.png"
-"$OPENSCAD" -D 'part="assembly"' -D 'detail="air"' --render --imgsize=1400,1400 \
-  --camera=0,0,-40,55,0,35,2050 -o renders/airflow-iso.png cad/rack.scad >/dev/null
+"$OPENSCAD" -D 'part="assembly"' -D 'detail="air_iso"' --render --imgsize=1400,1400 \
+  --camera=0,20,-120,40,0,200,2200 -o renders/airflow-iso.png cad/rack.scad >/dev/null
 
 echo "==> renders/detail-base.png"
 "$OPENSCAD" -D 'part="assembly"' -D 'detail="base"' --render --imgsize=1600,1200 \
-  --camera=0,0,36,55,0,25,950 -o renders/detail-base.png cad/rack.scad >/dev/null
+  --camera=0,0,30,55,0,25,1000 -o renders/detail-base.png cad/rack.scad >/dev/null
 
 echo "==> renders/detail-corner.png"
 "$OPENSCAD" -D 'part="assembly"' -D 'detail="corner"' --render --imgsize=1600,1200 \
-  --viewall --autocenter --camera=168,152,0,110,0,95,420 -o renders/detail-corner.png cad/rack.scad >/dev/null
+  --viewall --autocenter --camera=160,160,0,110,0,225,420 -o renders/detail-corner.png cad/rack.scad >/dev/null
 
-echo "==> renders/detail-hub.png"
-"$OPENSCAD" -D 'part="assembly"' -D 'detail="hub"' --render --imgsize=1600,1200 \
-  --camera=0,0,95,68,0,30,700 -o renders/detail-hub.png cad/rack.scad >/dev/null
-
-echo "==> renders/detail-caddy.png"
-"$OPENSCAD" -D 'part="assembly"' -D 'detail="caddy"' --render --imgsize=1600,1200 \
-  --camera=125,72,110,60,0,60,700 -o renders/detail-caddy.png cad/rack.scad >/dev/null
+echo "==> renders/detail-duct.png"
+"$OPENSCAD" -D 'part="assembly"' -D 'detail="duct"' --render --imgsize=1600,1200 \
+  --camera=83,-10,95,60,0,20,650 -o renders/detail-duct.png cad/rack.scad >/dev/null
 
 echo "==> renders/detail-module.png"
 "$OPENSCAD" -D 'part="assembly"' -D 'detail="module"' --render --imgsize=1600,1200 \
-  --camera=0,115,85,55,0,25,850 -o renders/detail-module.png cad/rack.scad >/dev/null
+  --camera=83,97,80,55,0,20,850 -o renders/detail-module.png cad/rack.scad >/dev/null
+
+echo "==> renders/detail-caddy.png"
+"$OPENSCAD" -D 'part="assembly"' -D 'detail="caddy"' --render --imgsize=1600,1200 \
+  --camera=135,-96,110,60,0,20,750 -o renders/detail-caddy.png cad/rack.scad >/dev/null
 
 echo "==> fit check"
 python3 scripts/check_fits.py
