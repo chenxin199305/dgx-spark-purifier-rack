@@ -150,7 +150,7 @@ watch_cap_chamfer= 1.0;
 // ------------------------------------------------------------------ caddy ---
 caddy_w          = 45;                  // X
 caddy_d          = 113;                 // Y
-caddy_h          = 208;
+caddy_h          = 108;
 caddy_y0         = -143;
 caddy_y1         = -30;
 caddy_z0         = base_top_z;
@@ -161,7 +161,7 @@ caddy_slot_d     = 101;
 caddy_slot_h     = 100;
 caddy_shelf_t    = 4;
 caddy_floor_t    = 4;
-caddy_slot_z     = [caddy_floor_t, caddy_floor_t + caddy_slot_h + caddy_shelf_t];
+caddy_slot_z     = [caddy_floor_t];    // one layer, one PSU
 caddy_x          = [-135, -81, -27, 27, 81, 135];
 psu_t            = 35.2;                // PSU thickness, X here
 psu_w            = 99;                  // PSU long side, Y here
@@ -169,7 +169,7 @@ psu_h            = 99;
 caddy_notch_w    = 16;
 caddy_notch_h    = 14;
 caddy_vent_w     = 5;
-caddy_vent_z     = [14, 118];
+caddy_vent_z     = [14, 60];
 caddy_vent_h     = 16;
 caddy_screw_xy   = [[3, 9], [41, 9], [3, 104], [41, 104]];   // in the 4 mm side walls
 caddy_pilot_d    = 3.2;
@@ -178,7 +178,7 @@ caddy_hook_w     = 20;
 caddy_hook_t     = 6;
 caddy_hook_len   = 10;
 caddy_hook_hole  = 5.2;
-caddy_hook_z     = [caddy_slot_z[0] + caddy_slot_h/2, caddy_slot_z[1] + caddy_slot_h/2];
+caddy_hook_z     = [caddy_h + 10];     // hook above the caddy top
 
 // ------------------------------------------------------------- load pad -----
 plate_w          = 350;
@@ -193,7 +193,7 @@ tray_w           = 140;
 tray_d           = 140;
 tray_h           = 25;
 tray_wall        = 3;
-tray_z0          = 228;                // on 4 x (8 x 40) posts + 2 mm pads
+tray_z0          = 192;                // on 2 cap ledges
 tray_x0          = -tray_w/2;
 tray_y0          = -tray_d/2;
 tray_label       = "BALLAST";
@@ -202,11 +202,8 @@ bar_mass         = 2.39;
 caddy_mass       = 0.542;
 rib_w            = 6;
 rib_z            = 6;                   // duct cap ribs / tray ledges
-post_x           = [-54, 54];
-post_y           = [-16, 16];
-post_w           = 8;
-post_h           = 40;
-post_pad_t       = 2;
+ledge_y          = [-18, 22];
+tray_screw_xy    = [for (sx = [-1, 1], sy = [-1, 1]) [sx*50, sy*20]];
 
 // --------------------------------------------------------------- derived ---
 function d2(a,b) = sqrt((a[0]-b[0])*(a[0]-b[0]) + (a[1]-b[1])*(a[1]-b[1]));
@@ -264,7 +261,9 @@ module validate() {
     assert(caddy_slot_w + 2*caddy_wall == caddy_w, "caddy X layout");
     assert(caddy_slot_d + 2*caddy_end_wall == caddy_d, "caddy Y layout");
     assert(caddy_y0 - caddy_hook_len >= -170, "hook tip inside the deck");
-    assert(caddy_h == caddy_floor_t + caddy_shelf_t + 2*caddy_slot_h, "caddy stack");
+    assert(caddy_h == caddy_floor_t + caddy_slot_h + caddy_shelf_t, "caddy stack");
+    assert(len(caddy_slot_z) == 1 && len(caddy_hook_z) == 1, "one PSU and one hook per caddy");
+    for (y = ledge_y) assert(y - rib_w/2 >= tray_y0 && y + rib_w/2 <= tray_y0 + tray_d, "ledges under the tray");
     assert(caddy_z0 + caddy_h < tray_z0 + tray_h + 54, "caddy below ballast");
     assert(groove_x <= base_w/2 - 3, "groove inside the deck");
     assert(groove_y0 >= -base_d/2 + 3 && groove_y1 <= base_d/2 - 3, "groove inside the deck");
@@ -272,8 +271,7 @@ module validate() {
     assert(groove_y1 - groove_y0 > duct_d, "groove surrounds the duct");
     assert(duct_slot_w/2 < groove_x, "feed slot inside the seal ring");
     assert(win_x[0] - win_w/2 >= 3, "first window clear of the end rib");
-    assert(post_x[1] - post_w/2 >= caddy_x[3] + caddy_w/2 && post_x[0] + post_w/2 <= caddy_x[2] - caddy_w/2,
-           "posts in the caddy gap");
+    assert(caddy_z0 + caddy_h + 10 + caddy_hook_t/2 <= tray_z0, "hook below the tray");
     for (p = feet_xy)
         assert(abs(p[0]) > 120 || abs(p[1]) > 120, "foot clear of the cap flange");
     assert(seal_w > foam_w && seal_depth < foam_t && foam_t - seal_depth == foam_squash,
@@ -285,9 +283,11 @@ module validate() {
     assert(tray_bar_n == 4 && tray_bar_n * bar_mass >= 9.4, "ballast 4 x 2.39 kg");
     assert(tray_x0 >= -base_w/2 + 3 && tray_x0 + tray_w <= base_w/2 - 3, "tray inside");
     assert(tray_y0 + tray_d/2 <= duct_y1 && tray_y0 + tray_d/2 >= duct_y0, "tray centred on the caps");
-    assert(tray_z0 == cap_z0 + duct_cap_t + post_pad_t + post_h && tray_z0 == 228, "tray on the 4 posts");
-    assert(len(post_x) * len(post_y) == 4 && post_h == 40 && post_pad_t == 2, "4 x 8 x 40 posts");
-    assert(tray_z0 + tray_h + tray_bar_n * 18 == 325, "ballast stack top 325");
+    assert(tray_z0 == 192 && tray_z0 == cap_z0 + duct_cap_t + rib_z, "tray on the cap ledges");
+    assert(ledge_y[1] - ledge_y[0] <= duct_cap_d && rib_w == 6, "ledges under the tray");
+    for (p = tray_screw_xy)
+        assert(abs(p[0]) <= 60 && abs(p[1]) >= 19 && abs(p[1]) <= 25, "tray screws on the ledges");
+    assert(tray_z0 + tray_h + tray_bar_n * 18 == 289, "ballast stack top 289");
     assert(cap_origin + cap_wall_t == base_w/2, "cap legs flush with the deck edge");
     for (p = cap_xy_all) {
         assert(abs(p[0]) <= 173 && abs(p[1]) <= 173, "cap screw inside 173");

@@ -25,7 +25,12 @@ GROUPS = {
     "module": "module_at(1);",
     "psu": "for (x = caddy_x) translate([x - caddy_w/2, caddy_y0, caddy_z0]) caddy_psu_local(0.9);",
     "tray": "translate([0, 0, tray_z0]) ballast_tray();",
-    "bar": "for (i = [0:tray_bar_n-1]) translate([-65, -65, tray_z0 + tray_h + i*18]) cube([130, 130, 18]);",
+    "bar": (
+        "for (i = [0:tray_bar_n-1]) difference() {"
+        " translate([-65, -65, tray_z0 + tray_h + i*18]) cube([130, 130, 18]);"
+        " if (i == 0) for (p = tray_screw_xy)"
+        " translate([p[0], p[1], tray_z0 + tray_h - 1]) cylinder(d = 5, h = 20, $fn = 16); }"
+    ),
     "module_l": "module_at(-1);",
     "host": "for (sx = [-1, 1], x = host_x) translate([sx*x - host_w/2, mod_y0 + 0.04, host_z0 + 0.04]) cube([host_w, host_d, host_h]);",
     "duct": "duct_at(1);",
@@ -42,8 +47,10 @@ GROUPS = {
     ),
     "base": "base_part();",
     "caddy": "for (x = caddy_x) caddy_at(x);",
+    "cap_screws": "cap_screws();",
+    "rod": "rods();",
 }
-CASES: List[Tuple[str, str]] = [
+CASES: List[Tuple] = [
     ("module", "module_l"),
     ("module", "duct"),
     ("duct", "duct_l"),
@@ -59,6 +66,11 @@ CASES: List[Tuple[str, str]] = [
     ("cap", "base"),
     ("cap", "foot"),
     ("duct_cap", "duct"),
+    ("module", "base"),
+    ("module", "host"),
+    ("key", "rod"),
+    ("cap_screws", "pad"),
+    ("cap_screws", "base", 1.0),
 ]
 
 
@@ -118,8 +130,8 @@ def caddy_volume_check(trimesh) -> int:
         return 1
     mesh = trimesh.load(str(path), force="mesh")
     vol_cm3 = abs(float(mesh.volume)) / 1000.0
-    ok = 280.0 <= vol_cm3 <= 340.0
-    print("caddy volume %.1f cm3 %s" % (vol_cm3, "ok" if ok else "OUT OF 280..340"))
+    ok = 150.0 <= vol_cm3 <= 200.0
+    print("caddy volume %.1f cm3 %s" % (vol_cm3, "ok" if ok else "OUT OF 150..200"))
     return 0 if ok else 1
 
 
@@ -130,12 +142,14 @@ def main() -> int:
         tmp = Path(tmpdir)
         print("%-22s %14s  %s" % ("pair", "volume mm3", "status"))
         print("-" * 52)
-        for a, b in CASES:
+        for a, b, *rest in CASES:
+            mn = rest[0] if rest else 0.0
             vol = volume_of(a, b, tmp, trimesh)
-            ok = vol < LIMIT_MM3
+            ok = vol < LIMIT_MM3 if mn == 0 else vol >= mn
             if not ok:
                 failures += 1
-            print("%-22s %14.3f  %s" % ("%s x %s" % (a, b), vol, "ok" if ok else "COLLISION"))
+            note = "ok" if ok else ("COLLISION" if mn == 0 else "NO ENGAGEMENT")
+            print("%-22s %14.3f  %s" % ("%s x %s" % (a, b), vol, note))
     failures += caddy_volume_check(trimesh)
     print("\n%d pair(s), %d failure(s), limit %.1f mm3" % (len(CASES), failures, LIMIT_MM3))
     return 0 if failures == 0 else 1
