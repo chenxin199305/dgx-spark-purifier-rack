@@ -705,6 +705,7 @@ module foot_dashes() {
 
 module top_view() {
     color(c_body) base_part();
+    host_refs(0.55);
     for (x = caddy_x) color(c_caddy_top) caddy_at(x);
     // caps sit under the deck: project their plan above it
     for (corner = [0:3])
