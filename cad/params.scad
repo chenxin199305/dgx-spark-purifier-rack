@@ -292,6 +292,8 @@ module validate() {
     for (p = cap_xy_all) {
         assert(abs(p[0]) <= 173 && abs(p[1]) <= 173, "cap screw inside 173");
     }
+    assert(cap_flange_z0 - 8 + 20 == 16 && 16 <= base_top_z, "cap screw M4x20 stops inside the plate");
+    assert(cap_flange_z0 - 8 + 20 >= base_plate_z0 + base_plate_t/2, "cap screw engages the pilot");
     assert(mod_y1 <= 173 && mod_w <= 173, "module inside 173");
     assert(abs(caddy_x[0]) + caddy_w/2 <= 173, "caddy inside 173");
     assert(tray_y0 + tray_d/2 <= watch_cap_y1, "tray within the deck");

@@ -27,6 +27,8 @@ c_grille = [0.18, 0.18, 0.18];
 c_air_in = [0.10, 0.42, 0.95, 0.72];
 c_air_out = [0.92, 0.14, 0.08, 0.72];
 c_key   = [0.78, 0.62, 0.35];
+c_caddy_top = [1.00, 0.66, 0.10];
+c_cap_top   = [1.00, 0.38, 0.16];
 
 eps = 0.02;
 
@@ -104,7 +106,7 @@ module base_part() {
         // cap pilots and caddy pilots
         for (p = cap_xy_all)
             translate([p[0], p[1], base_plate_z0 - 1])
-                cylinder(d = 3.2, h = 10, $fn = 16);
+                cylinder(d = 3.2, h = 6, $fn = 16);
         for (p = caddy_pilot_all)
             translate([p[0], p[1], base_plate_z0 - 1])
                 cylinder(d = caddy_pilot_d, h = caddy_pilot_depth + 0.01, $fn = 16);
@@ -187,17 +189,17 @@ module cap_screws() {
         for (corner = [0:3], p = cap_screw_xy)
             translate([0, 0, 0]) {
                 if (corner == 0)
-                    translate([cap_origin, cap_origin, cap_flange_z0 - 4]) rotate([0,0,0])
-                        translate([p[0], p[1], 0]) cylinder(d = 4, h = 25, $fn = 16);
+                    translate([cap_origin, cap_origin, cap_flange_z0 - 8]) rotate([0,0,0])
+                        translate([p[0], p[1], 0]) cylinder(d = 4, h = 20, $fn = 16);
                 else if (corner == 1)
-                    translate([cap_origin, -cap_origin, cap_flange_z0 - 4]) rotate([0,0,-90])
-                        translate([p[0], p[1], 0]) cylinder(d = 4, h = 25, $fn = 16);
+                    translate([cap_origin, -cap_origin, cap_flange_z0 - 8]) rotate([0,0,-90])
+                        translate([p[0], p[1], 0]) cylinder(d = 4, h = 20, $fn = 16);
                 else if (corner == 2)
-                    translate([-cap_origin, -cap_origin, cap_flange_z0 - 4]) rotate([0,0,180])
-                        translate([p[0], p[1], 0]) cylinder(d = 4, h = 25, $fn = 16);
+                    translate([-cap_origin, -cap_origin, cap_flange_z0 - 8]) rotate([0,0,180])
+                        translate([p[0], p[1], 0]) cylinder(d = 4, h = 20, $fn = 16);
                 else
-                    translate([-cap_origin, cap_origin, cap_flange_z0 - 4]) rotate([0,0,90])
-                        translate([p[0], p[1], 0]) cylinder(d = 4, h = 25, $fn = 16);
+                    translate([-cap_origin, cap_origin, cap_flange_z0 - 8]) rotate([0,0,90])
+                        translate([p[0], p[1], 0]) cylinder(d = 4, h = 20, $fn = 16);
             }
 }
 
@@ -230,6 +232,9 @@ module module_cell() {
             cylinder(d = rod_hole_d, h = mod_h + 0.2, $fn = 16);
         translate([0, rod_y, -0.1])
             cylinder(d = rod_hole_d, h = mod_h + 0.2, $fn = 16);
+        // corner cap screw clearance through the floor
+        for (x = [129, 139], y = [107, 117])
+            translate([x, y, -1]) cylinder(d = 4.5, h = tray_t + 2, $fn = 12);
         translate([mod_w/2, mod_d + 0.6, 100]) rotate([90, 0, 0])
             linear_extrude(0.6)
                 text("DGX x3", size = 5, halign = "center", valign = "center");
@@ -383,6 +388,11 @@ module caddy_part() {
         for (z = caddy_hook_z)
             translate([caddy_w/2, -caddy_hook_len + 5, z - 10])
                 cylinder(d = caddy_hook_hole, h = 20, $fn = 20);
+        // corner cap screw clearance + head counterbore
+        for (x = [17.5, 27.5]) {
+            translate([x, 4, -1]) cylinder(d = 5.5, h = caddy_floor_t + 2, $fn = 12);
+            translate([x, 4, -0.1]) cylinder(d = 8, h = 3.6, $fn = 16);
+        }
         // floor screws
         for (p = caddy_screw_xy) {
             translate([p[0], p[1], -1]) cylinder(d = 4.4, h = caddy_floor_t + 2, $fn = 12);
@@ -551,7 +561,7 @@ module plate_part(alpha = 0.85) {
                 }
             // head relief under every cap screw
             for (p = cap_xy_all)
-                translate([p[0], p[1], -2.2]) cylinder(d = 8, h = 2.3, $fn = 16);
+                translate([p[0], p[1], -4.1]) cylinder(d = 8, h = 4.2, $fn = 16);
         }
 }
 
@@ -688,10 +698,24 @@ module top_envelope() {
             }
 }
 
+module foot_dashes() {
+    for (k = [0:11]) rotate([0, 0, k*30]) translate([base_foot_d/2, 0, 0])
+        cylinder(d = 2.6, h = 1, $fn = 8);
+}
+
 module top_view() {
-    rack_assembly(true);
+    color(c_body) base_part();
+    for (x = caddy_x) color(c_caddy_top) caddy_at(x);
+    // caps sit under the deck: project their plan above it
+    for (corner = [0:3])
+        translate([0, 0, base_top_z + 1 - cap_flange_z0])
+            color(c_cap_top) place_cap(corner);
     top_envelope();
     stage_floor();
+    color(c_dark)
+        for (p = feet_xy) translate([p[0], p[1], base_top_z + 0.5]) foot_dashes();
+    color(c_dark) translate([-160, 181, base_top_z + 0.5]) linear_extrude(1)
+        text("dashed = feet   bright = caddies / caps", size = 6.2);
 }
 
 // folded flow arrow in the vertical plane x = const: duct -> up -> through window
