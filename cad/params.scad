@@ -35,8 +35,7 @@ base_top_z       = 20;
 base_plate_z0    = base_top_z - base_plate_t;   // 12
 base_foot_h      = 12;
 base_foot_d      = 36;
-base_foot_x      = 140;
-base_foot_y      = 150;
+base_foot_pos    = [[150, 0], [-150, 0], [0, 150], [0, -150]];
 base_outer_r     = 3;
 base_nut_cb_d    = 9.5;
 base_nut_cb_depth= 4.5;
@@ -172,7 +171,7 @@ caddy_notch_h    = 14;
 caddy_vent_w     = 5;
 caddy_vent_z     = [14, 118];
 caddy_vent_h     = 16;
-caddy_screw_xy   = [[9, 3], [36, 3], [9, 110], [36, 110]];   // in the 6 mm end walls
+caddy_screw_xy   = [[3, 9], [41, 9], [3, 104], [41, 104]];   // in the 4 mm side walls
 caddy_pilot_d    = 3.2;
 caddy_pilot_depth= 4.5;
 caddy_hook_w     = 20;
@@ -194,24 +193,27 @@ tray_w           = 140;
 tray_d           = 140;
 tray_h           = 25;
 tray_wall        = 3;
-tray_z0          = cap_z0 + duct_cap_t + 6; // 192: on 6 mm ledges
+tray_z0          = 228;                // on 4 x (8 x 40) posts + 2 mm pads
 tray_x0          = -tray_w/2;
 tray_y0          = -tray_d/2;
 tray_label       = "BALLAST";
 tray_bar_n       = 4;
 bar_mass         = 2.39;
 caddy_mass       = 0.542;
-rib_w            = 6;                   // duct cap ribs / tray ledges
-rib_z            = 6;
-ledge_y          = [-18, 22];
+rib_w            = 6;
+rib_z            = 6;                   // duct cap ribs / tray ledges
+post_x           = [-54, 54];
+post_y           = [-16, 16];
+post_w           = 8;
+post_h           = 40;
+post_pad_t       = 2;
 
 // --------------------------------------------------------------- derived ---
 function d2(a,b) = sqrt((a[0]-b[0])*(a[0]-b[0]) + (a[1]-b[1])*(a[1]-b[1]));
 function rotd(a, p) = [p[0]*cos(a) - p[1]*sin(a), p[0]*sin(a) + p[1]*cos(a)];
 function rot2(k, p) = rotd(k*90, p);
 
-feet_xy          = [for (sx = [-1, 1], sy = [-1, 1])
-                      [sx*base_foot_x, sy*base_foot_y]];
+feet_xy          = base_foot_pos;
 rod_xy_all       = [for (x = rod_x) [x, rod_y]];
 cap_xy_all       = [for (sx = [-1,1], sy = [-1,1], p = cap_screw_xy)
                       [sx*(cap_origin + p[0]), sy*(cap_origin + p[1])]];
@@ -222,7 +224,6 @@ caddy_pilot_all  = [for (x = caddy_x, p = caddy_screw_xy)
 win_x            = [28.5, 83.5, 138.5]; // window centres inside a duct, local
 host_x           = win_x;
 
-base_hole_area   = (mod_w - 1)*334/334*1;   // placeholder, set below
 duct_slot_w      = 334;
 duct_slot_d      = 30;
 base_slot_area   = duct_slot_w * duct_slot_d;
@@ -254,12 +255,10 @@ module validate() {
     assert(abs(rod_x[0]) + boss_w/2 <= base_w/2, "outer boss inside the deck");
     assert(duct_d == 40 && duct_y0 == -18, "duct band");
     assert(duct_cap_w == mod_w && duct_cap_d >= duct_d, "duct cap covers the duct");
-    assert(Watch_dummy() == 0, "");
     assert(len(caddy_x) == 6, "six caddies");
     for (x = caddy_x)
         assert(abs(x) + caddy_w/2 <= base_w/2 - 3, "caddy inside the deck");
     assert(caddy_y0 >= -base_d/2 + 3 && caddy_y1 <= 0, "caddy row in the front band");
-    assert(caddy_y1 + caddy_d > caddy_y1 - 1, "caddy orientation");
     assert(abs(caddy_x[3] - caddy_x[2]) == 54, "caddy pitch");
     assert(caddy_slot_w > 35.2 && caddy_slot_d > 99 && caddy_slot_h > 99, "PSU fits");
     assert(caddy_slot_w + 2*caddy_wall == caddy_w, "caddy X layout");
@@ -271,6 +270,12 @@ module validate() {
     assert(groove_y0 >= -base_d/2 + 3 && groove_y1 <= base_d/2 - 3, "groove inside the deck");
     assert(seal_skirt_w > seal_w && seal_skirt_w >= 16 - 0.01, "skirt wider than the groove");
     assert(groove_y1 - groove_y0 > duct_d, "groove surrounds the duct");
+    assert(duct_slot_w/2 < groove_x, "feed slot inside the seal ring");
+    assert(win_x[0] - win_w/2 >= 3, "first window clear of the end rib");
+    assert(post_x[1] - post_w/2 >= caddy_x[3] + caddy_w/2 && post_x[0] + post_w/2 <= caddy_x[2] - caddy_w/2,
+           "posts in the caddy gap");
+    for (p = feet_xy)
+        assert(abs(p[0]) > 120 || abs(p[1]) > 120, "foot clear of the cap flange");
     assert(seal_w > foam_w && seal_depth < foam_t && foam_t - seal_depth == foam_squash,
            "foam in the groove");
     assert(groove_y1 - groove_y0 <= 50, "seal rectangle");
@@ -280,7 +285,9 @@ module validate() {
     assert(tray_bar_n == 4 && tray_bar_n * bar_mass >= 9.4, "ballast 4 x 2.39 kg");
     assert(tray_x0 >= -base_w/2 + 3 && tray_x0 + tray_w <= base_w/2 - 3, "tray inside");
     assert(tray_y0 + tray_d/2 <= duct_y1 && tray_y0 + tray_d/2 >= duct_y0, "tray centred on the caps");
-    assert(ledge_y[1] - ledge_y[0] <= duct_cap_d, "ledges on the cap");
+    assert(tray_z0 == cap_z0 + duct_cap_t + post_pad_t + post_h && tray_z0 == 228, "tray on the 4 posts");
+    assert(len(post_x) * len(post_y) == 4 && post_h == 40 && post_pad_t == 2, "4 x 8 x 40 posts");
+    assert(tray_z0 + tray_h + tray_bar_n * 18 == 325, "ballast stack top 325");
     assert(cap_origin + cap_wall_t == base_w/2, "cap legs flush with the deck edge");
     for (p = cap_xy_all) {
         assert(abs(p[0]) <= 173 && abs(p[1]) <= 173, "cap screw inside 173");
@@ -290,8 +297,6 @@ module validate() {
     assert(tray_y0 + tray_d/2 <= watch_cap_y1, "tray within the deck");
     assert(tray_w <= h2c_bed_x - 2*print_margin, "tray fit");
 }
-
-function Watch_dummy() = 0;
 
 module report() {
     echo(str("CHECK|base_slot_area|", base_slot_area));

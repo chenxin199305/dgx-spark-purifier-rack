@@ -62,22 +62,11 @@ module base_2d() {
     rrect_2d(base_w, base_d, base_outer_r);
 }
 
-module seal_rect_2d(grow) {
-    // rectangle ring: groove outer edges grown by ``grow`` and shrunk by width
-    translate([(groove_y0 + groove_y1)/2, 0]) rotate([0, 0, 90]) {
-        square([2*groove_x + 2*grow, groove_y1 - groove_y0 + 2*grow], center = true);
-        square([2*groove_x - 2*seal_w + 2*grow,
-                groove_y1 - groove_y0 - 2*seal_w + 2*grow], center = true);
-    }
-}
-
-module seal_ring_2d(w, grow = 0) {
-    translate([(groove_y0 + groove_y1)/2, 0]) rotate([0, 0, 90])
+module seal_ring_2d(w) {
+    translate([0, (groove_y0 + groove_y1)/2])
         difference() {
-            offset(delta = grow) {
-                square([2*groove_x, groove_y1 - groove_y0], center = true);
-                square([2*groove_x - 2*w, groove_y1 - groove_y0 - 2*w], center = true);
-            }
+            square([2*groove_x, groove_y1 - groove_y0], center = true);
+            square([2*groove_x - 2*w, groove_y1 - groove_y0 - 2*w], center = true);
         }
 }
 
@@ -86,14 +75,17 @@ module base_part() {
         union() {
             translate([0, 0, base_plate_z0]) linear_extrude(base_plate_t) base_2d();
             // seal skirt under the groove, down to the pad
-            translate([0, 0, 0]) linear_extrude(base_foot_h)
-                translate([(groove_y0 + groove_y1)/2, 0]) rotate([0, 0, 90])
-                    difference() {
-                        square([2*groove_x + seal_skirt_w, groove_y1 - groove_y0 + seal_skirt_w],
-                               center = true);
-                        square([2*groove_x - seal_skirt_w, groove_y1 - groove_y0 - seal_skirt_w],
-                               center = true);
-                    }
+            linear_extrude(base_foot_h)
+                intersection() {
+                    base_2d();
+                    translate([0, (groove_y0 + groove_y1)/2])
+                        difference() {
+                            square([2*groove_x + seal_skirt_w, groove_y1 - groove_y0 + seal_skirt_w],
+                                   center = true);
+                            square([2*groove_x - seal_skirt_w, groove_y1 - groove_y0 - seal_skirt_w],
+                                   center = true);
+                        }
+                }
             for (p = feet_xy) translate([p[0], p[1], 0]) base_foot();
         }
         // gasket groove on the skirt underside
@@ -195,17 +187,27 @@ module cap_screws() {
         for (corner = [0:3], p = cap_screw_xy)
             translate([0, 0, 0]) {
                 if (corner == 0)
-                    translate([cap_origin, cap_origin, cap_flange_z0 - 8]) rotate([0,0,0])
-                        translate([p[0], p[1], 0]) cylinder(d = 4, h = 8, $fn = 16);
+                    translate([cap_origin, cap_origin, cap_flange_z0 - 10]) rotate([0,0,0])
+                        translate([p[0], p[1], 0]) cylinder(d = 4, h = 16, $fn = 16);
                 else if (corner == 1)
-                    translate([cap_origin, -cap_origin, cap_flange_z0 - 8]) rotate([0,0,-90])
-                        translate([p[0], p[1], 0]) cylinder(d = 4, h = 8, $fn = 16);
+                    translate([cap_origin, -cap_origin, cap_flange_z0 - 10]) rotate([0,0,-90])
+                        translate([p[0], p[1], 0]) cylinder(d = 4, h = 16, $fn = 16);
                 else if (corner == 2)
-                    translate([-cap_origin, -cap_origin, cap_flange_z0 - 8]) rotate([0,0,180])
-                        translate([p[0], p[1], 0]) cylinder(d = 4, h = 8, $fn = 16);
+                    translate([-cap_origin, -cap_origin, cap_flange_z0 - 10]) rotate([0,0,180])
+                        translate([p[0], p[1], 0]) cylinder(d = 4, h = 16, $fn = 16);
                 else
-                    translate([-cap_origin, cap_origin, cap_flange_z0 - 8]) rotate([0,0,90])
-                        translate([p[0], p[1], 0]) cylinder(d = 4, h = 8, $fn = 16);
+                    translate([-cap_origin, cap_origin, cap_flange_z0 - 10]) rotate([0,0,90])
+                        translate([p[0], p[1], 0]) cylinder(d = 4, h = 16, $fn = 16);
+            }
+}
+
+// M4 x 30 up through the tray holes (50,50) into the top plate
+module tray_screws() {
+    color(c_steel)
+        for (sx = [-1, 1], sy = [-1, 1])
+            translate([sx*50, sy*50, tray_z0 - 8]) {
+                cylinder(d = 8, h = 2, $fn = 16);
+                translate([0, 0, 2]) cylinder(d = 4, h = 30, $fn = 16);
             }
 }
 
@@ -250,7 +252,7 @@ module duct() {
                     cube([mod_w - 2*duct_side_t, duct_d - 2*duct_wall_t, duct_h + 2]);
             }
             // stiffening rib on the joint end
-            translate([0, duct_y0, base_top_z]) cube([6, duct_d, duct_h]);
+            translate([0, duct_y0, base_top_z]) cube([3, duct_d, duct_h]);
             // distribution plate, 0.5 into the side walls
             for (x = win_x)
                 translate([x - win_w/2, duct_y1 - plate_in - plate_t, base_top_z])
@@ -278,23 +280,26 @@ module duct_at(side = 1) {
     else translate([0, 0, 0]) scale([-1, 1, 1]) duct();
 }
 
-// cap plate + 2 ribs under it (y +-10) + 2 ledges on top (y -18 / +22)
+// cap plate + 2 underside webs in the duct cavity + 2 vertical gussets per end
 module duct_cap() {
     difference() {
         union() {
             translate([0, duct_cap_y0, cap_z0]) cube([duct_cap_w, duct_cap_d, duct_cap_t]);
-            for (y = [-10, 10])
-                translate([0, y - rib_w/2, cap_z0 - rib_z]) cube([duct_cap_w, rib_w, rib_z]);
-            for (y = ledge_y)
-                translate([0, y - rib_w/2, cap_z0 + duct_cap_t]) cube([duct_cap_w, rib_w, rib_z]);
-            // triangular gussets onto the duct walls
-            for (y = [duct_y0, duct_y1 - rib_w])
-                translate([duct_cap_w/2 - 3, y, cap_z0 - 30])
-                    linear_extrude(rib_w) polygon([[0, 0], [0, 30], [30, 30]]);
-            // tray ledges on top
-            for (y = [-10, 10])
-                translate([duct_cap_w/2 - 60, y - 5, cap_z0 + duct_cap_t])
-                    cube([120, 10, rib_z]);
+            // underside webs, clear of the joint rib and the distribution plate
+            for (y = [duct_y0 + duct_wall_t + 2, 8])
+                translate([3, y, cap_z0 - rib_z])
+                    cube([duct_cap_w - duct_side_t - 3, 3, rib_z]);
+            // vertical gussets: on the front wall and in the 3 mm rear gap
+            for (x = [3, duct_cap_w - duct_side_t - 6]) {
+                hull() {
+                    translate([x, duct_y0 + duct_wall_t, cap_z0 - 30]) cube([6, 0.8, 30]);
+                    translate([x, duct_y0 + duct_wall_t, cap_z0 - 0.8]) cube([6, 15, 0.8]);
+                }
+                hull() {
+                    translate([x, duct_y1 - duct_wall_t - 0.8, cap_z0 - 30]) cube([6, 0.8, 30]);
+                    translate([x, duct_y1 - duct_wall_t - 3, cap_z0 - 0.8]) cube([6, 3, 0.8]);
+                }
+            }
         }
         translate([0, duct_cap_y0 + 8, cap_z0 + duct_cap_t - 1.2])
             cube([duct_cap_w, duct_cap_d - 16, 2.2]);
@@ -347,8 +352,8 @@ module caddy_part() {
                     cube([caddy_hook_w, caddy_hook_len + 0.1, caddy_hook_t]);
         }
         for (z = caddy_slot_z)
-            translate([caddy_end_wall, caddy_wall, z])
-                cube([caddy_slot_d, caddy_slot_w, caddy_slot_h + 1]);
+            translate([caddy_wall, caddy_end_wall, z])
+                cube([caddy_slot_w, caddy_slot_d, caddy_slot_h + 1]);
         // cable passes at both ends of both levels
         for (y = [-0.1, caddy_d - caddy_end_wall - 0.05], x = [caddy_w/2 - 8])
             for (z = [[-0.1, caddy_floor_t + 0.2],
@@ -390,8 +395,8 @@ module caddy_at(x = 0) {
 
 module caddy_psu_local(alpha = 0.9) {
     color([c_psu[0], c_psu[1], c_psu[2], alpha])
-        for (z = caddy_slot_z, y = caddy_wall + 6)
-            translate([caddy_end_wall + 1 + 2*eps, y + 2*eps, z + 2*eps])
+        for (z = caddy_slot_z)
+            translate([caddy_wall + 1 + 2*eps, caddy_end_wall + 1 + 2*eps, z + 2*eps])
                 cube([psu_t, psu_w, psu_h]);
 }
 
@@ -408,16 +413,13 @@ module splice_key() {
 
 module splice_keys() {
     color(c_key)
-        for (k = [0:3], c = [85, 145]) {
+        for (k = [0:3], c = [85, 145])
             rotate([0, 0, 90*k]) translate([0, c, base_top_z - 4.02]) splice_key();
-            rotate([0, 0, 90*k]) translate([c, 0, base_top_z - 4.02])
-                rotate([0, 0, 90]) splice_key();
-        }
 }
 
 // ============================================================= BALLAST TRAY
 module ballast_tray() {
-    translate([tray_x0, tray_y0, 0]) difference() {
+    difference() {
         union() {
             translate([0, 0, tray_h - 5]) linear_extrude(5) rrect_2d(tray_w, tray_d, 5);
             difference() {
@@ -426,16 +428,9 @@ module ballast_tray() {
                     rrect_2d(tray_w - 2*tray_wall, tray_d - 2*tray_wall, 3);
             }
         }
-        // notches for the caddies under the front half
-        for (x = caddy_x)
-            if (abs(x) < tray_w/2 + caddy_w)
-                translate([x - caddy_w/2 + tray_w/2 - eps, caddy_y0 - tray_y0 - 1, -1])
-                    cube([caddy_w + 2*eps, caddy_d + 2, tray_h + 2]);
         for (sx = [-1, 1], sy = [-1, 1]) {
-            translate([tray_w/2 + sx*20, tray_d/2 + sy*20, -1])
-                cylinder(d = 3.4, h = 6, $fn = 12);
-            translate([tray_w/2 + sx*20, tray_d/2 + sy*20, 3.4])
-                cylinder(d = 7.5, h = 2.2, $fn = 16);
+            translate([sx*50, sy*50, -1]) cylinder(d = 3.4, h = tray_h + 2, $fn = 12);
+            translate([sx*50, sy*50, tray_h - 7]) cylinder(d = 7.5, h = 2.2, $fn = 16);
         }
         translate([0, 0, tray_h - 5.5]) linear_extrude(0.6)
             text(tray_label, size = 6, halign = "center", valign = "center");
@@ -521,7 +516,8 @@ module host_refs(alpha = c_spark[3]) {
 }
 
 module psu_refs(alpha = 1.0) {
-    for (x = caddy_x) caddy_at(x) caddy_psu_local(alpha);
+    for (x = caddy_x) translate([x - caddy_w/2, caddy_y0, caddy_z0])
+        caddy_psu_local(alpha);
 }
 
 module plate_part(alpha = 0.85) {
@@ -579,14 +575,21 @@ module rack_assembly(show_refs = true, ghost = false, ballast = true) {
     cap_screws();
 
     for (sx = [-1, 1]) {
-        color(c_body) module_at(sx);
-        color(c_body) duct_at(sx);
-        color(c_body) duct_cap_at(sx);
+        color([c_body[0], c_body[1], c_body[2], ghost ? 0.30 : 1]) module_at(sx);
+        color([c_body[0], c_body[1], c_body[2], ghost ? 0.30 : 1]) duct_at(sx);
+        color([c_body[0], c_body[1], c_body[2], ghost ? 0.45 : 1]) duct_cap_at(sx);
     }
     for (x = caddy_x)
         color([c_body[0], c_body[1], c_body[2], ghost ? 0.55 : 1]) caddy_at(x);
     for (sx = [-1, 1])
         color([c_body[0], c_body[1], c_body[2], ghost ? 0.25 : 1]) watch_cap_at(sx);
+    // ballast posts on the duct caps, in the caddy gap
+    for (x = post_x, y = post_y) {
+        color(c_body) translate([x - post_w/2, y - post_w/2, cap_z0 + duct_cap_t])
+            cube([post_w, post_w, post_pad_t]);
+        color(c_body) translate([x - post_w/2, y - post_w/2, cap_z0 + duct_cap_t + post_pad_t])
+            cube([post_w, post_w, post_h]);
+    }
 
     rods();
     for (p = rod_xy_all)
@@ -600,11 +603,13 @@ module rack_assembly(show_refs = true, ghost = false, ballast = true) {
         if (ballast) {
             color([c_body[0], c_body[1], c_body[2], ghost ? 0.25 : 1])
                 translate([0, 0, tray_z0 + eps]) ballast_tray();
-            color([0.35, 0.36, 0.38, ghost ? 0.25 : 1])
-                for (i = [0:tray_bar_n-1])
-                    translate([-65, tray_y0 + 5, tray_z0 + tray_h + i*18])
+            for (i = [0:tray_bar_n-1])
+                color([0.30 + (i % 2)*0.12, 0.31 + (i % 2)*0.12, 0.33 + (i % 2)*0.12,
+                       ghost ? 0.25 : 1])
+                    translate([-65, -65, tray_z0 + tray_h + i*18])
                         cube([130, 130, 18]);
         }
+        tray_screws();
     }
 }
 
@@ -619,26 +624,23 @@ module base_under_detail() {
 }
 
 module corner_detail() {
-    difference() {
-        intersection() {
-            union() {
-                plate_part(0.55);
-                color(c_body) base_part();
-                color([0.90, 0.48, 0.12]) place_cap(0);
-                cap_screws();
-                intersection() {
-                    purifier_model();
-                    translate([-30, -30, -40]) cube([210, 210, 80]);
-                }
+    intersection() {
+        union() {
+            plate_part(0.55);
+            color(c_body) base_part();
+            color([0.90, 0.48, 0.12]) place_cap(0);
+            cap_screws();
+            intersection() {
+                purifier_model();
+                translate([118, 118, -40]) cube([62, 62, 80]);
             }
-            translate([-50, -50, -32]) cube([120, 120, 57]);
         }
-        color([0.96, 0.96, 0.94]) translate([-48, -50, -32]) cube([120, 120, 57]);
+        translate([118, 118, -32]) cube([62, 62, 57]);
     }
 }
 
 module module_detail() {
-    module_at(1);
+    color(c_body) module_at(1);
     host_refs(0.55);
     rods(rod_z_bottom, 132);
     stage_floor(-40);
@@ -676,11 +678,11 @@ module top_view() {
 }
 
 // folded flow arrow in the vertical plane x = const: duct -> up -> into the bay
-module fold_arrow(x, y0 = 0) {
+module fold_arrow(x, y0 = 26) {
     color(c_air_in) {
-        translate([x - 0.6, y0 - 4, 60]) cube([1.2, 8, 84]);
-        translate([x + 0.1, y0, 140]) rotate([90, 0, 90]) linear_extrude(1.4)
-            arrow2d(60, 7, 16);
+        translate([x - 1.2, y0 - 4, 60]) cube([2.4, 8, 84]);
+        translate([x + 0.1, y0, 140]) rotate([90, 0, -90]) linear_extrude(1.4)
+            arrow2d(60, 9, 20);
     }
 }
 

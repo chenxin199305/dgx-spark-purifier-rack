@@ -21,15 +21,18 @@ VENV_DIR = REPO_ROOT / ".venv"
 OPENSCAD = os.environ.get("OPENSCAD", "/Applications/OpenSCAD.app/Contents/MacOS/OpenSCAD")
 LIMIT_MM3 = 1.0
 
-ARMS = "for (k = [0:2]) rotate([0, 0, 120*k])"
 GROUPS = {
     "module": "module_at(1);",
+    "psu": "for (x = caddy_x) translate([x - caddy_w/2, caddy_y0, caddy_z0]) caddy_psu_local(0.9);",
+    "tray": "translate([0, 0, tray_z0]) ballast_tray();",
+    "bar": "for (i = [0:tray_bar_n-1]) translate([-65, -65, tray_z0 + tray_h + i*18]) cube([130, 130, 18]);",
     "module_l": "module_at(-1);",
     "host": "for (sx = [-1, 1], x = host_x) translate([sx*x - host_w/2, mod_y0 + 0.04, host_z0 + 0.04]) cube([host_w, host_d, host_h]);",
     "duct": "duct_at(1);",
     "duct_l": "duct_at(-1);",
     "duct_cap": "for (sx = [-1, 1]) duct_cap_at(sx);",
     "cap": "for (sx = [-1, 1]) watch_cap_at(sx);",
+    "foot": "for (p = feet_xy) translate([p[0], p[1], 0]) base_foot();",
     "pad": "plate_part();",
     "key": (
         "for (k = [0:3], c = [85, 145]) {"
@@ -50,6 +53,12 @@ CASES: List[Tuple[str, str]] = [
     ("key", "base"),
     ("cap", "caddy"),
     ("cap", "duct"),
+    ("caddy", "psu"),
+    ("caddy", "tray"),
+    ("caddy", "bar"),
+    ("cap", "base"),
+    ("cap", "foot"),
+    ("duct_cap", "duct"),
 ]
 
 
@@ -102,6 +111,18 @@ def volume_of(a: str, b: str, tmp: Path, trimesh) -> float:
     return abs(float(mesh.volume))
 
 
+def caddy_volume_check(trimesh) -> int:
+    path = REPO_ROOT / "stl" / "caddy.stl"
+    if not path.is_file():
+        print("caddy.stl missing; run build.sh first")
+        return 1
+    mesh = trimesh.load(str(path), force="mesh")
+    vol_cm3 = abs(float(mesh.volume)) / 1000.0
+    ok = 280.0 <= vol_cm3 <= 340.0
+    print("caddy volume %.1f cm3 %s" % (vol_cm3, "ok" if ok else "OUT OF 280..340"))
+    return 0 if ok else 1
+
+
 def main() -> int:
     trimesh = ensure_trimesh("--no-bootstrap" in sys.argv)
     failures = 0
@@ -115,7 +136,8 @@ def main() -> int:
             if not ok:
                 failures += 1
             print("%-22s %14.3f  %s" % ("%s x %s" % (a, b), vol, "ok" if ok else "COLLISION"))
-    print("\n%d pair(s), %d collision(s), limit %.1f mm3" % (len(CASES), failures, LIMIT_MM3))
+    failures += caddy_volume_check(trimesh)
+    print("\n%d pair(s), %d failure(s), limit %.1f mm3" % (len(CASES), failures, LIMIT_MM3))
     return 0 if failures == 0 else 1
 
 
