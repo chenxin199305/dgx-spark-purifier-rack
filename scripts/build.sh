@@ -26,7 +26,7 @@ emit() {
 }
 
 for k in 0 1 2 3; do emit base_quad_print "stl/base_quad_$k.stl" "$k"; done
-emit module stl/module.stl
+for k in 0 1 2; do emit module "stl/module_$k.stl"; done
 emit hub stl/hub.stl
 emit hub_cap_print stl/hub_cap_print.stl
 emit caddy stl/caddy.stl
@@ -40,27 +40,27 @@ emit check stl/check_gauge.stl
 
 echo "==> renders/assembly.png"
 "$OPENSCAD" -D 'part="assembly"' --render --imgsize=1400,1700 \
-  --camera=0,0,-150,50,0,35,3300 -o renders/assembly.png cad/rack.scad >/dev/null
+  --camera=0,0,-110,50,0,35,2400 -o renders/assembly.png cad/rack.scad >/dev/null
 
 echo "==> renders/assembly-rear.png"
 "$OPENSCAD" -D 'part="assembly"' --render --imgsize=1400,1700 \
-  --camera=0,0,-150,50,0,145,3300 -o renders/assembly-rear.png cad/rack.scad >/dev/null
+  --camera=0,0,-110,50,0,145,2400 -o renders/assembly-rear.png cad/rack.scad >/dev/null
 
 echo "==> renders/assembly-top.png"
-"$OPENSCAD" -D 'part="assembly"' --render --imgsize=1400,1400 \
-  --projection=o --camera=0,0,-40,0,0,0,1500 -o renders/assembly-top.png cad/rack.scad >/dev/null
+"$OPENSCAD" -D 'part="assembly"' -D 'detail="top"' --render --imgsize=1400,1400 \
+  --projection=o --camera=0,0,-40,0,0,0,1600 -o renders/assembly-top.png cad/rack.scad >/dev/null
 
 echo "==> renders/airflow.png"
 "$OPENSCAD" -D 'part="assembly"' -D 'detail="air"' --render --imgsize=1400,1400 \
-  --projection=o --camera=0,0,-40,0,0,0,1500 -o renders/airflow.png cad/rack.scad >/dev/null
+  --projection=o --camera=0,0,-40,0,0,0,1100 -o renders/airflow.png cad/rack.scad >/dev/null
 
 echo "==> renders/airflow-iso.png"
 "$OPENSCAD" -D 'part="assembly"' -D 'detail="air"' --render --imgsize=1400,1400 \
-  --camera=0,0,-40,55,0,35,2800 -o renders/airflow-iso.png cad/rack.scad >/dev/null
+  --camera=0,0,-40,55,0,35,2050 -o renders/airflow-iso.png cad/rack.scad >/dev/null
 
 echo "==> renders/detail-base.png"
 "$OPENSCAD" -D 'part="assembly"' -D 'detail="base"' --render --imgsize=1600,1200 \
-  --camera=0,0,36,55,0,25,1250 -o renders/detail-base.png cad/rack.scad >/dev/null
+  --camera=0,0,36,55,0,25,950 -o renders/detail-base.png cad/rack.scad >/dev/null
 
 echo "==> renders/detail-corner.png"
 "$OPENSCAD" -D 'part="assembly"' -D 'detail="corner"' --render --imgsize=1600,1200 \
@@ -68,14 +68,14 @@ echo "==> renders/detail-corner.png"
 
 echo "==> renders/detail-hub.png"
 "$OPENSCAD" -D 'part="assembly"' -D 'detail="hub"' --render --imgsize=1600,1200 \
-  --camera=0,0,95,68,0,30,900 -o renders/detail-hub.png cad/rack.scad >/dev/null
+  --camera=0,0,95,68,0,30,700 -o renders/detail-hub.png cad/rack.scad >/dev/null
 
 echo "==> renders/detail-caddy.png"
 "$OPENSCAD" -D 'part="assembly"' -D 'detail="caddy"' --render --imgsize=1600,1200 \
-  --camera=186,107,110,60,0,60,1000 -o renders/detail-caddy.png cad/rack.scad >/dev/null
+  --camera=125,72,110,60,0,60,700 -o renders/detail-caddy.png cad/rack.scad >/dev/null
 
 echo "==> renders/detail-module.png"
 "$OPENSCAD" -D 'part="assembly"' -D 'detail="module"' --render --imgsize=1600,1200 \
-  --camera=0,135,85,55,0,25,1150 -o renders/detail-module.png cad/rack.scad >/dev/null
+  --camera=0,115,85,55,0,25,850 -o renders/detail-module.png cad/rack.scad >/dev/null
 
 echo "Done. STLs in stl/, renders in renders/."
