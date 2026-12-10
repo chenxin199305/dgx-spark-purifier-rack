@@ -26,7 +26,7 @@ emit() {
 }
 
 for k in 0 1 2 3; do emit base_quad_print "stl/base_quad_$k.stl" "$k"; done
-for k in 0 1 2; do emit module "stl/module_$k.stl"; done
+emit module stl/module.stl
 emit hub stl/hub.stl
 emit hub_cap_print stl/hub_cap_print.stl
 emit caddy stl/caddy.stl
@@ -64,7 +64,7 @@ echo "==> renders/detail-base.png"
 
 echo "==> renders/detail-corner.png"
 "$OPENSCAD" -D 'part="assembly"' -D 'detail="corner"' --render --imgsize=1600,1200 \
-  --viewall --autocenter --camera=172,156,-2,104,0,95,300 -o renders/detail-corner.png cad/rack.scad >/dev/null
+  --viewall --autocenter --camera=168,152,0,110,0,95,420 -o renders/detail-corner.png cad/rack.scad >/dev/null
 
 echo "==> renders/detail-hub.png"
 "$OPENSCAD" -D 'part="assembly"' -D 'detail="hub"' --render --imgsize=1600,1200 \

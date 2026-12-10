@@ -634,15 +634,18 @@ module corner_detail() {
     difference() {
         intersection() {
             union() {
-                plate_part(0.3);
+                plate_part(0.55);
                 color(c_body) base_part();
                 color([0.90, 0.48, 0.12]) place_cap(0);
                 cap_screws();
-                purifier_model();
+                intersection() {
+                    purifier_model();
+                    translate([85, 85, -40]) cube([90, 90, 80]);
+                }
             }
-            translate([100, 110, -32]) cube([90, 80, 57]);
+            translate([100, 108, -32]) cube([90, 82, 57]);
         }
-        color([0.90, 0.90, 0.90]) translate([168, 110, -32]) cube([90, 80, 57]);
+        color([0.96, 0.96, 0.94]) translate([170, 108, -32]) cube([90, 82, 57]);
     }
 }
 

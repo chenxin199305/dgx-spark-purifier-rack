@@ -55,9 +55,9 @@ base_cut         = 0;                   // no corner chamfer any more
 seal_c           = 113.25;              // groove centreline
 seal_w           = 6.5;
 seal_depth       = 3;
-seal_land_w      = 16;                  // raised seal land, 105.25..121.25
-seal_land_in     = seal_c - seal_land_w/2;
-seal_land_out    = seal_c + seal_land_w/2;
+seal_land_w      = 16;                  // inner seal skirt, 110..126
+seal_land_in     = 110;
+seal_land_out    = 126;
 foam_w           = 5;
 foam_t           = 5;
 foam_squash      = 2;
@@ -197,8 +197,8 @@ caddy_slot_h     = 100;
 caddy_shelf_t    = 4;
 caddy_floor_t    = 4;
 caddy_slot_z     = [caddy_floor_t, caddy_floor_t + caddy_slot_h + caddy_shelf_t]; // 4, 108
-caddy_x0         = 120;                 // radial inner face of the corner caddy
-caddy_x1         = caddy_x0 + caddy_d;  // 169
+caddy_x0         = 116;                 // radial inner face of the corner caddy
+caddy_x1         = caddy_x0 + caddy_d;  // 165
 caddy_y0         = 65;                  // tangential offset, kept for detail views
 caddy_cx         = caddy_x0 + caddy_d/2;
 caddy_hook_w     = 20;                  // moulded cable hook on the outer wall
@@ -317,8 +317,8 @@ module validate() {
     assert(caddy_x0 + caddy_d <= base_w/2, "caddy inside the deck");
     assert(caddy_x0 > outer_r - arm_d, "caddy outside the bay");
     assert(d2([66.5, 133], rotd(30, [caddy_x0, caddy_w/2])) > 5, "rod clear of the caddy");
-    assert(caddy_screw_xy[0][1] + caddy_x0 >= seal_land_out + 1.5,
-           "caddy screws outside the seal land");
+    assert(caddy_screw_xy[0][1] + caddy_x0 >= seal_c + seal_w/2 + 1,
+           "caddy screws outside the groove");
     assert(caddy_slot_w > psu_t && caddy_slot_d > psu_w && caddy_slot_h > psu_h,
            "PSU does not fit");
     assert(caddy_slot_w + 2*caddy_wall == caddy_d, "caddy Y layout");
@@ -328,8 +328,11 @@ module validate() {
     assert(seal_c - seal_w/2 >= 106, "seal groove inner edge");
     assert(base_w/2 - (seal_c + seal_w/2) >= 50, "seal groove to the deck edge");
     assert(seal_depth < base_plate_t - 4, "5 mm of plate under the groove");
-    assert(seal_land_in < seal_c - seal_w/2 && seal_land_out > seal_c + seal_w/2,
-           "seal land contains the groove");
+    assert(seal_land_in <= seal_c - seal_w/2 && seal_land_out >= seal_c + seal_w/2,
+           "seal skirt contains the groove");
+    assert(base_foot_h == base_plate_z0, "seal skirt reaches the plate bottom");
+    assert(seal_land_out <= 130, "seal skirt outer edge");
+    assert(seal_land_out - (seal_c + seal_w/2) >= 9.5, "9.5 mm skirt outside the groove");
     assert(seal_w > foam_w, "foam fits the groove width");
     assert(seal_depth < foam_t, "groove shallower than the foam");
     assert(foam_t - seal_depth == foam_squash, "foam stands proud of the groove");
@@ -337,7 +340,7 @@ module validate() {
     assert(slot_hole_w + 2*6 == plen_w, "column slot legs");
     assert(slot_hole_y0 + slot_hole_d <= 18, "4 mm shoulder under the column front wall");
     assert(base_hole_area >= 6000, "plenum feed area");
-    assert(seal_land_in >= pad_window/2, "seal land on pad material");
+    assert(seal_land_in >= pad_window/2 + 6, "seal skirt on pad material");
     assert(pad_window/2 < base_foot_xy - base_foot_d/2 - 2, "pad window under feet");
     for (p = feet_xy) {
         assert(sqrt(p[0]*p[0] + p[1]*p[1]) > 148 &&
