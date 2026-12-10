@@ -78,4 +78,7 @@ echo "==> renders/detail-module.png"
 "$OPENSCAD" -D 'part="assembly"' -D 'detail="module"' --render --imgsize=1600,1200 \
   --camera=0,115,85,55,0,25,850 -o renders/detail-module.png cad/rack.scad >/dev/null
 
-echo "Done. STLs in stl/, renders in renders/."
+echo "==> fit check"
+python3 scripts/check_fits.py
+
+echo "Done. STLs in stl/, renders in renders/." 

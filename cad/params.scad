@@ -65,7 +65,7 @@ foam_squash      = 2;
 // Column feed slots through the plate, 20 mm deep under every column, plus
 // one 26 mm centre hole: 6831 mm2 total.
 slot_hole_w      = 105;
-slot_hole_d      = 17;
+slot_hole_d      = 29;
 slot_hole_y0     = 1;
 core_hole_w      = 30;
 
@@ -107,28 +107,30 @@ cap_lip_z1       = -9;
 cap_lip_lead     = 5;                   // 5 x 45 deg lead-in on the lip top
 cap_screw_xy     = [[-42,-42],[-32,-32]];
 pad_notch_w      = 6;                   // pad corner notch for the cap legs
-pad_notch_len    = cap_w;
+pad_notch_len    = 66;                  // 109..175, clears the legs
 
 // ------------------------------------------------------------- hub / arms ---
 // Three 117 wide columns run from 2 mm behind the centre to r22 and merge
 // into a solid Y: no separate core post.
 plen_w           = 117;
 plen_y0          = -2;
-plen_d           = 24;
-plen_r1          = 22;                  // hub_face: column front
+plen_d           = 38;
+plen_r1          = 36;                  // hub_face: column front
+hub_back_corner  = 32;                  // rear corner chamfer: clears the bays
+hub_front_relief = 6;                   // front corner chamfer (outer and inner)
 hub_face         = plen_r1;
 hub_x0           = -plen_w/2;           // columns centred on their arm
 hub_x1           = plen_w/2;
 hub_h            = 160;
 hub_wall_t       = 3;
-plate_in         = 6;
+plate_in         = 6;                  // plate 26..30, air gap 30..33, window 33..36
 arm_w            = 117;
-arm_d            = 150;
-arm_len          = 150;
+arm_d            = 139;
+arm_len          = 139;
 arm_shift        = -arm_w/2;            // part-local x -> world arm centre
 outer_r          = hub_face + arm_len;  // 172
 arm_h            = 160;
-arm_corner       = 12;                  // plan chamfer on the rear-outer corners
+arm_corner       = 16;                  // plan chamfer on the rear-outer corners
 cap_corner       = 30;                  // larger, the tower cap is the extreme
 slot_w           = 54.5;                // 50.5 host + 2/side
 slot0_x          = 3;
@@ -149,14 +151,14 @@ front_stop_y     = [-0.0, 6];           // front rail at the hub face
 cap_z0           = base_top_z + arm_h;  // 180
 cap_h            = 8;
 stack_top        = cap_z0 + cap_h;      // 188
-cap_y1           = outer_r;             // 172: rear strip only, front 90 mm open
-cap_y0           = cap_y1 - 60;         // 112
+cap_y1           = arm_d;               // 139 local: rear strip only
+cap_y0           = cap_y1 - 41;         // 98
 post_w           = 16;
 rod_boss_local   = [[-8, 133], [125, 133]];
 pillar_x0        = 117;
 pillar_x1        = 133;
-pillar_y0        = 125;
-pillar_y1        = 141;
+pillar_y0        = 123;
+pillar_y1        = 139;
 pillar_in_x0     = -16;
 pillar_in_x1     = 0;
 plate_t          = 4;
@@ -169,7 +171,7 @@ win_cx           = [win_x[0] + win_w/2, win_x[1] + win_w/2];  // -30.25, 28.25
 plate_hole_d     = 6;
 plate_hole_nx    = 7;
 plate_hole_nz    = 10;
-plate_hole_pitch = 8;
+plate_hole_pitch = 7;
 plate_hole_z0    = 6;
 plate_hole_zpitch= 14.4;
 acorn_recess_d   = 10;
@@ -234,6 +236,8 @@ tray_h           = 25;
 tray_wall        = 3;
 tray_z0          = cap_z0 + hub_cap_t;
 tray_label       = "BALLAST";
+tray_bar_n       = 4;
+bar_mass         = 2.39;                // 130 x 130 x 18 steel, kg
 hub_pilot_x      = [-20, 20];
 hub_pilot_y      = 14;
 
@@ -247,10 +251,10 @@ function rotd(a, p) = [p[0]*cos(a) - p[1]*sin(a), p[0]*sin(a) + p[1]*cos(a)];
 function rot2(k, p) = rotd(k*90, p);
 
 rod_xy_all       = [for (k = [0:2], p = rod_boss_local)
-                      rotd(120*k, [p[0] + arm_shift, p[1]])];
+                      rotd(120*k, [p[0] + arm_shift, p[1] + hub_face])];
 cap_xy_all       = [for (sx = [-1,1], sy = [-1,1], p = cap_screw_xy)
                       [sx*(cap_origin + p[0]), sy*(cap_origin + p[1])]];
-rebate_c_all     = [for (k = [0:3], c = [60, 130], p = [[10, c], [c, 10]])
+rebate_c_all     = [for (k = [0:3], c = [145], p = [[10, c], [c, 10]])
                       rot2(k, p)];
 hub_pilot_xy     = [for (k = [0:2], x = hub_pilot_x) rotd(120*k, [x, hub_pilot_y])];
 caddy_screw_all  = [for (k = [0:2], p = caddy_screw_xy)
@@ -274,12 +278,12 @@ arm_corners      = [for (k = [0:2], sy = [1, -1],
                              [arm_shift, hub_face], [arm_shift + arm_w, hub_face]])
                       rotd(120*k, [p[0], p[1] * (sy > 0 ? 1 : 1)])];
 cap_corners      = [for (k = [0:2],
-                         p = [[pillar_in_x0 + arm_shift + cap_corner, cap_y1],
-                              [pillar_x1 + arm_shift - cap_corner, cap_y1],
-                              [pillar_x1 + arm_shift, cap_y1 - cap_corner],
-                              [pillar_in_x0 + arm_shift, cap_y1 - cap_corner],
-                              [pillar_in_x0 + arm_shift, cap_y0],
-                              [pillar_x1 + arm_shift, cap_y0]])
+                         p = [[pillar_in_x0 + arm_shift + cap_corner, cap_y1 + hub_face],
+                              [pillar_x1 + arm_shift - cap_corner, cap_y1 + hub_face],
+                              [pillar_x1 + arm_shift, cap_y1 + hub_face - cap_corner],
+                              [pillar_in_x0 + arm_shift, cap_y1 + hub_face - cap_corner],
+                              [pillar_in_x0 + arm_shift, cap_y0 + hub_face],
+                              [pillar_x1 + arm_shift, cap_y0 + hub_face]])
                       rotd(120*k, p)];
 
 // ------------------------------------------------------------- validation ---
@@ -293,7 +297,9 @@ module validate() {
     assert(base_w == 2*base_q && base_d == 2*base_q, "quadrants make the base");
     assert(base_cut == 0, "no deck chamfer");
     assert(base_w == purifier_w && base_d == purifier_d, "deck flush with the purifier");
-    assert(base_w/2 == outer_r + 3, "arm tip 3 mm inside the deck edge");
+    assert(base_w/2 == outer_r, "arm tip at the deck edge");
+    assert(2*atan2(arm_w/2, hub_face) <= 117, "arm front angle under 120 deg");
+    assert(hub_back_corner < plen_d - 4 && hub_back_corner < plen_w/2 - 4, "hub corner chamfer");
     assert(base_w == 350 && base_plate_t == 8, "base plate");
     assert(base_foot_h == 12 && base_plate_z0 == 12 && base_top_z == 20,
            "12 mm plenum");
@@ -313,6 +319,7 @@ module validate() {
     assert(cap_z0 == 180 && stack_top == 188, "cap height");
     assert(rod_z_top - (stack_top - acorn_recess_depth) >= 4, "acorn engagement");
     assert(caddy_z0 + caddy_h < tray_z0 + tray_h + 54, "caddy below ballast");
+    assert(tray_bar_n == 4 && tray_bar_n * bar_mass >= 9.4, "ballast 4 x 2.39 kg");
     assert(caddy_gap > caddy_w + 4, "caddy fits the concave corner");
     assert(caddy_x0 + caddy_d <= base_w/2, "caddy inside the deck");
     assert(caddy_x0 > outer_r - arm_d, "caddy outside the bay");
@@ -338,7 +345,7 @@ module validate() {
     assert(foam_t - seal_depth == foam_squash, "foam stands proud of the groove");
     assert(foam_w < seal_land_w, "foam inside the seal land");
     assert(slot_hole_w + 2*6 == plen_w, "column slot legs");
-    assert(slot_hole_y0 + slot_hole_d <= 18, "4 mm shoulder under the column front wall");
+    assert(slot_hole_y0 + slot_hole_d <= 30, "3 mm shoulder under the column front wall");
     assert(base_hole_area >= 6000, "plenum feed area");
     assert(seal_land_in >= pad_window/2 + 6, "seal skirt on pad material");
     assert(pad_window/2 < base_foot_xy - base_foot_d/2 - 2, "pad window under feet");
@@ -359,10 +366,10 @@ module validate() {
     assert(cap_origin + cap_wall_t == base_w/2, "cap legs flush with the deck edge");
     assert(pad_notch_w == 6 && cap_wall_t == 3, "pad notch clears the legs");
     for (p = arm_corners) {
-        assert(abs(p[0]) <= 173 && abs(p[1]) <= 173, "arm corner inside +-173");
+        assert(abs(p[0]) <= 175 && abs(p[1]) <= 175, "arm corner inside the deck");
     }
     for (p = cap_corners) {
-        assert(abs(p[0]) <= 173 && abs(p[1]) <= 173, "cap corner inside +-173");
+        assert(abs(p[0]) <= 175 && abs(p[1]) <= 175, "cap corner inside the deck");
     }
 }
 
@@ -380,6 +387,7 @@ module report() {
     echo(str("CHECK|arm_corner_max|", max([for (p = arm_corners) max(abs(p[0]), abs(p[1]))])));
     echo(str("CHECK|cap_corner_max|", max([for (p = cap_corners) max(abs(p[0]), abs(p[1]))])));
     echo(str("CHECK|caddy_gap_clear|", caddy_gap - caddy_w));
+    echo(str("CHECK|ballast_kg|", tray_bar_n * bar_mass));
     echo(str("CHECK|stack_top|", stack_top));
     echo(str("CHECK|acorn_engagement|", rod_z_top - (stack_top - acorn_recess_depth)));
 }
