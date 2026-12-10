@@ -249,6 +249,8 @@ module duct() {
                 translate([duct_side_t, duct_y0 + duct_wall_t, base_top_z - 1])
                     cube([mod_w - 2*duct_side_t, duct_d - 2*duct_wall_t, duct_h + 2]);
             }
+            // stiffening rib on the joint end
+            translate([0, duct_y0, base_top_z]) cube([6, duct_d, duct_h]);
             // distribution plate, 0.5 into the side walls
             for (x = win_x)
                 translate([x - win_w/2, duct_y1 - plate_in - plate_t, base_top_z])
@@ -285,6 +287,14 @@ module duct_cap() {
                 translate([0, y - rib_w/2, cap_z0 - rib_z]) cube([duct_cap_w, rib_w, rib_z]);
             for (y = ledge_y)
                 translate([0, y - rib_w/2, cap_z0 + duct_cap_t]) cube([duct_cap_w, rib_w, rib_z]);
+            // triangular gussets onto the duct walls
+            for (y = [duct_y0, duct_y1 - rib_w])
+                translate([duct_cap_w/2 - 3, y, cap_z0 - 30])
+                    linear_extrude(rib_w) polygon([[0, 0], [0, 30], [30, 30]]);
+            // tray ledges on top
+            for (y = [-10, 10])
+                translate([duct_cap_w/2 - 60, y - 5, cap_z0 + duct_cap_t])
+                    cube([120, 10, rib_z]);
         }
         translate([0, duct_cap_y0 + 8, cap_z0 + duct_cap_t - 1.2])
             cube([duct_cap_w, duct_cap_d - 16, 2.2]);
@@ -536,21 +546,23 @@ module arrow2d(len, hw = 4, hh = 11) {
              [len - 18, hh], [len - 18, hw], [0, hw]]);
 }
 
-module air_overlay(z = tray_z0 + tray_h + 4) {
+module air_overlay(z = tray_z0 + tray_h + 4, z_b = 200, label_rot = 0) {
     for (sx = [-1, 1], x = host_x) {
         color(c_air_in)
-            translate([sx*x, duct_y0 + 13, z]) rotate([0, 0, 90])
+            translate([sx*x, duct_y0 + 13, z_b]) rotate([0, 0, 90])
                 linear_extrude(1.4) arrow2d(50, 7, 16);
         color(c_air_out)
             translate([sx*x, mod_y0 + 103, z]) rotate([0, 0, 90])
                 linear_extrude(1.4) arrow2d(80, 7, 16);
     }
-    color(c_air_in) translate([-240, -250, z + 40]) linear_extrude(1.0)
-        text("IN  filtered air -> each host front", size = 11, halign = "left");
-    color(c_air_out) translate([-240, -266, z + 40]) linear_extrude(1.0)
-        text("OUT  rear edge exhaust", size = 11, halign = "left");
-    color(c_dark) translate([-240, -282, z + 40]) linear_extrude(1.0)
-        text("front duct band + plates; ballast + caps omitted", size = 9, halign = "left");
+    translate([-235, 232, 235]) rotate([0, 0, label_rot]) {
+        color(c_air_in) linear_extrude(1.0)
+            text("IN  filtered air -> each host front", size = 11, halign = "left");
+        color(c_air_out) translate([0, -16, 0]) linear_extrude(1.0)
+            text("OUT  rear edge exhaust", size = 11, halign = "left");
+        color(c_dark) translate([0, -32, 0]) linear_extrude(1.0)
+            text("front duct band + plates; ballast + caps omitted", size = 9, halign = "left");
+    }
 }
 
 module stage_floor(z = -purifier_h - 34) {
@@ -583,14 +595,14 @@ module rack_assembly(show_refs = true, ghost = false, ballast = true) {
 
     if (show_refs) {
         purifier_model();
-        host_refs(ghost ? 0.1 : c_spark[3]);
+        host_refs(ghost ? 0.35 : c_spark[3]);
         psu_refs();
         if (ballast) {
             color([c_body[0], c_body[1], c_body[2], ghost ? 0.25 : 1])
                 translate([0, 0, tray_z0 + eps]) ballast_tray();
             color([0.35, 0.36, 0.38, ghost ? 0.25 : 1])
                 for (i = [0:tray_bar_n-1])
-                    translate([-65, tray_y0 + 5 + i*18, tray_z0 + eps])
+                    translate([-65, tray_y0 + 5, tray_z0 + tray_h + i*18])
                         cube([130, 130, 18]);
         }
     }
@@ -663,9 +675,57 @@ module top_view() {
     stage_floor();
 }
 
-module air_view(z = tray_z0 + tray_h + 4) {
+// folded flow arrow in the vertical plane x = const: duct -> up -> into the bay
+module fold_arrow(x, y0 = 0) {
+    color(c_air_in) {
+        translate([x - 0.6, y0 - 4, 60]) cube([1.2, 8, 84]);
+        translate([x + 0.1, y0, 140]) rotate([90, 0, 90]) linear_extrude(1.4)
+            arrow2d(60, 7, 16);
+    }
+}
+
+module air_iso_view() {
     rack_assembly(true, true, false);
-    air_overlay(z);
+    for (sx = [-1, 1], x = host_x) fold_arrow(sx*x);
+    for (sx = [-1, 1], x = host_x)
+        color(c_air_out) translate([sx*x, mod_y0 + 103, 200]) rotate([0, 0, 90])
+            linear_extrude(1.4) arrow2d(80, 7, 16);
+    stage_floor(-40);
+}
+
+// vertical / horizontal section arrows in the plane x = 27
+module varrow(y, z0, z1) {
+    translate([28.6, y, z0]) rotate([0, -90, 0]) linear_extrude(1.5)
+        arrow2d(z1 - z0, 4, 11);
+}
+
+module harrow(y, z, len) {
+    translate([27.4, y, z]) rotate([90, 0, 90]) linear_extrude(1.5)
+        arrow2d(len, 4, 11);
+}
+
+module air_section_view() {
+    difference() {
+        intersection() {
+            rack_assembly(true, false, false);
+            translate([-400, -400, -10]) cube([800, 800, 250]);
+        }
+        color([0.92, 0.92, 0.90]) translate([27, -400, -800]) cube([400, 800, 1200]);
+    }
+    color([0.10, 0.40, 1.0]) {
+        varrow(0, -55, -5);
+        varrow(0, 0, 12);
+        varrow(0, 12, 20);
+        varrow(0, 20, 150);
+        harrow(0, 150, 100);
+    }
+    color([0.95, 0.10, 0.05]) harrow(110, 100, 90);
+    stage_floor();
+}
+
+module air_view(z = tray_z0 + tray_h + 4, z_b = 200, label_rot = 0) {
+    rack_assembly(true, true, false);
+    air_overlay(z, z_b, label_rot);
     stage_floor(-40);
 }
 
@@ -677,7 +737,8 @@ module assembly_view() {
     else if (detail == "corner") corner_detail();
     else if (detail == "top") top_view();
     else if (detail == "air") air_view();
-    else if (detail == "air_iso") air_view(duct_win_z0 + 75);
+    else if (detail == "air_iso") air_iso_view();
+    else if (detail == "air_section") air_section_view();
     else {
         rack_assembly(true);
         stage_floor();
