@@ -185,6 +185,7 @@ caddy_hook_z     = [caddy_h + 10];     // hook above the caddy top
 // y=-175), 3 x 45 top-rim entry chamfer.  12 tie slots flank every lane in the
 // front/rear fields, well outside the seal ring so they can be laced from below.
 cable_notch_w    = 16;
+cable_notch_front_w = 12;
 cable_notch_d    = 12;
 cable_notch_y    = base_q;             // 175, on the plate edge
 cable_notch_chamfer = 3;
@@ -198,9 +199,9 @@ cable_tie_xy     = [for (x = cable_notch_x, sy = [-1, 1])
 cable_cross_y    = [groove_y0 + seal_w/2, groove_y1 - seal_w/2];
 // 10 x 6 skirt relief at each of the 12 seal crossings: the cable pair sits
 // in it at z2, so the skirt (solid z0..12) is not pierced.
-cable_skirt_w    = 12;
+cable_skirt_w    = 10;
 cable_skirt_h    = 8;
-cable_skirt_x    = [-124.25, -81.6, -27.6, 27.6, 81.6, 124.25];
+cable_skirt_x    = [-122, -78, -24, 24, 78, 122];
 caddy_floor_cut_w = 22;               // AC floor pass, front-middle
 caddy_floor_cut_d = 36;
 
@@ -298,6 +299,7 @@ module validate() {
     assert(caddy_z0 + caddy_h + 10 + caddy_hook_t/2 <= tray_z0, "hook below the tray");
     // cable route: notches clear the corner caps by >=20 and stay out of the seal
     assert(cable_notch_w == 16 && cable_notch_d == 12, "cable notch 16 x 12");
+    assert(cable_notch_front_w == 12, "front notch 12 wide");
     assert(cable_notch_y == base_q, "notches open on the plate edges");
     assert(base_q - (abs(cable_notch_x[5]) + cable_notch_w/2) >= 20,
            "edge notch clear of the corner cap");

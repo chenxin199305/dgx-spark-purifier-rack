@@ -52,9 +52,9 @@ GROUPS = {
     "cable_ac": "cables_ac();",
     "cable_net": "cables_net();",
     "cable_notch": (
-        "for (x = cable_notch_x, sy = [-1, 1]) translate([x - cable_notch_w/2,"
-        " sy > 0 ? cable_notch_y - cable_notch_d : -cable_notch_y, base_plate_z0 - 1])"
-        " cube([cable_notch_w, cable_notch_d, base_plate_t + 3]);"
+        "for (x = cable_notch_x, sy = [-1, 1]) { w = sy > 0 ? cable_notch_w : cable_notch_front_w;"
+        " translate([x - w/2, sy > 0 ? cable_notch_y - cable_notch_d : -cable_notch_y,"
+        " base_plate_z0 - 1]) cube([w, cable_notch_d, base_plate_t + 3]); }"
     ),
     "caddy": "for (x = caddy_x) caddy_at(x);",
     "cap_screws": "cap_screws();",
@@ -76,6 +76,7 @@ CASES: List[Tuple] = [
     ("cap", "base"),
     ("cable_notch", "corner_cap"),
     ("cables", "base"),
+    ("cable_net", "base"),
     ("cables", "caddy"),
     ("cable_dc", "cable_ac"),
     ("cable_dc", "cable_net"),

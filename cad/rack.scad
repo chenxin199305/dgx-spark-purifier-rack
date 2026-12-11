@@ -83,18 +83,20 @@ module seal_ring_2d(w) {
 // with a 3 x 45 entry flare on the top rim.
 module cable_notch_cut(x, sy) {
     translate([x, sy*cable_notch_y, 0]) {
-        translate([-cable_notch_w/2, sy > 0 ? -cable_notch_d : 0, base_plate_z0 - 1])
-            cube([cable_notch_w, cable_notch_d, base_plate_t + 2]);
-        hull() {
-            translate([-cable_notch_w/2, sy > 0 ? -cable_notch_d : 0,
-                       base_plate_z0 + base_plate_t - cable_notch_chamfer])
-                cube([cable_notch_w, cable_notch_d, 0.02]);
-            translate([-cable_notch_w/2 - cable_notch_chamfer,
-                       sy > 0 ? -(cable_notch_d + cable_notch_chamfer)
-                              : -cable_notch_chamfer,
-                       base_plate_z0 + base_plate_t + 0.01])
-                cube([cable_notch_w + 2*cable_notch_chamfer,
-                      cable_notch_d + 2*cable_notch_chamfer, 0.02]);
+        let(w = sy > 0 ? cable_notch_w : cable_notch_front_w) {
+            translate([-w/2, sy > 0 ? -cable_notch_d : 0, base_plate_z0 - 1])
+                cube([w, cable_notch_d, base_plate_t + 2]);
+            hull() {
+                translate([-w/2, sy > 0 ? -cable_notch_d : 0,
+                           base_plate_z0 + base_plate_t - cable_notch_chamfer])
+                    cube([w, cable_notch_d, 0.02]);
+                translate([-w/2 - cable_notch_chamfer,
+                           sy > 0 ? -(cable_notch_d + cable_notch_chamfer)
+                                  : -cable_notch_chamfer,
+                           base_plate_z0 + base_plate_t + 0.01])
+                    cube([w + 2*cable_notch_chamfer,
+                          cable_notch_d + 2*cable_notch_chamfer, 0.02]);
+            }
         }
     }
 }
@@ -640,31 +642,13 @@ function _cable_dc(x) =
     );
 
 function _cable_net(x) =
-    let(s = x > 0 ? 1 : -1, lx = x + s*5, cx = lx - s*13.5, outer = abs(x) > 100,
-        bx = lx + s*2.8, sx = lx - s*0.2)
+    let(lx = x + (x > 0 ? 5 : -5))
     concat(
-        _ln([lx, -148, 138], [lx, -148, 146.5]),
-        _ln([lx, -148, 146.5], [lx, -156, 144]),
-        _ln([lx, -156, 144], [lx, -168, 131]),
-        _ln([lx, -168, 131], [lx, -174, 124]),
-        _ln([lx, -174, 124], [lx, -174, 12]),
-        _arc_yz(lx, -168, 12, 6, 180, 270),
-        _ln([lx, -168, 6], [lx, -160, 6]),
-        outer ? concat(
-            _ln([lx, -160, 6], [lx, -152, 6]),
-            _shift(lx, cx, -152, 6, -s),
-            _ln([cx, -146, 6], [cx, 146, 6]),
-            _shift(cx, lx, 146, 6, s),
-            _ln([lx, 152, 6], [lx, 170, 6])
-        ) : concat(
-            _ln([lx, -160, 6], [bx, -150, 6]),
-            _ln([bx, -150, 6], [bx, -125, 6]),
-            _ln([bx, -125, 6], [sx, -115, 6]),
-            _ln([sx, -115, 6], [sx, 170, 6])
-        ),
-        _arc_yz(outer ? lx : sx, 170, 12, 6, 270, 360),
-        _ln([outer ? lx : sx, 176, 12], [outer ? lx : sx, 176, 96]),
-        _ln([outer ? lx : sx, 176, 96], [outer ? lx : sx, 169, 96])
+        _ln([lx, 171, 96], [lx, 171, 96], 4),
+        _arc_yz(lx, 171, 121, 25, 270, 360),
+        _ln([lx, 196, 121], [lx, 196, 210]),
+        _arc_yz(lx, 171, 210, 25, 0, 45),
+        _ln([lx, 188.68, 227.68], [lx, 186, 228])
     );
 
 function _cable_ac(x) =
@@ -684,8 +668,8 @@ for (x = cable_notch_x) {
     assert(norm(_cable_dc(x)[0] - _cable_net(x)[0]) >= 5, "DC/LAN starts separated");
     assert(_in_box(_cable_dc(x)[0], [x - 7, -153, 128], [x + 7, -143, 141]),
            "DC start in the hook U slot");
-    assert(_in_box(_cable_net(x)[0], [x - 7, -153, 128], [x + 7, -143, 141]),
-           "LAN start in the hook U slot");
+    assert(_in_box(_cable_net(x)[0], [x - 25, 169, 94], [x + 25, 173, 98]),
+           "LAN start at the host tail");
     assert(_in_box(_cable_ac(x)[0], [x - 11, -143, 20], [x + 11, -107, 24]),
            "AC start in the floor cut");
 }
@@ -960,10 +944,11 @@ module slot_outline(x, y, w, d, z, c) {
 
 module cable_notch_mark(x, sy) {
     y0 = sy > 0 ? cable_notch_y - cable_notch_d : -cable_notch_y;
+    w = sy > 0 ? cable_notch_w : cable_notch_front_w;
     color([0.05, 0.55, 0.95, 0.22])
-        translate([x - cable_notch_w/2, y0, base_top_z + 0.10])
-            cube([cable_notch_w, cable_notch_d, 0.02]);
-    slot_outline(x, y0 + cable_notch_d/2, cable_notch_w, cable_notch_d,
+        translate([x - w/2, y0, base_top_z + 0.10])
+            cube([w, cable_notch_d, 0.02]);
+    slot_outline(x, y0 + cable_notch_d/2, w, cable_notch_d,
                  base_top_z + 0.15, [0.02, 0.42, 0.85]);
 }
 
@@ -1014,7 +999,7 @@ module cable_view() {
         translate([-320, 68, base_top_z + 1]) linear_extrude(0.8)
             text("灰=DC、蓝=网线、黑=AC", size = 8, font = "Heiti SC");
         translate([195, 182, base_top_z + 1]) linear_extrude(0.8)
-            text("前后过线口 16 x 12（12 处）", size = 9, font = "Heiti SC");
+            text("后口 16 x 12 / 前口 12 x 12（各 6 处）", size = 9, font = "Heiti SC");
         translate([195, -22, base_top_z + 1]) linear_extrude(0.8)
             text("绸带孔 4 x 12（12 处）", size = 9, font = "Heiti SC");
         color(c_tie) translate([195, -34, base_top_z + 1]) linear_extrude(0.8)
