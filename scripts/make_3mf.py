@@ -3,17 +3,19 @@
 
 The H2C build plate is 330 x 320 mm, but the single-nozzle usable area is
 325 x 320 mm. Every printed part must stay inside that area with a 2 mm edge
-margin (plus the brim where one is used). The 16-plate plan is:
+margin (plus the brim where one is used). The 19-plate plan is:
 
   plates 1-4   base quadrant 0..3, one per plate
   plates 5-6   module, one per plate
   plates 7-8   cap, one per plate
   plates 9-10  duct 0/1, one per plate
   plates 11-12 duct cap 0/1, one per plate
-  plates 13-14 caddy, three per plate
-  plate 14     + ballast tray standing upright
-  plate 15     corner cap x8 + base foot x4 + splice key x8
-  plate 16     check gauge
+  plates 13-14 caddy left/right, three per plate
+  plate 15     platform left half
+  plate 16     platform right half
+  plate 17     beams, cleats, posts, clips, thumb nuts, platform splice
+  plate 18     corner cap x8 + base foot x4 + splice key x8
+  plate 19     check gauge
 
 Each 3MF is exported with the flattened H2C 0.4 mm profile, arranged by
 BambuStudio, then patched so ``curr_bed_type`` is Textured PEI Plate. The
@@ -68,11 +70,18 @@ ROLE_PATTERNS: Dict[str, List[str]] = {
     "duct_cap1": ["duct_cap_1.stl"],
     "caddy_l": ["caddy_l.stl"],
     "caddy_r": ["caddy_r.stl"],
+    "platform_l": ["platform_l.stl"],
+    "platform_r": ["platform_r.stl"],
+    "platform_splice": ["platform_splice.stl"],
+    "beam_l": ["beam_l.stl"],
+    "beam_r": ["beam_r.stl"],
+    "beam_cleat": ["beam_cleat.stl"],
+    "post": ["post.stl"],
+    "clip": ["clip.stl"],
     "thumb_nut": ["thumb_nut.stl"],
     "corner_cap": ["corner_cap_print.stl"],
     "foot": ["base_foot.stl"],
     "key": ["splice_key.stl"],
-    "tray": ["ballast_tray.stl"],
     "gauge": ["check_gauge.stl"],
 }
 REQUIRED_ROLES = [
@@ -88,11 +97,18 @@ REQUIRED_ROLES = [
     "duct_cap1",
     "caddy_l",
     "caddy_r",
+    "platform_l",
+    "platform_r",
+    "platform_splice",
+    "beam_l",
+    "beam_r",
+    "beam_cleat",
+    "post",
+    "clip",
+    "thumb_nut",
     "corner_cap",
     "foot",
     "key",
-    "tray",
-    "thumb_nut",
     "gauge",
 ]
 
@@ -181,15 +197,19 @@ def plate_specs(resolved: Dict[str, Path]) -> List[Dict[str, object]]:
         plates.append({"number": 11 + i, "slug": "duct_cap_%d" % (i + 1),
                        "parts": [("duct_cap%d" % i, 1)], "brim": "none"})
     for i in range(2):
-        parts = [("caddy_l" if i == 0 else "caddy_r", 3)]
-        if i == 1:
-            parts.append(("tray", 1))
         plates.append({"number": 13 + i, "slug": "caddy_%d" % (i + 1),
-                       "parts": parts, "brim": "outer"})
-    plates.append({"number": 15, "slug": "corner_caps_feet_keys_nuts",
-                   "parts": [("corner_cap", 8), ("foot", 4), ("key", 8),
-                             ("thumb_nut", 3)], "brim": "outer"})
-    plates.append({"number": 16, "slug": "gauge",
+                       "parts": [("caddy_l" if i == 0 else "caddy_r", 3)], "brim": "outer"})
+    plates.append({"number": 15, "slug": "platform_l",
+                   "parts": [("platform_l", 1)], "brim": "outer"})
+    plates.append({"number": 16, "slug": "platform_r",
+                   "parts": [("platform_r", 1)], "brim": "outer"})
+    plates.append({"number": 17, "slug": "platform_hardware",
+                   "parts": [("beam_l", 1), ("beam_r", 1), ("beam_cleat", 2),
+                             ("post", 4), ("clip", 2), ("thumb_nut", 2),
+                             ("platform_splice", 1)], "brim": "outer"})
+    plates.append({"number": 18, "slug": "corner_caps_feet_keys",
+                   "parts": [("corner_cap", 8), ("foot", 4), ("key", 8)], "brim": "outer"})
+    plates.append({"number": 19, "slug": "gauge",
                    "parts": [("gauge", 1)], "brim": "none"})
     return plates
 
@@ -348,104 +368,6 @@ def shift_all_items(path: Path, dx: float, dy: float, dz: float = 0.0) -> None:
     write_3mf(path, entries, files)
 
 
-def _item_bounds(
-    files: Dict[str, bytes], model: str, item_tag: str, path: Path
-) -> Tuple[float, float, float, float, float, float]:
-    item_transform = _split_transform(
-        _transform_values(_attribute(item_tag, "transform"), "build item")
-    )
-    min_x = min_y = min_z = float("inf")
-    max_x = max_y = max_z = float("-inf")
-    for mesh, component_values in _item_meshes(model, item_tag, files, path):
-        rotation, translation = _compose_outer(
-            item_transform, _split_transform(component_values)
-        )
-        for vertex_tag in re.findall(r"<vertex\b[^>]*>", mesh):
-            x_value = _attribute(vertex_tag, "x")
-            y_value = _attribute(vertex_tag, "y")
-            z_value = _attribute(vertex_tag, "z")
-            if x_value is None or y_value is None or z_value is None:
-                continue
-            x = float(x_value)
-            y = float(y_value)
-            z = float(z_value)
-            world_x = x * rotation[0][0] + y * rotation[1][0] + z * rotation[2][0] + translation[0]
-            world_y = x * rotation[0][1] + y * rotation[1][1] + z * rotation[2][1] + translation[1]
-            world_z = x * rotation[0][2] + y * rotation[1][2] + z * rotation[2][2] + translation[2]
-            min_x = min(min_x, world_x)
-            max_x = max(max_x, world_x)
-            min_y = min(min_y, world_y)
-            max_y = max(max_y, world_y)
-            min_z = min(min_z, world_z)
-            max_z = max(max_z, world_z)
-    return min_x, min_y, min_z, max_x, max_y, max_z
-
-
-def _item_xy_extent(files: Dict[str, bytes], model: str, item_tag: str, path: Path) -> Tuple[float, float]:
-    min_x, min_y, _, max_x, max_y, _ = _item_bounds(files, model, item_tag, path)
-    return max_x - min_x, max_y - min_y
-
-
-def stand_last_item(path: Path) -> None:
-    """Rotate the 140 x 140 mm tray item 90 deg about X so it stands upright."""
-    entries, files = read_3mf(path)
-    model = files["3D/3dmodel.model"].decode("utf-8")
-    item_tags = re.findall(r"<item\b[^>]*>", model)
-    matches = []
-    for item_tag in item_tags:
-        extent_x, extent_y = _item_xy_extent(files, model, item_tag, path)
-        if abs(extent_x - 140.0) < 0.5 and abs(extent_y - 140.0) < 0.5:
-            matches.append(item_tag)
-    if len(matches) != 1:
-        raise RuntimeError(
-            "expected exactly one 140 x 140 mm tray item in %s, found %d"
-            % (path.name, len(matches))
-        )
-    item_tag = matches[0]
-    values = _transform_values(_attribute(item_tag, "transform"), "build item")
-    rotation, translation = _split_transform(values)
-    standing_rotation, standing_translation = _split_transform(
-        [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0, 0.0, 0.0]
-    )
-    rotation, translation = _compose_outer(
-        (rotation, translation), (standing_rotation, standing_translation)
-    )
-    values[:9] = [value for row in rotation for value in row]
-    values[9:12] = translation
-    old_transform = _attribute(item_tag, "transform") or ""
-    new_transform = " ".join("%g" % value for value in values)
-    first_tag = item_tag.replace(
-        'transform="%s"' % old_transform, 'transform="%s"' % new_transform, 1
-    )
-    rotated_min_z = _item_bounds(
-        files, model.replace(item_tag, first_tag, 1), first_tag, path
-    )[2]
-    values[11] -= rotated_min_z
-    new_transform = " ".join("%g" % value for value in values)
-    patched_tag = item_tag.replace(
-        'transform="%s"' % old_transform, 'transform="%s"' % new_transform, 1
-    )
-    model = model.replace(item_tag, patched_tag, 1)
-    files["3D/3dmodel.model"] = model.encode("utf-8")
-    write_3mf(path, entries, files)
-
-
-def shift_item(path: Path, item_tag: str, dx: float, dy: float) -> None:
-    """Shift a single build item by (dx, dy) in world space."""
-    entries, files = read_3mf(path)
-    model = files["3D/3dmodel.model"].decode("utf-8")
-    values = _transform_values(_attribute(item_tag, "transform"), "build item")
-    values[9] += dx
-    values[10] += dy
-    old_transform = _attribute(item_tag, "transform") or ""
-    new_transform = " ".join("%g" % value for value in values)
-    patched_tag = item_tag.replace(
-        'transform="%s"' % old_transform, 'transform="%s"' % new_transform, 1
-    )
-    files["3D/3dmodel.model"] = model.replace(item_tag, patched_tag, 1).encode("utf-8")
-    write_3mf(path, entries, files)
-
-
 def merge_extra_plates(path: Path) -> None:
     """Fold every extra plate's instances into plate 1 and drop those plates.
 
@@ -469,40 +391,6 @@ def merge_extra_plates(path: Path) -> None:
         text = text.replace(block, "", 1)
     files[name] = text.encode("utf-8")
     write_3mf(path, entries, files)
-
-
-def layout_plate14(path: Path) -> None:
-    """Two-row plate-14 layout: three caddies in a row, standing tray below.
-
-    BambuStudio's arrange packs all four items into one 563 mm row (it rotates
-    the caddies onto their long edge), which never fits the 311 mm usable
-    width.  This places them explicitly instead: 59 mm caddy pitch keeps 0.5 mm
-    between 5 mm brims, and the tray already stands (140 x 25) 15 mm below.
-    """
-    _, files = read_3mf(path)
-    model = files["3D/3dmodel.model"].decode("utf-8")
-    caddies: List[Tuple[str, float, float]] = []
-    trays: List[Tuple[str, float, float]] = []
-    for item_tag in re.findall(r"<item\b[^>]*>", model):
-        min_x, min_y, _, max_x, max_y, _ = _item_bounds(files, model, item_tag, path)
-        width, depth = max_x - min_x, max_y - min_y
-        if abs(width - 140.0) < 0.5 and abs(depth - 25.0) < 0.5:
-            trays.append((item_tag, min_x, min_y))
-        elif abs(width - 48.5) < 0.6 and abs(depth - 122.9) < 0.6:
-            caddies.append((item_tag, min_x, min_y))
-        else:
-            raise RuntimeError(
-                "unexpected plate 14 item %.1f x %.1f mm in %s" % (width, depth, path.name)
-            )
-    if len(caddies) != 3 or len(trays) != 1:
-        raise RuntimeError(
-            "plate 14 needs 3 caddies + 1 tray, found %d + %d" % (len(caddies), len(trays))
-        )
-    for index, (item_tag, min_x, min_y) in enumerate(caddies):
-        shift_item(path, item_tag, 7.0 + 59.0 * index - min_x, 7.0 - min_y)
-    tray_tag, tray_x, tray_y = trays[0]
-    shift_item(path, tray_tag, 7.0 - tray_x, 7.0 + 122.9 + 15.0 - tray_y)
-    merge_extra_plates(path)
 
 
 def place_single_item(path: Path, x: float, y: float) -> None:
@@ -731,6 +619,8 @@ def main(argv: Optional[List[str]] = None) -> int:
             print((result.stdout + result.stderr)[-2500:], file=sys.stderr)
             return 1
 
+        merge_extra_plates(out_path)
+
         settings = patch_project_settings(
             out_path,
             {
@@ -752,9 +642,6 @@ def main(argv: Optional[List[str]] = None) -> int:
         try:
             if number in BASE_PLATES:
                 place_single_item(out_path, BASE_X_MM, BASE_Y_MM)
-            elif number == 14:
-                stand_last_item(out_path)
-                layout_plate14(out_path)
             bounds = check_plate_bounds(out_path, brim, number)
         except RuntimeError as exc:
             print("Boundary check failed for plate %d: %s" % (number, exc), file=sys.stderr)
