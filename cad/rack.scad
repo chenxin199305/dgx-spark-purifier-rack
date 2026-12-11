@@ -215,9 +215,9 @@ module corner_cap() {
         // cable clearance under the base front/rear ports.  Both edges are cut
         // so the caps stay interchangeable under 180 deg rotations.
         translate([-cap_flange_w, -9, -3.01])
-            cube([16, 12, 10.02]);
+            cube([16, 12, 15.02]);
         translate([-9, -cap_flange_w, -3.01])
-            cube([12, 16, 10.02]);
+            cube([12, 16, 15.02]);
         // 12 wide relief through the flange under the outer AC band
         translate([-40, -cap_flange_w, -3.01])
             cube([12, cap_flange_w + 3.01, 10.02]);
@@ -655,11 +655,41 @@ function _cable_dc(x) =
         _arc_yz(lx, -171, 148, 25, 90, 180),
         _ln([lx, -196, 148], [lx, -196, 26.6]),
         _arc_yz(lx, -171, 26.6, 25, 180, 270),
-        _ln([lx, -171, 1.6], [lx, outer ? -160 : 164, 1.6]),
+        _ln([lx, -171, 1.6], [lx, outer ? -169 : -164, 1.6]),
+        outer ? concat(
+            _ln([lx, -169, 1.6], [lx, -169, 2.6]),
+            _ln([lx, -169, 2.6], [lx, -166, 2.6]),
+            _ln([lx, -166, 2.6], [lx, -163, 1.6])
+        ) : [],
         outer ? _shift(lx, cx, -160, 1.6, -s) : [],
-        outer ? _ln([cx, -154, 1.6], [cx, 154, 1.6]) : [],
+        outer ? concat(
+            _ln([cx, -154, 1.6], [cx, -112, 1.6]),
+            _ln([cx, -112, 1.6], [cx, -107, 2.6]),
+            _ln([cx, -107, 2.6], [cx, -100, 2.6]),
+            _ln([cx, -100, 2.6], [cx, -95, 1.6]),
+            _ln([cx, -95, 1.6], [cx, 95, 1.6]),
+            _ln([cx, 95, 1.6], [cx, 100, 2.6]),
+            _ln([cx, 100, 2.6], [cx, 107, 2.6]),
+            _ln([cx, 107, 2.6], [cx, 112, 1.6]),
+            _ln([cx, 112, 1.6], [cx, 154, 1.6])
+        ) : concat(
+            _ln([lx, -171, 1.6], [lx, -112, 1.6]),
+            _ln([lx, -112, 1.6], [lx, -107, 2.6]),
+            _ln([lx, -107, 2.6], [lx, -100, 2.6]),
+            _ln([lx, -100, 2.6], [lx, -95, 1.6]),
+            _ln([lx, -95, 1.6], [lx, 95, 1.6]),
+            _ln([lx, 95, 1.6], [lx, 100, 2.6]),
+            _ln([lx, 100, 2.6], [lx, 107, 2.6]),
+            _ln([lx, 107, 2.6], [lx, 112, 1.6]),
+            _ln([lx, 112, 1.6], [lx, 164, 1.6])
+        ),
         outer ? _shift(cx, lx, 154, 1.6, s) : [],
-        _ln([lx, outer ? 160 : 164, 1.6], [lx, 170, 1.6]),
+        outer ? concat(
+            _ln([lx, 160, 1.6], [lx, 163, 1.6]),
+            _ln([lx, 163, 1.6], [lx, 166, 2.6]),
+            _ln([lx, 166, 2.6], [lx, 169, 2.6]),
+            _ln([lx, 169, 2.6], [lx, 170, 1.6])
+        ) : _ln([lx, 164, 1.6], [lx, 170, 1.6]),
         _arc_yz(lx, 170, 7.6, 6, 270, 360),
         _ln([lx, 176, 7.6], [lx, 176, 96]),
         _ln([lx, 176, 96], [lx, 169, 96])
@@ -769,18 +799,18 @@ module pad_2d() {
             x0 = x + sx*3;
             for (sy = [-1, 1]) {
                 if (abs(x) > 100) {
-                    translate([lx - 3, sy > 0 ? 158 : -base_d/2])
-                        square([6, 17]);
+                    translate([lx - 3, sy > 0 ? 155 : -168])
+                        square([6, 13]);
                     translate([sx > 0 ? cx - 3 : cx - 13,
-                               sy > 0 ? 154 : -170])
-                        square([16, 16]);
+                               sy > 0 ? 154 : -164])
+                        square([16, 10]);
                 } else {
-                    translate([lx - 3, sy > 0 ? pad_window/2 : -base_d/2])
-                        square([6, base_d/2 - pad_window/2]);
+                    translate([lx - 3, sy > 0 ? 106.5 : -173.5])
+                        square([6, 67]);
                 }
             }
             if (abs(x) > 100)
-                translate([cx - 3, -156]) square([6, 312]);
+                translate([cx - 3, -155]) square([6, 310]);
             translate([x0 - pad_ac_slot_w/2, -base_d/2])
                 square([pad_ac_slot_w, 33]);
         }

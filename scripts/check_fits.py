@@ -32,7 +32,7 @@ GROUPS = {
         " translate([p[0], p[1], tray_z0 + tray_h - 1]) cylinder(d = 5, h = 20, $fn = 16); }"
     ),
     "module_l": "module_at(-1);",
-    "host": "for (sx = [-1, 1], x = host_x) translate([sx*x - host_w/2, mod_y0 + 0.04, host_z0 + 0.04]) cube([host_w, host_d - 0.15, host_h]);",
+    "host": "for (sx = [-1, 1], x = host_x) translate([sx*x - host_w/2, mod_y0 + 0.04, host_z0 + 0.04]) cube([host_w, host_d, host_h]);",
     "duct": "duct_at(1);",
     "duct_l": "duct_at(-1);",
     "duct_cap": "for (sx = [-1, 1]) duct_cap_at(sx);",
@@ -54,7 +54,7 @@ GROUPS = {
     "cable_notch": (
         "for (x = cable_notch_x, sy = [-1, 1]) { w = sy > 0 ? cable_notch_w : cable_notch_front_w;"
         " translate([x - w/2, sy > 0 ? cable_notch_y - cable_notch_d : -cable_notch_y,"
-        " base_plate_z0]) cube([w, cable_notch_d, base_plate_t + 2]); }"
+        " base_plate_z0 - 3]) cube([w, cable_notch_d, base_plate_t + 5]); }"
     ),
     "caddy": "for (x = caddy_x) caddy_at(x);",
     "cap_screws": "cap_screws();",
@@ -94,13 +94,14 @@ CASES: List[Tuple] = [
     ("cable_ac", "base"),
     ("cable_ac", "caddy"),
     ("cable_ac", "corner_cap"),
+    ("cables", "corner_cap"),
     ("cable_ac", "cap_screws"),
     ("cables", "pad"),
     ("cable_net", "cable_ac"),
     ("cap", "foot"),
     ("duct_cap", "duct"),
     ("module", "base"),
-    ("module", "host"),
+    ("module", "host", 100.0),
     ("key", "rod"),
     ("cap_screws", "pad"),
     ("cap_screws", "module"),
