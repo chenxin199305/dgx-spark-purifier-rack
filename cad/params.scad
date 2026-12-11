@@ -25,6 +25,7 @@ purifier_plinth_h   = 30;
 purifier_wheel_d    = 36;
 purifier_wheel_h    = 24;
 purifier_corner_r   = 22;
+purifier_body_inset = 1.2;              // top plate overhang over the body (model)
 
 // ------------------------------------------------------------------- base ---
 base_w           = 350;
@@ -39,6 +40,10 @@ base_foot_pos    = [[150, 0], [-150, 0], [0, 150], [0, -150]];
 base_outer_r     = 3;
 base_nut_cb_d    = 9.5;
 base_nut_cb_depth= 4.5;
+// Two 12 x 6 down-insert slots per caddy under its outer wall (1 mm/side).
+base_tab_slot_w  = 12;
+base_tab_slot_d  = 6;
+base_tab_slot_y  = [18, 95];            // caddy-local y centres
 
 // -------------------------------------------------- duct feed / seal ---------
 // Rectangular gasket groove around the whole duct band, on a 16 mm seal skirt.
@@ -63,33 +68,50 @@ rod_y            = 133;
 boss_w           = 8;
 boss_y0          = 125;
 boss_y1          = 141;
-acorn_d          = 9.5;
-acorn_h          = 8.0;
-acorn_recess_d   = 10;
-acorn_recess_depth = 3;
+// Printed knurled thumb nut: M4 self-taps into the pilot.  Replaces the acorn
+// nuts so the rear caps lift off by hand.
+thumb_nut_d      = 18;
+thumb_nut_h      = 8;
+thumb_nut_pilot_d= 3.4;
+thumb_nut_flute_n= 12;
 washer_t         = 1.0;
 
 // ---------------------------------------------------------- corner caps -----
+// Press-on caps: the L body stays 2 mm off the purifier side, two 2 x 10 x 14
+// PETG tongues hang in that gap and their 3 x 45 barbs snap under the top
+// edge lower skin.  No screws; the pad keeps only its corner slots.
 cap_clear        = 2;
-cap_origin       = 172;
+cap_origin       = base_q + cap_clear;          // 177, body inner face
 cap_wall_t       = 3;
 cap_w            = 61;
 cap_bottom_z     = -25;
 cap_top_z        = base_plate_z0;               // 12
-cap_flange_w     = 45;
+cap_flange_w     = 30;                          // inner web at the corner
+cap_flange_t     = 2;                           // web fills the 2 mm gap
 cap_flange_z0    = cap_top_z - 8;               // 4
 cap_flange_z1    = cap_top_z;                   // 12
-cap_fin_t        = 2.5;
-cap_fin_len      = 22;
-cap_fin_y0       = -54;
-cap_fin_y1       = -32;
-cap_fin_z0       = -12;
-cap_fin_z1       = 2;
-cap_lip_t        = 12;
-cap_lip_z0       = -12;
-cap_lip_z1       = -9;
-cap_lip_lead     = 5;
-cap_screw_xy     = [[-24,-12],[-12,-22]];
+cap_lead         = 5;                           // 5 mm lead-in on the wall top
+cap_finger_t     = 2;
+cap_finger_w     = 10;
+cap_finger_len   = 14;
+cap_finger_y0    = -61;
+cap_finger_z1    = 2;                           // finger root, under the web
+cap_barb_h       = 3;
+cap_barb_gap     = 0.05;                       // model clearance to the skin
+cap_barb_z1      = cap_finger_z1 - cap_finger_len - cap_barb_gap;   // under the skin
+cap_barb_z0      = cap_barb_z1 - cap_barb_h;    // -15, barb bottom
+cap_barb_d       = 0.8;
+cap_finger_r     = 1.5;                         // root fillet
+cap_wing_w       = 14;
+cap_wing_h       = 8;
+cap_wing_t       = 2;
+cap_wing_gap     = 0.6;                         // free gap to the wall
+cap_lift_w       = 12;
+cap_lift_d       = 8;
+cap_cable_cut_w  = 16;                          // cable pass under the cap wall
+cap_cable_cut_x0 = 34;                          // inboard edge, local from the corner
+cap_nut_recess_d   = 10;
+cap_nut_recess_depth = 3;
 pad_notch_w      = 6;
 pad_ac_slot_w    = 12;                // pad relief under each AC
 pad_ac_slot_len  = 33;
@@ -173,7 +195,8 @@ caddy_notch_h    = 14;
 caddy_vent_w     = 5;
 caddy_vent_z     = [14, 60];
 caddy_vent_h     = 16;
-caddy_screw_xy   = [[3, 9], [41, 9], [3, 104], [41, 104]];   // in the 4 mm side walls
+caddy_screw_x    = [3, 41];             // inner-wall screw, local x
+caddy_screw_y    = [9, 104];
 caddy_pilot_d    = 3.2;
 caddy_pilot_depth= 4.5;
 caddy_hook_w     = 20;
@@ -181,6 +204,12 @@ caddy_hook_t     = 6;
 caddy_hook_len   = 10;
 caddy_hook_hole  = 8.0;              // U-slot round bottom, open to the top
 caddy_hook_z     = [caddy_h + 10];     // hook above the caddy top
+// tool-free mounting: two down-insert hooks on the outer wall, two inner screws
+caddy_tab_w      = 10;
+caddy_tab_t      = 4;
+caddy_tab_l      = 6;
+caddy_tab_chamfer= 1.5;
+caddy_tab_y      = base_tab_slot_y;
 
 // ------------------------------------------------------------ cable route ---
 // 12 edge pass-throughs on the host/caddy centre lines (6 rear y=+175, 6 front
@@ -240,15 +269,13 @@ function rot2(k, p) = rotd(k*90, p);
 
 feet_xy          = base_foot_pos;
 rod_xy_all       = [for (x = rod_x) [x, rod_y]];
-cap_xy_all       = concat(
-                     [for (p = cap_screw_xy) [ cap_origin + p[0],  cap_origin + p[1]]],
-                     [for (p = cap_screw_xy) [ cap_origin + p[1], -cap_origin - p[0]]],
-                     [for (p = cap_screw_xy) [-cap_origin - p[0], -cap_origin - p[1]]],
-                     [for (p = cap_screw_xy) [-cap_origin - p[1],  cap_origin + p[0]]]);
-rebate_c_all     = [for (k = [0:3], c = [85, 145], p = [[10, c], [c, 10]])
-                      rot2(k, p)];
-caddy_pilot_all  = [for (x = caddy_x, p = caddy_screw_xy)
-                      [x - caddy_w/2 + p[0], caddy_y0 + p[1]]];
+caddy_pilot_all  = [for (x = caddy_x, y = caddy_screw_y)
+                      [x - caddy_w/2 + (x > 0 ? caddy_screw_x[0] : caddy_screw_x[1]),
+                       caddy_y0 + y]];
+caddy_tab_world  = [for (x = caddy_x, y = caddy_tab_y)
+                      [x + (x > 0 ? caddy_w/2 : -caddy_w/2), caddy_y0 + y]];
+base_tab_slot_xy = [for (p = caddy_tab_world)
+                      [p[0] + (p[0] > 0 ? -1 : 1 - base_tab_slot_d), p[1]]];
 win_x            = [28.5, 83.5, 138.5]; // window centres inside a duct, local
 host_x           = win_x;
 
@@ -276,7 +303,7 @@ module validate() {
     assert(watch_cap_y1 == mod_y1 && watch_cap_y1 - watch_cap_y0 == 60, "cap strip depth");
     assert(duct_h + base_top_z == cap_z0, "duct height");
     assert(cap_z0 == 180 && stack_top == 188, "cap height");
-    assert(rod_z_top - (stack_top - acorn_recess_depth) >= 4, "acorn engagement");
+    assert(rod_z_top - (stack_top - cap_nut_recess_depth) >= 4, "thumb nut engagement");
     for (x = rod_x) assert(abs(x) <= base_w/2 - 3, "rod inside the deck");
     assert(len(rod_x) == 3, "three rods");
     assert(boss_y0 >= watch_cap_y0 - 13 && boss_y1 <= watch_cap_y1, "bosses under the caps");
@@ -342,15 +369,30 @@ module validate() {
     for (p = tray_screw_xy)
         assert(abs(p[0]) <= 60 && abs(p[1]) >= 19 && abs(p[1]) <= 25, "tray screws on the ledges");
     assert(tray_z0 + tray_h + tray_bar_n * 18 == 253, "ballast stack top 253");
-    assert(cap_origin + cap_wall_t == base_w/2, "cap legs flush with the deck edge");
-    for (p = cap_xy_all) {
-        assert(abs(p[0]) <= 173 && abs(p[1]) <= 173, "cap screw inside 173");
-    }
-    assert(cap_flange_z0 - 8 + 20 == 16 && 16 <= base_top_z, "cap screw M4x20 stops inside the plate");
-    for (p = cap_screw_xy) assert(abs(p[0]) <= cap_flange_w - 2 && abs(p[1]) <= cap_flange_w - 2,
-                                   "cap screws on the flange");
-    assert(abs(cap_screw_xy[1][0]) == 12 && abs(cap_screw_xy[1][1]) == 22, "front screw clear of the AC relief");
-    assert(cap_flange_z0 - 8 + 20 >= base_plate_z0 + base_plate_t/2, "cap screw engages the pilot");
+    assert(cap_origin == base_q + cap_clear && cap_clear == 2, "cap body 2 mm off the purifier side");
+    assert(cap_origin + cap_wall_t == base_q + 5, "cap body 5 mm proud of the deck edge");
+    assert(cap_finger_t == 2 && cap_finger_w == 10 && cap_finger_len == 14, "snap tongue 2 x 10 x 14");
+    assert(cap_finger_z1 <= cap_flange_z0, "tongue root strain zone clear of the web");
+    assert(cap_barb_z1 + cap_barb_gap == -purifier_top_t, "barb shelf under the top edge skin");
+    assert(cap_barb_h == 3 && cap_barb_d == 0.8, "3 x 45 barb");
+    assert(cap_origin - cap_finger_t - cap_barb_d <= base_q, "barb tip inside 175");
+    assert(cap_origin - cap_finger_t - cap_barb_d >= base_q - pad_notch_w, "barb over the pad corner slot");
+    assert(cap_finger_y0 >= -pad_notch_len && cap_finger_y0 + cap_finger_w <= 0,
+           "tongue inside the pad corner slot");
+    assert(cap_finger_y0 + cap_finger_w <= -cap_flange_w, "tongue clear of the web");
+    assert(cap_wing_w == 14 && cap_wing_h == 8, "release wing 14 x 8");
+    assert(cap_lift_w == 12 && cap_lift_d == 8, "lift finger notch 12 x 8");
+    assert(caddy_tab_w == 10 && caddy_tab_t == 4 && caddy_tab_l == 6, "caddy down hook 10 x 4 x 6");
+    assert(base_tab_slot_w - caddy_tab_w == 2 && base_tab_slot_d - caddy_tab_t == 2,
+           "1 mm hook clearance per side");
+    assert(caddy_tab_y[0] - caddy_tab_w/2 >= caddy_end_wall, "hook clear of the front end wall");
+    assert(caddy_tab_y[1] + caddy_tab_w/2 <= caddy_d - caddy_end_wall, "hook clear of the rear end wall");
+    assert(caddy_y0 + caddy_tab_y[1] + base_tab_slot_w/2 <= -30, "slots behind the seal ring");
+    for (p = base_tab_slot_xy)
+        assert(abs(p[0]) + base_tab_slot_d/2 <= 171, "slot inside 171");
+    assert(abs(caddy_x[5]) + caddy_w/2 + caddy_tab_t <= 171, "hook stays inside 171");
+    for (p = caddy_pilot_all)
+        assert(abs(p[0]) <= base_q - 3, "inner pilot inside the deck");
     assert(mod_y1 <= 173 && mod_w <= 173, "module inside 173");
     assert(abs(caddy_x[0]) + caddy_w/2 <= 173, "caddy inside 173");
     assert(tray_y0 + tray_d/2 <= watch_cap_y1, "tray within the deck");
@@ -365,7 +407,7 @@ module report() {
     echo(str("CHECK|groove|", groove_x, " x ", groove_y0, "..", groove_y1));
     echo(str("CHECK|stack_top|", stack_top));
     echo(str("CHECK|ballast_kg|", tray_bar_n * bar_mass));
-    echo(str("CHECK|acorn_engagement|", rod_z_top - (stack_top - acorn_recess_depth)));
+    echo(str("CHECK|thumb_nut_engagement|", rod_z_top - (stack_top - cap_nut_recess_depth)));
     echo(str("CHECK|host_clear_side|", host_clear_side));
     echo(str("CHECK|cable_notch_cap_gap|", base_q - (abs(cable_notch_x[5]) + cable_notch_w/2)));
     echo(str("CHECK|cable_tie_seal_gap|", abs(cable_tie_y) - cable_tie_d/2 - groove_y1));

@@ -37,7 +37,8 @@ GROUPS = {
     "duct_l": "duct_at(-1);",
     "duct_cap": "for (sx = [-1, 1]) duct_cap_at(sx);",
     "cap": "for (sx = [-1, 1]) watch_cap_at(sx);",
-    "corner_cap": "for (c = [0:3]) place_cap(c);",
+    "corner_cap": "for (corner = [0:3]) place_cap(corner);",
+    "corner_cap1": "place_cap(0);",
     "foot": "for (p = feet_xy) translate([p[0], p[1], 0]) base_foot();",
     "pad": "plate_part();",
     "key": (
@@ -47,6 +48,7 @@ GROUPS = {
         " rotate([0, 0, 90]) splice_key(); }"
     ),
     "base": "base_part();",
+    "purifier": "purifier_model();",
     "cables": "cables();",
     "cable_dc": "cables_dc();",
     "cable_ac": "cables_ac();",
@@ -57,17 +59,6 @@ GROUPS = {
         " base_plate_z0 - 3]) cube([w, cable_notch_d, base_plate_t + 5]); }"
     ),
     "caddy": "for (x = caddy_x) caddy_at(x);",
-    "cap_screws": "cap_screws();",
-    "pad": "plate_part();",
-    "cap_screw_0": "cap_screw(0);",
-    "cap_screw_1": "cap_screw(1);",
-    "cap_screw_2": "cap_screw(2);",
-    "cap_screw_3": "cap_screw(3);",
-    "cap_screw_4": "cap_screw(4);",
-    "cap_screw_5": "cap_screw(5);",
-    "cap_screw_6": "cap_screw(6);",
-    "cap_screw_7": "cap_screw(7);",
-
     "rod": "rods();",
 }
 CASES: List[Tuple] = [
@@ -96,7 +87,6 @@ CASES: List[Tuple] = [
     ("cable_ac", "caddy"),
     ("cable_ac", "corner_cap"),
     ("cables", "corner_cap"),
-    ("cable_ac", "cap_screws"),
     ("cables", "pad", 0.0, 6.0),
     ("cable_net", "cable_ac"),
     ("cap", "foot"),
@@ -104,20 +94,17 @@ CASES: List[Tuple] = [
     ("module", "base"),
     ("module", "host", 100.0),
     ("key", "rod"),
-    ("cap_screws", "pad"),
-    ("cap_screws", "module"),
-    ("cap_screws", "caddy"),
-    ("cap_screws", "psu"),
-    ("cap_screws", "base", 1.0),
-    ("cap_screw_0", "base", 8.0),
-    ("cap_screw_1", "base", 8.0),
-    ("cap_screw_2", "base", 8.0),
-    ("cap_screw_3", "base", 8.0),
-    ("cap_screw_4", "base", 8.0),
-    ("cap_screw_5", "base", 8.0),
-    ("cap_screw_6", "base", 8.0),
-    ("cap_screw_7", "base", 8.0),
 
+    ("cap", "purifier"),
+    ("corner_cap", "pad"),
+    ("corner_cap", "base"),
+    ("corner_cap", "purifier"),
+    ("corner_cap", "foot"),
+    ("corner_cap", "caddy"),
+    ("corner_cap", "duct"),
+    ("corner_cap1", "cable_notch"),
+    ("cables", "corner_cap"),
+    ("caddy", "base"),
 ]
 
 
@@ -171,9 +158,9 @@ def volume_of(a: str, b: str, tmp: Path, trimesh) -> float:
 
 
 def caddy_volume_check(trimesh) -> int:
-    path = REPO_ROOT / "stl" / "caddy.stl"
+    path = REPO_ROOT / "stl" / "caddy_r.stl"
     if not path.is_file():
-        print("caddy.stl missing; run build.sh first")
+        print("caddy_r.stl missing; run build.sh first")
         return 1
     mesh = trimesh.load(str(path), force="mesh")
     vol_cm3 = abs(float(mesh.volume)) / 1000.0

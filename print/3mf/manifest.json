@@ -13,7 +13,7 @@
       "number": 1,
       "slug": "base_1",
       "file": "plate_1_base_1.3mf",
-      "sha256": "6511f1b3b7be891168341ef49b6e767657ca16304383064b079a2db00358063b",
+      "sha256": "79eb9a2db2f2e73ac1fb0ef72f117d2caa839f626bbcbf7d4e2d52d0a5cedc28",
       "brim": "outer",
       "bounds_mm": {
         "min_x": 75.0,
@@ -51,7 +51,7 @@
       "number": 2,
       "slug": "base_2",
       "file": "plate_2_base_2.3mf",
-      "sha256": "fbf68c7190c775ea994f6be2b00e4f1157c29cc9635603acf607ef84ffa84b60",
+      "sha256": "f672f77230ab049f44a9ea9b3e8efa781b34d160739995f83031712eaf825d44",
       "brim": "outer",
       "bounds_mm": {
         "min_x": 75.0,
@@ -89,7 +89,7 @@
       "number": 3,
       "slug": "base_3",
       "file": "plate_3_base_3.3mf",
-      "sha256": "12aa4f0c8d4e50b64fe0d04b81f0a8b5b117f5fe978f746f61bbe79d58f84b17",
+      "sha256": "c0e61e223d89169713eb97008b0ed452ec81484117c0033849ba99b33e17d1c7",
       "brim": "outer",
       "bounds_mm": {
         "min_x": 75.0,
@@ -127,7 +127,7 @@
       "number": 4,
       "slug": "base_4",
       "file": "plate_4_base_4.3mf",
-      "sha256": "62531c9ffd4fd02558cb1458e9da4a909dd96ab1429f287c87a9a3af12d0f2ba",
+      "sha256": "2a99a5fe9c286df360204c2f68716b731e6b08aaae35aab2c3fd99d864c6ec97",
       "brim": "outer",
       "bounds_mm": {
         "min_x": 75.0,
@@ -165,7 +165,7 @@
       "number": 5,
       "slug": "module_1",
       "file": "plate_5_module_1.3mf",
-      "sha256": "fca6dccf154cb2c3e0e4ec2e8a33fdb2ab05e92ef5b7801fd919d3ae0f679142",
+      "sha256": "4e6b6b7e366b4a349bb6899e83567c81355739c88d9517542b4fea389cba5863",
       "brim": "outer",
       "bounds_mm": {
         "min_x": 87.5,
@@ -203,7 +203,7 @@
       "number": 6,
       "slug": "module_2",
       "file": "plate_6_module_2.3mf",
-      "sha256": "18d264545e685d2c04c44e859b4e1a5da9888e3dabb17cc6e0288ffc2b015e47",
+      "sha256": "30492b527bafb9d7cf0ca8d388265f8407bba262d5aa3a90961b62e668e3ff8f",
       "brim": "outer",
       "bounds_mm": {
         "min_x": 87.5,
@@ -241,7 +241,7 @@
       "number": 7,
       "slug": "cap_1",
       "file": "plate_7_cap_1.3mf",
-      "sha256": "a65c230f866b9bc8b70536e3233cb9a52278025b7c91c957e4f8015e2f15afc7",
+      "sha256": "cec5e4b18ada5a183a69fb2a0daf5cc9d121ca0a050f9a5e1cfc4ee85d6e038a",
       "brim": "none",
       "bounds_mm": {
         "min_x": 87.5,
@@ -279,7 +279,7 @@
       "number": 8,
       "slug": "cap_2",
       "file": "plate_8_cap_2.3mf",
-      "sha256": "ff173df4ecf7ef956035c785b1a2c5e194b373e1f0905864419c29225c77c104",
+      "sha256": "46e62e1c15cc3fff83a8e9e58991edb9abb581547d04150e5ff7abac7ce5c5f4",
       "brim": "none",
       "bounds_mm": {
         "min_x": 87.5,
@@ -317,7 +317,7 @@
       "number": 9,
       "slug": "duct_1",
       "file": "plate_9_duct_1.3mf",
-      "sha256": "9b8de53db91007112296e40c884f9387b394098925cbe522a6423cf0c9dbcad6",
+      "sha256": "7dcfac0e0156babd1b70cb9a654f152adf6800147d16b296aa2e51c83dc81902",
       "brim": "outer",
       "bounds_mm": {
         "min_x": 91.5,
@@ -355,7 +355,7 @@
       "number": 10,
       "slug": "duct_2",
       "file": "plate_10_duct_2.3mf",
-      "sha256": "288cbf196040c54bdd462a8fe762df83d27332fa2e595c81d0ca6311b44eaf65",
+      "sha256": "5bb7c0c1bad2de580c803eff611e1ecaf4716911c1a69b0796ed24802a50161c",
       "brim": "outer",
       "bounds_mm": {
         "min_x": 91.5,
@@ -393,7 +393,7 @@
       "number": 11,
       "slug": "duct_cap_1",
       "file": "plate_11_duct_cap_1.3mf",
-      "sha256": "232b2b4e13c3b61c00e81532b2cc0355b46ba74b30b32fa93bd450a3883fa12c",
+      "sha256": "2255c9b781b583cfd6caccfa51451bcc82d648f8846fb427f7963054601abfa0",
       "brim": "none",
       "bounds_mm": {
         "min_x": 91.5,
@@ -431,7 +431,7 @@
       "number": 12,
       "slug": "duct_cap_2",
       "file": "plate_12_duct_cap_2.3mf",
-      "sha256": "554f0936f8b668d1cb74342cbf08fb186b1019cc124aa55eaba2cfbf9b8194f9",
+      "sha256": "60e1d6c8bcdb603d5a83dd4b0743ba05a753e97a1c0aa8153839c9dba74f3518",
       "brim": "none",
       "bounds_mm": {
         "min_x": 91.5,
@@ -469,20 +469,20 @@
       "number": 13,
       "slug": "caddy_1",
       "file": "plate_13_caddy_1.3mf",
-      "sha256": "ffaf4240263d71f23c6affb7b5eafa3a778107d7f015b49dbb8c8e524d584786",
+      "sha256": "baa7895e3201ddbec4ace85df43086624b786f857df1ba5cc86393d2a2332f80",
       "brim": "outer",
       "bounds_mm": {
-        "min_x": 105.5,
+        "min_x": 99.5,
         "min_y": 98.55,
-        "max_x": 244.5,
+        "max_x": 250.5,
         "max_y": 221.45,
         "margin_required": 7.0
       },
       "objects": [
         {
-          "role": "caddy",
+          "role": "caddy_l",
           "count": 3,
-          "stl": "stl/caddy.stl"
+          "stl": "stl/caddy_l.stl"
         }
       ],
       "printer_model": "Bambu Lab H2C",
@@ -507,20 +507,20 @@
       "number": 14,
       "slug": "caddy_2",
       "file": "plate_14_caddy_2.3mf",
-      "sha256": "aab8b9f3431e6bf761b2d84909cf3c7eed95babc742946bfe2f9a567bcebb1a2",
+      "sha256": "7a8cf6850f9c5f63e2b4f3c74c3991672a487faf7c354bc2d1c724fcce4c1018",
       "brim": "outer",
       "bounds_mm": {
-        "min_x": 105.0,
+        "min_x": 99.5,
         "min_y": 72.55,
-        "max_x": 245.0,
+        "max_x": 250.5,
         "max_y": 292.45,
         "margin_required": 7.0
       },
       "objects": [
         {
-          "role": "caddy",
+          "role": "caddy_r",
           "count": 3,
-          "stl": "stl/caddy.stl"
+          "stl": "stl/caddy_r.stl"
         },
         {
           "role": "tray",
@@ -548,15 +548,15 @@
     },
     {
       "number": 15,
-      "slug": "corner_caps_feet_keys",
-      "file": "plate_15_corner_caps_feet_keys.3mf",
-      "sha256": "217f371f9c66abc22a8c05522212de6175792eddf719b52ff99db6f07dc550f3",
+      "slug": "corner_caps_feet_keys_nuts",
+      "file": "plate_15_corner_caps_feet_keys_nuts.3mf",
+      "sha256": "f0ea6f2ff210b7543e36a20cab2b6677e5abd2ef3319109b1496c9ddc537e8d8",
       "brim": "none",
       "bounds_mm": {
-        "min_x": 36.0,
-        "min_y": 39.0,
-        "max_x": 314.0,
-        "max_y": 281.0,
+        "min_x": 69.6,
+        "min_y": 8.05,
+        "max_x": 280.4,
+        "max_y": 311.95,
         "margin_required": 2.0
       },
       "objects": [
@@ -574,6 +574,11 @@
           "role": "key",
           "count": 8,
           "stl": "stl/splice_key.stl"
+        },
+        {
+          "role": "thumb_nut",
+          "count": 3,
+          "stl": "stl/thumb_nut.stl"
         }
       ],
       "printer_model": "Bambu Lab H2C",
@@ -598,7 +603,7 @@
       "number": 16,
       "slug": "gauge",
       "file": "plate_16_gauge.3mf",
-      "sha256": "e1a66149038a3e33dc99bbc9ebbf6eec1bd2c20e35946b2a0887ab06946a0031",
+      "sha256": "edb72bd759dba933d2baac70552cf11169285b55324a2c1aeba16e8824043da7",
       "brim": "none",
       "bounds_mm": {
         "min_x": 23.0,

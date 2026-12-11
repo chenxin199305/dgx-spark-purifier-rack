@@ -29,7 +29,9 @@ emit module stl/module.stl
 for k in 0 1; do emit duct "stl/duct_$k.stl"; done
 for k in 0 1; do emit duct_cap "stl/duct_cap_$k.stl"; done
 emit cap stl/cap.stl
-emit caddy stl/caddy.stl
+emit caddy_r stl/caddy_r.stl
+emit caddy_l stl/caddy_l.stl
+emit thumb_nut stl/thumb_nut.stl
 emit corner_cap_print stl/corner_cap_print.stl
 emit base_foot stl/base_foot.stl
 emit splice_key stl/splice_key.stl

@@ -66,7 +66,9 @@ ROLE_PATTERNS: Dict[str, List[str]] = {
     "duct1": ["duct_1.stl"],
     "duct_cap0": ["duct_cap_0.stl"],
     "duct_cap1": ["duct_cap_1.stl"],
-    "caddy": ["caddy.stl"],
+    "caddy_l": ["caddy_l.stl"],
+    "caddy_r": ["caddy_r.stl"],
+    "thumb_nut": ["thumb_nut.stl"],
     "corner_cap": ["corner_cap_print.stl"],
     "foot": ["base_foot.stl"],
     "key": ["splice_key.stl"],
@@ -84,11 +86,13 @@ REQUIRED_ROLES = [
     "duct1",
     "duct_cap0",
     "duct_cap1",
-    "caddy",
+    "caddy_l",
+    "caddy_r",
     "corner_cap",
     "foot",
     "key",
     "tray",
+    "thumb_nut",
     "gauge",
 ]
 
@@ -177,13 +181,14 @@ def plate_specs(resolved: Dict[str, Path]) -> List[Dict[str, object]]:
         plates.append({"number": 11 + i, "slug": "duct_cap_%d" % (i + 1),
                        "parts": [("duct_cap%d" % i, 1)], "brim": "none"})
     for i in range(2):
-        parts = [("caddy", 3)]
+        parts = [("caddy_l" if i == 0 else "caddy_r", 3)]
         if i == 1:
             parts.append(("tray", 1))
         plates.append({"number": 13 + i, "slug": "caddy_%d" % (i + 1),
                        "parts": parts, "brim": "outer"})
-    plates.append({"number": 15, "slug": "corner_caps_feet_keys",
-                   "parts": [("corner_cap", 8), ("foot", 4), ("key", 8)], "brim": "none"})
+    plates.append({"number": 15, "slug": "corner_caps_feet_keys_nuts",
+                   "parts": [("corner_cap", 8), ("foot", 4), ("key", 8),
+                             ("thumb_nut", 3)], "brim": "none"})
     plates.append({"number": 16, "slug": "gauge",
                    "parts": [("gauge", 1)], "brim": "none"})
     return plates
