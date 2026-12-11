@@ -33,6 +33,9 @@ c_cable = [0.10, 0.40, 1.00, 0.92];
 c_ac    = [1.00, 0.50, 0.05, 0.95];
 c_tie   = [0.10, 0.65, 0.25, 0.95];
 c_cross = [1.00, 0.10, 0.10, 0.98];
+c_wire_dc  = [0.20, 0.20, 0.20];
+c_wire_net = [0.169, 0.435, 0.702];
+c_wire_ac  = [0.067, 0.067, 0.067];
 
 eps = 0.02;
 
@@ -80,14 +83,15 @@ module seal_ring_2d(w) {
 // with a 3 x 45 entry flare on the top rim.
 module cable_notch_cut(x, sy) {
     translate([x, sy*cable_notch_y, 0]) {
-        translate([-cable_notch_w/2, -sy*cable_notch_d, base_plate_z0 - 1])
+        translate([-cable_notch_w/2, sy > 0 ? -cable_notch_d : 0, base_plate_z0 - 1])
             cube([cable_notch_w, cable_notch_d, base_plate_t + 2]);
         hull() {
-            translate([-cable_notch_w/2, -sy*cable_notch_d,
+            translate([-cable_notch_w/2, sy > 0 ? -cable_notch_d : 0,
                        base_plate_z0 + base_plate_t - cable_notch_chamfer])
                 cube([cable_notch_w, cable_notch_d, 0.02]);
             translate([-cable_notch_w/2 - cable_notch_chamfer,
-                       -sy*(cable_notch_d + cable_notch_chamfer),
+                       sy > 0 ? -(cable_notch_d + cable_notch_chamfer)
+                              : -cable_notch_chamfer,
                        base_plate_z0 + base_plate_t + 0.01])
                 cube([cable_notch_w + 2*cable_notch_chamfer,
                       cable_notch_d + 2*cable_notch_chamfer, 0.02]);
@@ -198,6 +202,12 @@ module corner_cap() {
             cube([cap_flange_w + 2, cap_flange_w + 2, 2]);
         translate([-cap_flange_w - 1, -cap_flange_w - 1, cap_flange_z0 - 0.5])
             cube([cap_flange_w + 2, cap_flange_w + 2, 1.5]);
+        // cable clearance under the base front/rear ports.  Both edges are cut
+        // so the caps stay interchangeable under 180 deg rotations.
+        translate([-cap_flange_w, -9, -0.01])
+            cube([16, 12, cap_flange_z1 + 0.02]);
+        translate([-9, -cap_flange_w, -0.01])
+            cube([12, 16, cap_flange_z1 + 0.02]);
     }
 }
 
@@ -569,6 +579,102 @@ module psu_refs(alpha = 1.0) {
         caddy_psu_local(alpha);
 }
 
+// ================================================================== CABLES ==
+// DC (grey) and LAN (blue) leave the caddy hook, drop outside the front edge,
+// run in the 12 mm plenum (through the 6.5 x 3 seal groove) and rise behind the
+// module into the host tail.  AC (near black) stays on the caddy side and drops
+// to the floor outside the front edge.  Outer lanes shift inward under the plate
+// to clear the feet and the corner-cap screws.
+function _ln(a, b, step = 8) =
+    let(n = max(1, ceil(norm(b - a) / step)))
+        [for (i = [0:n]) a + (b - a) * i / n];
+
+function _arc_yz(x, cy, cz, r, a0, a1, step = 1.2) =
+    let(n = max(2, ceil(abs(a1 - a0) * 3.14159 / 180 * r / step)))
+        [for (i = [0:n]) let(a = a0 + (a1 - a0) * i / n)
+            [x, cy + r*cos(a), cz + r*sin(a)]];
+
+function _arc_xy(z, cx, cy, r, a0, a1, step = 1.0) =
+    let(n = max(2, ceil(abs(a1 - a0) * 3.14159 / 180 * r / step)))
+        [for (i = [0:n]) let(a = a0 + (a1 - a0) * i / n)
+            [cx + r*cos(a), cy + r*sin(a), z]];
+
+// lateral S-bend in the plenum; forward is +y, s = +1 shifts toward +x
+function _shift(x0, x1, y0, z, s) = concat(
+    _arc_xy(z, x0 + s*3, y0, 3, s > 0 ? 180 : 0, 90),
+    _ln([x0 + s*3, y0 + 3, z], [x1 - s*3, y0 + 3, z], 4),
+    _arc_xy(z, x1 - s*3, y0 + 6, 3, 270, s > 0 ? 360 : 180)
+);
+
+function _cable_dc(x) =
+    let(s = x > 0 ? -1 : 1, cx = x + s*13, outer = abs(x) > 100)
+    concat(
+        _ln([x, -150, 120], [x, -163, 128]),
+        _ln([x, -163, 128], [x, -176, 124]),
+        _ln([x, -176, 124], [x, -176, 8]),
+        _arc_yz(x, -170, 8, 6, 180, 270),
+        _ln([x, -170, 2], [x, -157, 2]),
+        outer ? _shift(x, cx, -157, 2, s) : _ln([x, -157, 2], [x, 145, 2]),
+        outer ? _ln([cx, -151, 2], [cx, 145, 2]) : [],
+        outer ? _shift(cx, x, 145, 2, -s) : [],
+        _ln([x, outer ? 151 : 145, 2], [x, 170, 2]),
+        _arc_yz(x, 170, 8, 6, 270, 360),
+        _ln([x, 176, 8], [x, 176, 96]),
+        _ln([x, 176, 96], [x, 169, 96])
+    );
+
+function _cable_net(x) =
+    let(lx = x + 5, s = x > 0 ? -1 : 1, cx = lx + s*13.5, outer = abs(x) > 100)
+    concat(
+        _ln([lx, -150, 120], [lx, -163, 128]),
+        _ln([lx, -163, 128], [lx, -176, 124]),
+        _ln([lx, -176, 124], [lx, -176, 8]),
+        _arc_yz(lx, -170, 8, 6, 180, 270),
+        _ln([lx, -170, 2], [lx, -157, 2]),
+        outer ? _shift(lx, cx, -157, 2, s) : _ln([lx, -157, 2], [lx, 145, 2]),
+        outer ? _ln([cx, -151, 2], [cx, 145, 2]) : [],
+        outer ? _shift(cx, lx, 145, 2, -s) : [],
+        _ln([lx, outer ? 151 : 145, 2], [lx, 170, 2]),
+        _arc_yz(lx, 170, 8, 6, 270, 360),
+        _ln([lx, 176, 8], [lx, 176, 96]),
+        _ln([lx, 176, 96], [lx, 169, 96])
+    );
+
+function _cable_ac(x) =
+    concat(
+        _ln([x, -150, 116], [x, -178, 116]),
+        _arc_yz(x, -178, 110, 6, 90, 180),
+        _ln([x, -184, 110], [x, -184, 6]),
+        _arc_yz(x, -188, 6, 4, 0, -90),
+        _ln([x, -188, 2], [x, -196, 2], 4)
+    );
+
+function _plen(pts, i = 0, acc = 0) =
+    i >= len(pts) - 1 ? acc : _plen(pts, i + 1, acc + norm(pts[i + 1] - pts[i]));
+function _sum(v, i = 0, acc = 0) = i >= len(v) ? acc : _sum(v, i + 1, acc + v[i]);
+
+cable_dc_len  = _sum([for (x = cable_notch_x) _plen(_cable_dc(x))]);
+cable_net_len = _sum([for (x = cable_notch_x) _plen(_cable_net(x))]);
+cable_ac_len  = _sum([for (x = cable_notch_x) _plen(_cable_ac(x))]);
+
+module cable_tube(pts, d, col, alpha = 1) {
+    color([col[0], col[1], col[2], alpha])
+        for (i = [0 : len(pts) - 2]) {
+            hull() {
+                translate(pts[i]) sphere(d = d, $fn = 10);
+                translate(pts[i + 1]) sphere(d = d, $fn = 10);
+            }
+        }
+}
+
+module cables(d_scale = 1, alpha = 1) {
+    for (x = cable_notch_x) {
+        cable_tube(_cable_dc(x), 4*d_scale, c_wire_dc, alpha);
+        cable_tube(_cable_net(x), 3.2*d_scale, c_wire_net, alpha);
+        cable_tube(_cable_ac(x), 4*d_scale, c_wire_ac, alpha);
+    }
+}
+
 module pad_2d() {
     difference() {
         rrect_2d(plate_w, plate_d, base_outer_r);
@@ -625,7 +731,8 @@ module stage_floor(z = -purifier_h - 34) {
 }
 
 // ================================================================ ASSEMBLY ==
-module rack_assembly(show_refs = true, ghost = false, ballast = true, hosts = true) {
+module rack_assembly(show_refs = true, ghost = false, ballast = true, hosts = true,
+                     show_cables = true) {
     if (show_refs) plate_part();
     color(c_body) base_part();
     splice_keys();
@@ -646,6 +753,8 @@ module rack_assembly(show_refs = true, ghost = false, ballast = true, hosts = tr
     for (p = rod_xy_all)
         translate([p[0], p[1], cap_z0 + cap_h - acorn_recess_depth + washer_t + eps])
             acorn_nut();
+
+    if (show_cables) cables();
 
     if (show_refs) {
         purifier_model();
@@ -736,14 +845,31 @@ module foot_dashes() {
         cylinder(d = 2.6, h = 1, $fn = 8);
 }
 
+// thin plan overlay for the top view: the real tubes are hidden under the
+// hosts, so the route is projected 2 mm above the stack in Ø2 lines.
+module cables_top() {
+    z = stack_top + 2;
+    for (x = cable_notch_x) {
+        color(c_wire_ac) translate([x - 1, -196, z]) cube([2, 46, 0.8]);
+        color(c_wire_dc) translate([x - 1, -150, z]) cube([2, 325, 0.8]);
+        color(c_wire_net) translate([x + 4, -150, z]) cube([2, 325, 0.8]);
+        color(c_wire_ac) translate([x, -150, z]) cylinder(d = 5, h = 1.2, $fn = 16);
+        color(c_wire_dc) translate([x, -152, z]) cylinder(d = 5, h = 1.2, $fn = 16);
+        color(c_wire_net) translate([x + 5, -152, z]) cylinder(d = 5, h = 1.2, $fn = 16);
+        color(c_wire_dc) translate([x, 176, z]) cylinder(d = 5, h = 1.2, $fn = 16);
+        color(c_wire_net) translate([x + 5, 176, z]) cylinder(d = 5, h = 1.2, $fn = 16);
+    }
+}
+
 module top_view() {
     color(c_body) base_part();
-    host_refs(0.55);
+    host_refs(0.30);
     for (x = caddy_x) color(c_caddy_top) caddy_at(x);
     // caps sit under the deck: project their plan above it
     for (corner = [0:3])
         translate([0, 0, base_top_z + 1 - cap_flange_z0])
             color(c_cap_top) place_cap(corner);
+    cables_top();
     top_envelope();
     stage_floor();
     color(c_dark)
@@ -798,13 +924,14 @@ module cable_view() {
     host_refs(0.08);
     for (corner = [0:3])
         color([c_cap_top[0], c_cap_top[1], c_cap_top[2], 0.20]) place_cap(corner);
+    cables(1, 0.55);
 
     // one projected route per lane: rear port -> front port -> caddy top, AC out
     for (x = cable_notch_x) {
         dash_y(x, cable_notch_y + 1, caddy_y0 - 5, z, c_cable);
-        dash_y(x, caddy_y0 - 5, -cable_notch_y - 16, z, c_ac);
+        dash_y(x, caddy_y0 - 5, -cable_notch_y - 16, z, c_wire_ac);
         flat_arrow(x, cable_notch_y + 4, 1, c_cable);
-        flat_arrow(x, -cable_notch_y - 17, -1, c_ac);
+        flat_arrow(x, -cable_notch_y - 17, -1, c_wire_ac);
         for (sy = [-1, 1]) cable_notch_mark(x, sy);
         for (sy = [-1, 1]) slot_outline(x - sy*cable_tie_dx, sy*cable_tie_y,
                                         cable_tie_w, cable_tie_d,
@@ -819,9 +946,11 @@ module cable_view() {
         translate([-320, 118, base_top_z + 1]) linear_extrude(0.8)
             text("城下走线（板下投影）", size = 10, font = "Heiti SC");
         color(c_cable) translate([-320, 103, base_top_z + 1]) linear_extrude(0.8)
-            text("蓝 = DC + 网线", size = 8, font = "Heiti SC");
-        color(c_ac) translate([-320, 92, base_top_z + 1]) linear_extrude(0.8)
-            text("橙 = AC（仓顶向前出前口）", size = 8, font = "Heiti SC");
+            text("蓝虚线 = 板下路由（DC + 网线）", size = 8, font = "Heiti SC");
+        color(c_wire_ac) translate([-320, 92, base_top_z + 1]) linear_extrude(0.8)
+            text("黑 = AC（仓顶向前出前口）", size = 8, font = "Heiti SC");
+        translate([-320, 68, base_top_z + 1]) linear_extrude(0.8)
+            text("灰=DC、蓝=网线、黑=AC", size = 8, font = "Heiti SC");
         translate([195, 182, base_top_z + 1]) linear_extrude(0.8)
             text("前后过线口 16 x 12（12 处）", size = 9, font = "Heiti SC");
         translate([195, -22, base_top_z + 1]) linear_extrude(0.8)
@@ -845,7 +974,7 @@ module fold_arrow(x, y0 = 4) {
 }
 
 module air_iso_view() {
-    rack_assembly(true, true, false, false);
+    rack_assembly(true, true, false, false, false);
     %host_refs(0.5);
     for (sx = [-1, 1], x = host_x) fold_arrow(sx*x);
     for (sx = [-1, 1], x = host_x)
@@ -868,7 +997,7 @@ module harrow(y, z, len) {
 module air_section_view() {
     difference() {
         intersection() {
-            rack_assembly(true, false, false);
+            rack_assembly(true, false, false, true, false);
             translate([-400, -400, -10]) cube([800, 800, 250]);
         }
         color([0.92, 0.92, 0.90]) translate([27, -400, -800]) cube([400, 800, 1200]);
@@ -885,7 +1014,7 @@ module air_section_view() {
 }
 
 module air_view(z = tray_z0 + tray_h + 4, z_b = 200, label_rot = 0) {
-    rack_assembly(true, true, false);
+    rack_assembly(true, true, false, true, false);
     air_overlay(z, z_b, label_rot);
     stage_floor(-40);
 }
@@ -947,5 +1076,12 @@ else if (part == "ballast_tray") ballast_tray();
 else if (part == "pad_template") pad_2d();
 else if (part == "purifier") purifier_model();
 else if (part == "assembly") assembly_view();
-else if (part == "check") { report(); check_gauge(); }
+else if (part == "check") {
+    report();
+    echo(str("CHECK|cable_dc_len_mm|", cable_dc_len));
+    echo(str("CHECK|cable_net_len_mm|", cable_net_len));
+    echo(str("CHECK|cable_ac_len_mm|", cable_ac_len));
+    echo(str("CHECK|cable_total_mm|", cable_dc_len + cable_net_len + cable_ac_len));
+    check_gauge();
+}
 else assert(false, str("unknown part: ", part));
