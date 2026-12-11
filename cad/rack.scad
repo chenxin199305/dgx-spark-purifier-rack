@@ -128,7 +128,11 @@ module base_part() {
         for (p = cable_tie_xy)
             translate([p[0] - cable_tie_w/2, p[1] - cable_tie_d/2, base_plate_z0 - 1])
                 cube([cable_tie_w, cable_tie_d, base_plate_t + 2]);
-        // 10 x 6 relief through the seal skirt at each of the 12 crossings
+        // AC pass through the plate at each caddy's front-middle
+        for (x = caddy_x)
+            translate([x - caddy_floor_cut_w/2, caddy_y0, base_plate_z0 - 0.1])
+                cube([caddy_floor_cut_w, caddy_floor_cut_d, base_plate_t + 0.2]);
+        // 10 x 7 relief through the seal skirt at each of the 12 crossings
         for (xc = cable_skirt_x, sy = [-1, 1])
             translate([xc - cable_skirt_w/2, sy > 0 ? 18.5 : -32.5, -0.01])
                 cube([cable_skirt_w, 18, cable_skirt_h + 0.02]);
@@ -208,10 +212,10 @@ module corner_cap() {
             cube([cap_flange_w + 2, cap_flange_w + 2, 1.5]);
         // cable clearance under the base front/rear ports.  Both edges are cut
         // so the caps stay interchangeable under 180 deg rotations.
-        translate([-cap_flange_w, -9, -0.01])
-            cube([16, 12, cap_flange_z1 + 0.02]);
-        translate([-9, -cap_flange_w, -0.01])
-            cube([12, 16, cap_flange_z1 + 0.02]);
+        translate([-cap_flange_w, -9, -3.01])
+            cube([16, 12, cap_flange_z1 + 3.02]);
+        translate([-9, -cap_flange_w, -3.01])
+            cube([12, 16, cap_flange_z1 + 3.02]);
     }
 }
 
@@ -430,14 +434,17 @@ module caddy_part() {
         for (z = caddy_hook_z) {
             translate([caddy_w/2, -caddy_hook_len + 5, z - 10])
                 cylinder(d = caddy_hook_hole, h = 20, $fn = 24);
-            translate([caddy_w/2 - 5, -caddy_hook_len, z - 2])
-                cube([10, 10, 12.2]);
+            translate([caddy_w/2 - 7, -caddy_hook_len, z - 8])
+                cube([14, 10, 18.2]);
         }
         // corner cap screw clearance + head counterbore
         for (x = [17.5, 27.5]) {
             translate([x, 4, -1]) cylinder(d = 5.5, h = caddy_floor_t + 2, $fn = 12);
             translate([x, 4, -0.1]) cylinder(d = 8, h = 3.6, $fn = 16);
         }
+        // AC floor pass at the front-middle
+        translate([caddy_w/2 - caddy_floor_cut_w/2, -0.1, -0.1])
+            cube([caddy_floor_cut_w, caddy_floor_cut_d + 0.1, caddy_floor_t + 0.2]);
         // floor screws
         for (p = caddy_screw_xy) {
             translate([p[0], p[1], -1]) cylinder(d = 4.4, h = caddy_floor_t + 2, $fn = 12);
@@ -614,53 +621,59 @@ function _shift(x0, x1, y0, z, s) = concat(
 );
 
 function _cable_dc(x) =
-    let(s = x > 0 ? -1 : 1, cx = x + s*13, outer = abs(x) > 100)
+    let(s = x > 0 ? 1 : -1, lx = x - s*3, cx = x - s*13, outer = abs(x) > 100)
     concat(
-        _ln([x + (x > 0 ? -2.5 : 2.5), -148, 138], [x, -148, 146.5]),
-        _ln([x, -148, 146.5], [x, -156, 144]),
-        _ln([x, -156, 144], [x, -168, 131]),
-        _ln([x, -168, 131], [x, -174, 124]),
-        _ln([x, -174, 124], [x, -174, 8]),
-        _arc_yz(x, -168, 8, 6, 180, 270),
-        _ln([x, -168, 2], [x, -160, 2]),
-        outer ? _shift(x, cx, -160, 2, s) : _ln([x, -160, 2], [x, 154, 2]),
-        outer ? _ln([cx, -154, 2], [cx, 154, 2]) : [],
-        outer ? _shift(cx, x, 154, 2, -s) : [],
-        _ln([x, outer ? 160 : 154, 2], [x, 170, 2]),
-        _arc_yz(x, 170, 8, 6, 270, 360),
-        _ln([x, 176, 8], [x, 176, 96]),
-        _ln([x, 176, 96], [x, 169, 96])
-    );
-
-function _cable_net(x) =
-    let(lx = x > 0 ? x + 5 : x - 5, s = x > 0 ? -1 : 1, cx = lx + s*13.5, outer = abs(x) > 100)
-    concat(
-        _ln([x + (x > 0 ? 2.5 : -2.5), -148, 138], [lx, -148, 146.5]),
-        _ln([lx, -148, 146.5], [lx, -156, 144]),
-        _ln([lx, -156, 144], [lx, -168, 131]),
-        _ln([lx, -168, 131], [lx, -174, 124]),
-        _ln([lx, -174, 124], [lx, -174, 8]),
-        _arc_yz(lx, -168, 8, 6, 180, 270),
-        _ln([lx, -168, 2], [lx, -152, 2]),
-        outer ? _shift(lx, cx, -152, 2, s) : _ln([lx, -152, 2], [lx, 146, 2]),
-        outer ? _ln([cx, -146, 2], [cx, 146, 2]) : [],
-        outer ? _shift(cx, lx, 146, 2, -s) : [],
-        _ln([lx, outer ? 152 : 146, 2], [lx, 170, 2]),
-        _arc_yz(lx, 170, 8, 6, 270, 360),
-        _ln([lx, 176, 8], [lx, 176, 96]),
+        _ln([lx, -150, 130], [lx, -150, 148]),
+        _arc_yz(lx, -175, 148, 25, 0, 90),
+        _ln([lx, -175, 173], [lx, -171, 173]),
+        _arc_yz(lx, -171, 148, 25, 90, 180),
+        _ln([lx, -196, 148], [lx, -196, 26.6]),
+        _arc_yz(lx, -171, 26.6, 25, 180, 270),
+        _ln([lx, -171, 1.6], [lx, outer ? -160 : 164, 1.6]),
+        outer ? _shift(lx, cx, -160, 1.6, -s) : [],
+        outer ? _ln([cx, -154, 1.6], [cx, 154, 1.6]) : [],
+        outer ? _shift(cx, lx, 154, 1.6, s) : [],
+        _ln([lx, outer ? 160 : 164, 1.6], [lx, 170, 1.6]),
+        _arc_yz(lx, 170, 7.6, 6, 270, 360),
+        _ln([lx, 176, 7.6], [lx, 176, 96]),
         _ln([lx, 176, 96], [lx, 169, 96])
     );
 
-function _cable_ac(x) =
-    let(ax = x - 5)
+function _cable_net(x) =
+    let(s = x > 0 ? 1 : -1, lx = x + s*5, cx = lx - s*13.5, outer = abs(x) > 100,
+        bx = lx + s*2.8, sx = lx - s*0.2)
     concat(
-        _ln([ax, -139.5, 130.05], [ax, -139.5, 151]),
-        _ln([ax, -139.5, 151], [ax, -155, 151]),
-        _ln([ax, -155, 151], [ax, -170, 128]),
-        _ln([ax, -170, 128], [ax, -180, 116]),
-        _ln([ax, -180, 116], [ax, -180, 6]),
-        _arc_yz(ax, -184, 6, 4, 0, -90),
-        _ln([ax, -184, 2], [ax, -192, 2], 4)
+        _ln([lx, -148, 138], [lx, -148, 146.5]),
+        _ln([lx, -148, 146.5], [lx, -156, 144]),
+        _ln([lx, -156, 144], [lx, -168, 131]),
+        _ln([lx, -168, 131], [lx, -174, 124]),
+        _ln([lx, -174, 124], [lx, -174, 12]),
+        _arc_yz(lx, -168, 12, 6, 180, 270),
+        _ln([lx, -168, 6], [lx, -160, 6]),
+        outer ? concat(
+            _ln([lx, -160, 6], [lx, -152, 6]),
+            _shift(lx, cx, -152, 6, -s),
+            _ln([cx, -146, 6], [cx, 146, 6]),
+            _shift(cx, lx, 146, 6, s),
+            _ln([lx, 152, 6], [lx, 170, 6])
+        ) : concat(
+            _ln([lx, -160, 6], [bx, -150, 6]),
+            _ln([bx, -150, 6], [bx, -125, 6]),
+            _ln([bx, -125, 6], [sx, -115, 6]),
+            _ln([sx, -115, 6], [sx, 170, 6])
+        ),
+        _arc_yz(outer ? lx : sx, 170, 12, 6, 270, 360),
+        _ln([outer ? lx : sx, 176, 12], [outer ? lx : sx, 176, 96]),
+        _ln([outer ? lx : sx, 176, 96], [outer ? lx : sx, 169, 96])
+    );
+
+function _cable_ac(x) =
+    let(ax = x + (x > 0 ? 3 : -3))
+    concat(
+        _ln([ax, -120, 22], [ax, -120, 25.9]),
+        _arc_yz(ax, -145, 25.9, 25, 0, -90),
+        _ln([ax, -145, 0.9], [ax, -205, 0.9]),
+        _ln([ax, -205, 0.9], [ax, -205, 3])
     );
 
 function _in_box(p, mn, mx) =
@@ -669,12 +682,12 @@ function _in_box(p, mn, mx) =
 
 for (x = cable_notch_x) {
     assert(norm(_cable_dc(x)[0] - _cable_net(x)[0]) >= 5, "DC/LAN starts separated");
-    assert(_in_box(_cable_dc(x)[0], [x - 10, -153, 135], [x + 10, -143, 141]),
-           "DC start inside the hook plate");
-    assert(_in_box(_cable_net(x)[0], [x - 10, -153, 135], [x + 10, -143, 141]),
-           "LAN start inside the hook plate");
-    assert(_in_box(_cable_ac(x)[0], [x - 22.5, -143, 127.5], [x + 22.5, -30, 130.5]),
-           "AC start on the caddy top");
+    assert(_in_box(_cable_dc(x)[0], [x - 7, -153, 128], [x + 7, -143, 141]),
+           "DC start in the hook U slot");
+    assert(_in_box(_cable_net(x)[0], [x - 7, -153, 128], [x + 7, -143, 141]),
+           "LAN start in the hook U slot");
+    assert(_in_box(_cable_ac(x)[0], [x - 11, -143, 20], [x + 11, -107, 24]),
+           "AC start in the floor cut");
 }
 
 function _plen(pts, i = 0, acc = 0) =
@@ -995,9 +1008,9 @@ module cable_view() {
         translate([-320, 118, base_top_z + 1]) linear_extrude(0.8)
             text("城下走线（板下投影）", size = 10, font = "Heiti SC");
         color(c_cable) translate([-320, 103, base_top_z + 1]) linear_extrude(0.8)
-            text("点线 = 实际走线投影（DC + 网线）", size = 8, font = "Heiti SC");
+            text("点线 = 实际走线投影", size = 8, font = "Heiti SC");
         color(c_wire_ac) translate([-320, 92, base_top_z + 1]) linear_extrude(0.8)
-            text("黑 = AC（仓顶向前出前口）", size = 8, font = "Heiti SC");
+            text("黑 = AC（仓底缺口低出）", size = 8, font = "Heiti SC");
         translate([-320, 68, base_top_z + 1]) linear_extrude(0.8)
             text("灰=DC、蓝=网线、黑=AC", size = 8, font = "Heiti SC");
         translate([195, 182, base_top_z + 1]) linear_extrude(0.8)

@@ -198,9 +198,11 @@ cable_tie_xy     = [for (x = cable_notch_x, sy = [-1, 1])
 cable_cross_y    = [groove_y0 + seal_w/2, groove_y1 - seal_w/2];
 // 10 x 6 skirt relief at each of the 12 seal crossings: the cable pair sits
 // in it at z2, so the skirt (solid z0..12) is not pierced.
-cable_skirt_w    = 10;
-cable_skirt_h    = 6;
-cable_skirt_x    = [-124.25, -83.5, -29.5, 29.5, 83.5, 124.25];
+cable_skirt_w    = 12;
+cable_skirt_h    = 8;
+cable_skirt_x    = [-124.25, -81.6, -27.6, 27.6, 81.6, 124.25];
+caddy_floor_cut_w = 22;               // AC floor pass, front-middle
+caddy_floor_cut_d = 36;
 
 // ------------------------------------------------------------- load pad -----
 plate_w          = 350;
@@ -312,6 +314,8 @@ module validate() {
     for (p = cable_tie_xy)
         assert(abs(p[0]) <= base_q - 3 && abs(p[1]) <= base_q - 3, "tie slot inside the deck");
     assert(cable_skirt_h < base_plate_z0, "skirt relief below the plate");
+    assert(caddy_floor_cut_w < caddy_w - 2*caddy_wall, "AC floor cut inside the caddy");
+    assert(caddy_floor_cut_d < caddy_d - caddy_end_wall, "AC floor cut short of the rear wall");
     for (xc = cable_skirt_x)
         assert(abs(xc) + cable_skirt_w/2 <= base_q - 3, "skirt relief inside the deck");
     for (p = feet_xy)
