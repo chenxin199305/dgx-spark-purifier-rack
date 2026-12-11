@@ -35,7 +35,13 @@ emit thumb_nut stl/thumb_nut.stl
 emit corner_cap_print stl/corner_cap_print.stl
 emit base_foot stl/base_foot.stl
 emit splice_key stl/splice_key.stl
-emit ballast_tray stl/ballast_tray.stl
+emit post stl/post.stl
+emit beam_l stl/beam_l.stl
+emit beam_r stl/beam_r.stl
+emit platform_l stl/platform_l.stl
+emit platform_r stl/platform_r.stl
+emit platform_splice stl/platform_splice.stl
+emit clip stl/clip.stl
 emit purifier ref/purifier.stl
 emit check stl/check_gauge.stl
 
@@ -44,15 +50,15 @@ echo "==> ref/pad_template.dxf"
 
 echo "==> renders/assembly.png"
 "$OPENSCAD" -D 'part="assembly"' --render --imgsize=1400,1700 \
-  --camera=0,20,40,82,0,200,2100 -o renders/assembly.png cad/rack.scad >/dev/null
+  --camera=0,20,40,72,0,200,3400 -o renders/assembly.png cad/rack.scad >/dev/null
 
 echo "==> renders/assembly-rear.png"
 "$OPENSCAD" -D 'part="assembly"' --render --imgsize=1400,1700 \
-  --camera=0,20,40,82,0,180,2100 -o renders/assembly-rear.png cad/rack.scad >/dev/null
+  --camera=0,20,40,72,0,180,3400 -o renders/assembly-rear.png cad/rack.scad >/dev/null
 
 echo "==> renders/assembly-front.png"
 "$OPENSCAD" -D 'part="assembly"' --render --imgsize=1400,1700 \
-  --camera=0,20,120,82,0,42,2400 -o renders/assembly-front.png cad/rack.scad >/dev/null
+  --camera=0,20,120,72,0,42,3400 -o renders/assembly-front.png cad/rack.scad >/dev/null
 
 echo "==> renders/assembly-top.png"
 "$OPENSCAD" -D 'part="assembly"' -D 'detail="top"' --render --projection=o --imgsize=1400,1400 \
@@ -93,6 +99,10 @@ echo "==> renders/detail-module.png"
 echo "==> renders/detail-caddy.png"
 "$OPENSCAD" -D 'part="assembly"' -D 'detail="caddy"' --render --imgsize=1600,1200 \
   --camera=135,-96,110,60,0,20,750 -o renders/detail-caddy.png cad/rack.scad >/dev/null
+
+echo "==> renders/detail-platform.png"
+"$OPENSCAD" -D 'part="assembly"' -D 'detail="platform"' --render --imgsize=1600,1200 \
+  --camera=0,-60,120,50,0,0,1000 -o renders/detail-platform.png cad/rack.scad >/dev/null
 
 echo "==> fit check"
 python3 scripts/check_fits.py

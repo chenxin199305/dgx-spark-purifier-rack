@@ -252,21 +252,136 @@ pad_cut          = 0;
 
 // ------------------------------------------------------------------ caps ----
 hub_cap_t        = 6;
-tray_w           = 140;
-tray_d           = 140;
-tray_h           = 25;
-tray_wall        = 3;
-tray_z0          = 192;                // on 2 cap ledges
-tray_x0          = -tray_w/2;
-tray_y0          = -tray_d/2;
-tray_label       = "BALLAST";
-tray_bar_n       = 2;
-bar_mass         = 2.39;
 caddy_mass       = 0.542;
-rib_w            = 6;
-rib_z            = 6;                   // duct cap ribs / tray ledges
-ledge_y          = [-18, 22];
-tray_screw_xy    = [for (sx = [-1, 1], sy = [-1, 1]) [sx*50, sy*20]];
+rib_z            = 6;                   // duct cap underside web height
+
+// --------------------------------------------------------------- platform ---
+// The steel bars are gone.  A quick-release switch shelf on four posts is the
+// equipment layer: four posts, two beams, two screwed platform halves.  The
+// platform slides 10 mm back to lock under two post-top L clips; two front
+// hang ears hook under the front beam and are the lift grips.  Platform plus
+// switches is lifted off as one piece before a host can come out.
+// Posts sit on the deck at x 167..175 (flush to the module face and the deck
+// edge) and y -30 / 100, clear of the corner caps (their side walls start at
+// |y| 116) and of the caddies (x <= 157.5).
+post_w           = 8;
+post_h           = 216;
+post_z0          = base_top_z;          // 20
+post_x           = 171;                 // 167..175
+post_y           = [-30, 100];
+post_foot_w      = 12;
+post_foot_h      = 3;
+post_pilot_d     = 3.2;
+post_screw_d     = 4.5;
+post_screw_cb_d  = 7.6;
+post_screw_cb_h  = 3.0;   // head sits 1 mm proud under the deck
+post_chamfer     = 1.0;
+
+beam_w           = 25;
+beam_h           = 15;
+beam_len         = 450;
+beam_y           = post_y;
+beam_z0          = post_z0 + post_h - beam_h;   // 221
+beam_z1          = post_z0 + post_h;            // 236
+beam_half_len    = beam_len / 2;                // 225
+beam_post_slot   = post_w + 0.4;                // 8.4 square through slot
+beam_cleat_l     = 60;
+beam_cleat_w     = 25;
+beam_cleat_t     = 5;
+beam_notch_w     = 12;                  // front hang-ear notch
+beam_notch_d     = 10;
+beam_slot_w      = 12;                  // rear clip notch
+beam_slot_d      = 10;
+
+platform_w       = 450;
+platform_half_w  = platform_w / 2;      // 225
+platform_y0      = -110;                // equipment nose front edge
+platform_field_y0= -40;                 // front beam line + 10
+platform_y1      = 190;                 // rear edge above the host tails
+platform_d       = platform_y1 - platform_y0;   // 300
+platform_t       = 6;
+platform_z0      = beam_z1;             // 236
+platform_z1      = platform_z0 + platform_t;    // 242
+platform_splice_l= 60;
+platform_splice_w= 40;
+platform_splice_t= 4;
+platform_splice_y= 45;   // clear of both beams (front -17.5, rear 87.5)
+platform_screw_y = 45;                  // splice screws, one per half
+platform_screw_x = 20;
+platform_cb_d    = 4.5;
+platform_cb_t    = 2;
+
+lip_h            = 30;
+lip_t            = 5;
+lip_x_in         = 86;                  // lip runs from here to the side edge
+adapter_w        = 42;
+adapter_d        = 28;
+adapter_pocket_t = 2;
+adapter_x        = [-135, 135];
+adapter_pocket_y0= -104;                // 1 mm behind the lip
+adapter_tie_w    = 6;
+adapter_tie_d    = 12;
+
+host_slot_w      = 14;
+host_slot_d      = 10;
+host_slot_x      = [-140, -86, -32, 32, 86, 140];
+uplink_slot_w    = 12;
+uplink_slot_d    = 8;
+uplink_slot_x    = 155;
+qsfp_slot_w      = 18;
+qsfp_slot_d      = 12;
+qsfp_slot_x      = [-49, 0, 49];
+tie_slot_w       = 14;                  // 5 strap slots per side edge
+tie_slot_d       = 5;
+tie_slot_y       = [-100, -80, 30, 140, 180];
+
+// quick release: L clip on each rear post, hang ear at x +/-200
+clip_w           = 10;
+clip_t           = 3;
+clip_z0          = 226;
+clip_z1          = 236;
+clip_nose_z0     = 233;
+clip_nose_z1     = 236;
+clip_nose_l      = 8;
+clip_slide       = 10;
+clip_slot_y0     = 118;                 // J tab rear edge here (under the nose)
+clip_screw_z     = 229;
+clip_screw_d     = 4.5;
+clip_pilot_d     = 3.2;
+// downward J tab on the platform that slides under the fixed nose
+tab_w            = 10;
+tab_y0           = 107;                 // toe tip, locked
+tab_y1           = 118;                 // stem rear
+tab_stem_t       = 3;
+tab_toe_t        = 3;
+tab_z0           = 229;
+tab_z1           = 236;
+ear_x            = 200;
+ear_w            = 10;
+ear_y0           = -38;                 // locked stem, local platform y
+ear_stem_t       = 3;
+ear_hook_l       = 8;
+ear_hook_drop    = 18;
+ear_grab_d       = 10;
+ear_grab_h       = 12;
+
+// equipment reference: CRS804 at the rear (ports +Y at 195), TP-Link in front
+crs_w            = 443;
+crs_d            = 200;
+crs_h            = 44;
+crs_y0           = -5;
+crs_y1           = crs_y0 + crs_d;     // 195, 5 past the rear edge
+tp_w             = 158;
+tp_d             = 101;
+tp_h             = 25;
+tp_y1            = -29;                 // 24 mm plug gap to the CRS front
+tp_y0            = tp_y1 - tp_d;        // -130, 20 in front of the platform
+adapter_h        = 28;
+mass_host        = 1.2;
+mass_psu         = 0.542;
+mass_crs         = 1.7;
+mass_tp          = 0.5;
+mass_adapter     = 0.4;
 
 // --------------------------------------------------------------- derived ---
 function d2(a,b) = sqrt((a[0]-b[0])*(a[0]-b[0]) + (a[1]-b[1])*(a[1]-b[1]));
@@ -293,6 +408,8 @@ host_x           = win_x;
 duct_slot_w      = 334;
 duct_slot_d      = 30;
 base_slot_area   = duct_slot_w * duct_slot_d;
+post_z1          = post_z0 + post_h;   // 236
+post_xy          = [for (sx = [-1, 1], y = post_y) [sx*post_x, y]];
 
 // ------------------------------------------------------------- validation ---
 module validate() {
@@ -336,15 +453,13 @@ module validate() {
     assert(caddy_y0 - caddy_hook_len >= -170, "hook tip inside the deck");
     assert(caddy_h == caddy_floor_t + caddy_slot_h + caddy_shelf_t, "caddy stack");
     assert(len(caddy_slot_z) == 1 && len(caddy_hook_z) == 1, "one PSU and one hook per caddy");
-    for (y = ledge_y) assert(y - rib_w/2 >= tray_y0 && y + rib_w/2 <= tray_y0 + tray_d, "ledges under the tray");
-    assert(caddy_z0 + caddy_h < tray_z0 + tray_h + 54, "caddy below ballast");
     assert(groove_x <= base_w/2 - 3, "groove inside the deck");
     assert(groove_y0 >= -base_d/2 + 3 && groove_y1 <= base_d/2 - 3, "groove inside the deck");
     assert(seal_skirt_w > seal_w && seal_skirt_w >= 16 - 0.01, "skirt wider than the groove");
     assert(groove_y1 - groove_y0 > duct_d, "groove surrounds the duct");
     assert(duct_slot_w/2 < groove_x, "feed slot inside the seal ring");
     assert(win_x[0] - win_w/2 >= 3, "first window clear of the end rib");
-    assert(caddy_z0 + caddy_h + 10 + caddy_hook_t/2 <= tray_z0, "hook below the tray");
+    assert(caddy_z0 + caddy_h + 10 + caddy_hook_t/2 <= platform_z0, "hook below the platform");
     // cable route: notches clear the corner caps by >=20 and stay out of the seal
     assert(cable_notch_w == 16 && cable_notch_d == 12, "cable notch 16 x 12");
     assert(cable_notch_front_w == 12, "front notch 12 wide");
@@ -376,14 +491,89 @@ module validate() {
     assert(caddy_slot_w > 35.2 && caddy_slot_d > 99, "PSU checks");
     assert(pad_window/2 + 6 <= duct_y1 + 4 || true, "pad window under the duct");
     assert(base_slot_area >= 8000, "plenum feed area");
-    assert(tray_bar_n == 2 && tray_bar_n * bar_mass >= 4.7, "ballast 2 x 2.39 kg");
-    assert(tray_x0 >= -base_w/2 + 3 && tray_x0 + tray_w <= base_w/2 - 3, "tray inside");
-    assert(tray_y0 + tray_d/2 <= duct_y1 && tray_y0 + tray_d/2 >= duct_y0, "tray centred on the caps");
-    assert(tray_z0 == 192 && tray_z0 == cap_z0 + duct_cap_t + rib_z, "tray on the cap ledges");
-    assert(ledge_y[1] - ledge_y[0] <= duct_cap_d && rib_w == 6, "ledges under the tray");
-    for (p = tray_screw_xy)
-        assert(abs(p[0]) <= 60 && abs(p[1]) >= 19 && abs(p[1]) <= 25, "tray screws on the ledges");
-    assert(tray_z0 + tray_h + tray_bar_n * 18 == 253, "ballast stack top 253");
+    assert(len(post_xy) == 4, "four posts");
+    for (p = post_xy) {
+        assert(abs(p[0]) - post_w/2 == mod_w, "post flush to the module outer face");
+        assert(abs(p[0]) + post_w/2 == base_q, "post flush to the deck edge");
+        assert(abs(p[0]) + post_foot_w/2 <= platform_half_w, "post foot inside the platform");
+        assert(abs(p[1]) + post_w/2 <= 177 - cap_w, "post clear of the corner cap wall");
+        assert(abs(p[0]) - post_w/2 >= abs(caddy_x[5]) + caddy_w/2, "post outboard of the caddies");
+    }
+    assert(post_y[0] == -30 && post_y[1] == 100, "post lines");
+    assert(abs(caddy_x[5]) + caddy_w/2 < post_x - post_w/2, "caddy clear of the post");
+    assert(post_z0 == base_top_z && post_h == 216, "post 216 from the deck");
+    assert(beam_z1 == post_z0 + post_h && beam_z1 == platform_z0, "beam tops at the platform underside");
+    assert(beam_z1 - beam_z0 == beam_h, "beam 15 high");
+    assert(beam_len == platform_w && len(beam_y) == 2, "two 450 beams");
+    assert(beam_w == 25 && beam_h == 15, "beam 25 x 15");
+    assert(beam_half_len <= h2c_bed_x - 2*print_margin, "beam half fits the bed");
+    assert(platform_d <= h2c_bed_y - 2*print_margin, "platform half depth fits the bed");
+    assert(platform_half_w <= h2c_bed_x - 2*print_margin, "platform half width fits the bed");
+    assert(platform_w == 450 && platform_d == 300 && platform_t == 6, "platform 450 x 300 x 6");
+    assert(post_y[0] - platform_field_y0 == 10, "10 front field overhang");
+    assert(platform_y1 - post_y[1] == 90, "90 rear overhang");
+    assert(platform_y0 == platform_field_y0 - 70, "70 front equipment nose");
+    assert(platform_z0 == 236 && platform_z1 == 242, "platform z 236..242");
+    assert(platform_z1 + crs_h == 286, "CRS804 top at the 286 total height");
+    assert(platform_z1 + tp_h <= 286, "TP-Link below the 286 total height");
+    assert(platform_z1 + lip_h <= 286, "lip below the 286 total height");
+    assert(crs_w <= platform_w - 7, "CRS804 443 wide, 3.5 per side");
+    assert(crs_y1 <= platform_y1 + 5, "CRS804 rear ports overhang the rear edge by 5");
+    assert(tp_y1 <= crs_y0 - 24, "24 mm plug gap between the switches");
+    assert(tp_y0 == platform_y0 - 20, "TP-Link front overhangs 20");
+    assert(tp_w/2 + 7 <= lip_x_in, "7 mm lip clearance each side of the TP-Link");
+    assert(lip_x_in + lip_t <= platform_half_w, "lip inside the half");
+    for (x = adapter_x)
+        assert(abs(x) + adapter_w/2 <= lip_x_in + 70, "adapter behind the lip run");
+    assert(adapter_pocket_y0 > platform_y0 + lip_t, "pocket behind the lip");
+    assert(adapter_pocket_y0 + adapter_d <= post_y[0], "adapter pocket forward of the front beam");
+    assert(adapter_x[1] - adapter_x[0] == 270, "adapter pair spread");
+    for (x = adapter_x) {
+        assert(abs(x) + adapter_w/2 <= platform_half_w - 3, "adapter inside the half");
+        assert(abs(x) + adapter_tie_w/2 <= platform_half_w - 3, "adapter tie inside the half");
+    }
+    assert(adapter_pocket_t < platform_t, "pocket shallow");
+    assert(host_slot_d == 10 && host_slot_w == 14, "6 host slots 14 x 10");
+    assert(len(host_slot_x) == 6, "six host slots");
+    assert(host_slot_x[5] + host_slot_w/2 < uplink_slot_x - uplink_slot_w/2, "uplink clear of the last host slot");
+    assert(uplink_slot_x + uplink_slot_w/2 < post_x - post_w/2, "uplink clear of the post");
+    assert(qsfp_slot_x[2] + qsfp_slot_w/2 < host_slot_x[5] - host_slot_w/2, "QSFP clear of the host slots");
+    assert(host_slot_x[3] + host_slot_w/2 < qsfp_slot_x[2] - qsfp_slot_w/2, "QSFP +49 clear of host +32");
+    assert(qsfp_slot_x[0] + qsfp_slot_w/2 < host_slot_x[2] - host_slot_w/2, "QSFP -49 clear of host -32");
+    assert(qsfp_slot_x[1] + qsfp_slot_w/2 < host_slot_x[3] - host_slot_w/2, "centre QSFP clear of host +32");
+    assert(host_slot_x[2] + host_slot_w/2 < qsfp_slot_x[1] - qsfp_slot_w/2, "centre QSFP clear of host -32");
+    assert(qsfp_slot_x[0] - qsfp_slot_w/2 < 0, "centre QSFP slot crosses the seam");
+    for (x = qsfp_slot_x)
+        assert(abs(x) + qsfp_slot_w/2 <= platform_half_w - 3, "QSFP slot inside the platform");
+    assert(len(tie_slot_y) == 5, "five strap slots per side");
+    for (y = tie_slot_y) {
+        assert(y - tie_slot_w/2 >= platform_y0 + 3, "tie slot inside the front edge");
+        assert(y + tie_slot_w/2 <= platform_y1 - 3, "tie slot inside the rear edge");
+    }
+    assert(tie_slot_y[0] + tie_slot_w/2 <= -80 - tie_slot_w/2, "tie slots spread at the front");
+    assert(ear_x + ear_w/2 + 5 <= platform_half_w, "hang ear inside the platform");
+    assert(ear_x + ear_w/2 + 5 <= h2c_bed_x - 2*print_margin, "hang ear inside the bed");
+    assert(ear_y0 >= platform_y0 + 3, "ear inside the front field");
+    assert(platform_z1 + ear_grab_h <= 286, "grab below 286");
+    assert(ear_hook_drop == beam_h + 3, "hook reaches below the beam");
+    assert(ear_hook_l <= beam_notch_d + clip_slide, "hook toe seats under the beam");
+    assert(clip_nose_l <= beam_slot_d + tab_toe_t + 1, "nose over the tab toe");
+    assert(tab_y1 - tab_y0 - tab_stem_t == clip_nose_l, "tab toe length matches the nose");
+    assert(tab_y1 == clip_slot_y0, "tab rear edge at the clip seat");
+    assert(clip_nose_z1 == platform_z0, "nose touches the platform underside");
+    assert(clip_nose_z0 == clip_nose_z1 - 3, "nose 3 thick");
+    assert(tab_z1 == platform_z0 && tab_z0 == clip_nose_z0 - 4, "tab hangs under the nose");
+    assert(clip_z0 == platform_z0 - 10 && clip_z1 == platform_z0, "clip web 226..236");
+    assert(clip_w <= beam_slot_w - 2, "clip inside the beam notch");
+    assert(tab_w <= beam_slot_w - 2, "tab inside the beam notch");
+    assert(beam_notch_w >= ear_w + 2 && beam_slot_w >= clip_w + 2, "notch clearance");
+    assert(platform_splice_y - platform_splice_l/2 > 0 && platform_splice_y + platform_splice_l/2 < 80, "splice between the beams");
+    assert(platform_splice_w <= beam_w + 15, "splice no wider than the beam");
+    assert(platform_splice_t == 4);
+    assert(platform_screw_x + platform_cb_d/2 <= platform_splice_l/2, "splice screw on the plate");
+    assert(platform_cb_t < platform_t, "counterbore inside the plate");
+    assert(lip_t <= 6 && lip_h == 30, "30 x 5 lip");
+
     assert(cap_origin == base_q + cap_clear && cap_clear == 2, "cap body 2 mm off the purifier side");
     assert(cap_origin + cap_wall_t == base_q + 5, "cap body 5 mm proud of the deck edge");
     assert(cap_finger_t == 2 && cap_finger_w == 10 && cap_finger_len == 20, "snap tongue 2 x 10 x 20");
@@ -417,8 +607,8 @@ module validate() {
         assert(abs(p[0]) <= base_q - 3, "inner pilot inside the deck");
     assert(mod_y1 <= 173 && mod_w <= 173, "module inside 173");
     assert(abs(caddy_x[0]) + caddy_w/2 <= 173, "caddy inside 173");
-    assert(tray_y0 + tray_d/2 <= watch_cap_y1, "tray within the deck");
-    assert(tray_w <= h2c_bed_x - 2*print_margin, "tray fit");
+    assert(platform_y1 - platform_splice_l/2 >= platform_splice_y - platform_splice_l/2, "splice inside the platform");
+    assert(platform_half_w <= h2c_bed_x - 2*print_margin, "platform half fits the bed");
 }
 
 module report() {
@@ -428,7 +618,10 @@ module report() {
     echo(str("CHECK|caddy_span|", caddy_x[0], "..", caddy_x[5]));
     echo(str("CHECK|groove|", groove_x, " x ", groove_y0, "..", groove_y1));
     echo(str("CHECK|stack_top|", stack_top));
-    echo(str("CHECK|ballast_kg|", tray_bar_n * bar_mass));
+    echo(str("CHECK|platform_total_h|", platform_z1 + crs_h));
+    echo(str("CHECK|platform_overhang_x|", (platform_w - base_w)/2));
+    echo(str("CHECK|platform_front_nose|", platform_field_y0 - platform_y0));
+    echo(str("CHECK|plug_gap|", crs_y0 - tp_y1));
     echo(str("CHECK|thumb_nut_engagement|", rod_z_top - (stack_top - cap_nut_recess_depth)));
     echo(str("CHECK|host_clear_side|", host_clear_side));
     echo(str("CHECK|caddy_top_open|", caddy_top_open));

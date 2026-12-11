@@ -1,7 +1,8 @@
 // ============================================================================
 //  DGX Spark x6 single-row rack -- OpenSCAD 2025.12
 //  Print parts: base_quad_print(k), module, duct, duct_cap, cap, caddy_l/r,
-//  corner_cap_print, base_foot, splice_key, ballast_tray, thumb_nut, check.
+//  corner_cap_print, base_foot, splice_key, post, beam_l/r, platform_l/r,
+//  platform_splice, clip, thumb_nut, check.
 // ============================================================================
 include <params.scad>
 
@@ -143,6 +144,13 @@ module base_part() {
                 cylinder(d = rod_hole_d, h = base_plate_t + 2, $fn = 24);
             translate([p[0], p[1], base_plate_z0 - 0.01])
                 cylinder(d = base_nut_cb_d, h = base_nut_cb_depth + 0.01, $fn = 24);
+        }
+        // platform post screws: M4 x 20 from below, counterbored flush
+        for (p = post_xy) {
+            translate([p[0], p[1], base_plate_z0 - 1])
+                cylinder(d = post_screw_d, h = base_plate_t + 2, $fn = 16);
+            translate([p[0], p[1], base_plate_z0 - 0.01])
+                cylinder(d = post_screw_cb_d, h = post_screw_cb_h + 0.01, $fn = 20);
         }
         // caddy pilots (inner wall only) and outer-wall down-hook slots
         for (p = caddy_pilot_all)
@@ -310,14 +318,22 @@ module thumb_nut() {
     }
 }
 
-// M4 x 36 through the bottom bar (O5) and tray plate into the cap ledge
-module tray_screws() {
-    color(c_steel)
-        for (p = tray_screw_xy)
-            translate([p[0], p[1], tray_z0 + tray_h]) {
-                cylinder(d = 4.8, h = 2, $fn = 16);
-                translate([0, 0, -36]) cylinder(d = 4, h = 36, $fn = 16);
-            }
+// Platform hardware: post screws from below, splice screws from above, clip
+// screws from behind, cleat screws from below.
+module platform_screws() {
+    color(c_steel) {
+        for (p = post_xy)
+            translate([p[0], p[1], base_plate_z0]) cylinder(d = 4, h = 20, $fn = 12);
+        for (sx = [-1, 1])
+            translate([sx*platform_screw_x, platform_screw_y, platform_z1 - 2])
+                cylinder(d = 4, h = platform_t + platform_splice_t + 2, $fn = 12);
+        for (sx = [-1, 1])
+            translate([sx*post_x, post_y[1] + post_w/2 + clip_t, clip_screw_z])
+                rotate([90, 0, 0]) cylinder(d = 4, h = 3 + 8, $fn = 12);
+        for (y = beam_y, sx = [-1, 1])
+            translate([sx*platform_screw_x, y, beam_z0 - beam_cleat_t - 2])
+                cylinder(d = 4, h = beam_cleat_t + 2, $fn = 12);
+    }
 }
 
 // ================================================================== MODULE ==
@@ -413,8 +429,7 @@ module duct_cap() {
                 }
             }
             // tray ledges on top
-            for (y = ledge_y)
-                translate([0, y - rib_w/2, cap_z0 + duct_cap_t]) cube([duct_cap_w, rib_w, rib_z]);
+            // (the ballast tray is gone; the cap top stays flat)
         }
         translate([0, duct_cap_y0 + 8, cap_z0 + duct_cap_t - 1.2])
             cube([duct_cap_w, duct_cap_d - 16, 2.2]);
@@ -566,24 +581,214 @@ module splice_keys() {
             rotate([0, 0, 90*k]) translate([0, c, base_top_z - 4.02]) splice_key();
 }
 
-// ============================================================= BALLAST TRAY
-module ballast_tray() {
+// ================================================================ PLATFORM ==
+// Four posts on the deck carry two beams; the two platform halves screw
+// together over a splice plate and drop onto the beams.  Push the platform
+// 10 mm back and the two J tabs slide under the fixed post-top L clip noses;
+// the front hang ears hook under the front beam.  Lift the whole platform
+// (with both switches) after sliding it 10 mm forward.
+module post(side = 1) {
     difference() {
         union() {
-            translate([0, 0, tray_h - 5]) linear_extrude(5) rrect_2d(tray_w, tray_d, 5);
-            difference() {
-                linear_extrude(tray_h - 5) rrect_2d(tray_w, tray_d, 5);
-                translate([0, 0, -0.1]) linear_extrude(tray_h - 5 + 0.2)
-                    rrect_2d(tray_w - 2*tray_wall, tray_d - 2*tray_wall, 3);
+            hull() {
+                translate([side*2 - post_foot_w/2, -post_foot_w/2, 0])
+                    cube([post_foot_w, post_foot_w, 0.02]);
+                translate([side*2 - post_foot_w/2 + 1, -post_foot_w/2 + 1, post_foot_h])
+                    cube([post_foot_w - 2, post_foot_w - 2, 0.02]);
+            }
+            translate([-post_w/2, -post_w/2, post_foot_h])
+                cube([post_w, post_w, post_h - post_foot_h - 1]);
+            hull() {
+                translate([-post_w/2, -post_w/2, post_h - 1])
+                    cube([post_w, post_w, 0.02]);
+                translate([-post_w/2 + post_chamfer, -post_w/2 + post_chamfer, post_h - 0.02])
+                    cube([post_w - 2*post_chamfer, post_w - 2*post_chamfer, 0.02]);
             }
         }
-        for (p = tray_screw_xy) {
-            translate([p[0], p[1], -1]) cylinder(d = 4.5, h = tray_h + 2, $fn = 12);
-            translate([p[0], p[1], tray_h - 7]) cylinder(d = 7.5, h = 2.2, $fn = 16);
-        }
-        translate([0, 0, tray_h - 5.5]) linear_extrude(0.6)
-            text(tray_label, size = 6, halign = "center", valign = "center");
+        translate([0, 0, -1]) cylinder(d = post_pilot_d, h = post_foot_h + 11, $fn = 14);
     }
+}
+
+module posts() {
+    color(c_body)
+        for (p = post_xy) translate([p[0], p[1], post_z0]) post(p[0] > 0 ? 1 : -1);
+}
+
+module beam_half() {
+    difference() {
+        translate([0, 0, 0]) cube([beam_half_len, beam_w, beam_h]);
+        // post pocket, through
+        translate([post_x - beam_post_slot/2, (beam_w - beam_post_slot)/2, -1])
+            cube([beam_post_slot, beam_post_slot, beam_h + 2]);
+        // rear clip notch
+        translate([post_x - beam_slot_w/2, beam_w - beam_slot_d, -1])
+            cube([beam_slot_w, beam_slot_d + 1, beam_h + 2]);
+        // front hang-ear notch
+        translate([ear_x - beam_notch_w/2, -1, -1])
+            cube([beam_notch_w, beam_notch_d + 1, beam_h + 2]);
+        // cleat pilot
+        translate([20, beam_w/2, -1]) cylinder(d = clip_pilot_d, h = beam_h + 2, $fn = 12);
+    }
+}
+
+module beam_at(y) {
+    color(c_body)
+        for (sx = [-1, 1])
+            scale([sx, 1, 1]) translate([0, y - beam_w/2, beam_z0]) beam_half();
+}
+
+module beam_cleat() {
+    difference() {
+        cube([beam_cleat_l, beam_cleat_w, beam_cleat_t]);
+        for (x = [-platform_screw_x, platform_screw_x])
+            translate([beam_cleat_l/2 + x, beam_cleat_w/2, -1])
+                cylinder(d = platform_cb_d, h = beam_cleat_t + 2, $fn = 12);
+    }
+}
+
+module beam_cleats() {
+    color(c_key)
+        for (y = beam_y)
+            translate([-beam_cleat_l/2, y - beam_cleat_w/2, beam_z0 - beam_cleat_t])
+                beam_cleat();
+}
+
+// Fixed L clip on the rear post: M4 x 14 from behind, nose under the platform.
+module clip() {
+    color(c_cap_top) difference() {
+        union() {
+            translate([0, 0, clip_z0]) cube([clip_w, clip_t, clip_z1 - clip_z0]);
+            translate([0, clip_t, clip_nose_z0])
+                cube([clip_w, clip_nose_l, clip_nose_z1 - clip_nose_z0]);
+        }
+        translate([clip_w/2, -1, clip_screw_z]) rotate([-90, 0, 0])
+            cylinder(d = clip_screw_d, h = clip_t + 2, $fn = 12);
+        translate([clip_w/2, clip_t, clip_screw_z]) rotate([90, 0, 0])
+            cylinder(d1 = 8, d2 = clip_screw_d, h = 1.6, $fn = 16);
+    }
+}
+
+module clips() {
+    for (sx = [-1, 1])
+        translate([sx*post_x - clip_w/2, post_y[1] + post_w/2, 0]) clip();
+}
+
+// Platform half: built at x 0..225, y world -110..190, then mirrored.
+module platform_half(side = 1) {
+    difference() {
+        union() {
+            translate([0, platform_y0, platform_z0])
+                cube([platform_half_w, platform_d, platform_t]);
+            // 30 mm front lip, from x 86 out
+            translate([lip_x_in, platform_y0, platform_z1 - 1])
+                cube([platform_half_w - lip_x_in, lip_t, lip_h + 1]);
+            // hang ear: grab above, stem and toe below
+            translate([ear_x - ear_w/2, ear_y0 - 5, platform_z1 - 1])
+                cube([ear_w, ear_grab_d, ear_grab_h + 1]);
+            translate([ear_x - ear_w/2, ear_y0, platform_z0 - ear_hook_drop + 3])
+                cube([ear_w, ear_stem_t, ear_hook_drop - 3 + 1]);
+            translate([ear_x - ear_w/2, ear_y0 + ear_stem_t, platform_z0 - ear_hook_drop])
+                cube([ear_w, ear_hook_l, 3.5]);
+            // J tab under the rear clip nose
+            translate([post_x - tab_w/2, tab_y1 - tab_stem_t, tab_z0])
+                cube([tab_w, tab_stem_t, tab_z1 - tab_z0 + 1]);
+            translate([post_x - tab_w/2, tab_y0, tab_z0])
+                cube([tab_w, tab_y1 - tab_y0 - tab_stem_t, tab_toe_t + 0.5]);
+        }
+        // host LAN slots, open to the rear edge
+        for (x = host_slot_x)
+            translate([x - host_slot_w/2, platform_y1 - host_slot_d, platform_z0 - 1])
+                cube([host_slot_w, host_slot_d + 1, platform_t + 2]);
+        // centre QSFP slot: each half cuts its 9 mm share at the seam
+        translate([0, platform_y1 - qsfp_slot_d, platform_z0 - 1])
+            cube([qsfp_slot_w/2, qsfp_slot_d + 1, platform_t + 2]);
+        // uplink slot, right half only
+        if (side > 0)
+            translate([uplink_slot_x - uplink_slot_w/2, platform_y1 - uplink_slot_d,
+                       platform_z0 - 1])
+                cube([uplink_slot_w, uplink_slot_d + 1, platform_t + 2]);
+        // other QSFP slots
+        for (x = qsfp_slot_x) if (x != 0)
+            translate([x - qsfp_slot_w/2, platform_y1 - qsfp_slot_d, platform_z0 - 1])
+                cube([qsfp_slot_w, qsfp_slot_d + 1, platform_t + 2]);
+        // adapter pockets and tie slots
+        for (x = adapter_x) {
+            translate([x - adapter_w/2, adapter_pocket_y0, platform_z1 - adapter_pocket_t])
+                cube([adapter_w, adapter_d, adapter_pocket_t + 1]);
+            translate([x - adapter_tie_w/2, adapter_pocket_y0 + adapter_d,
+                       platform_z0 - 1])
+                cube([adapter_tie_w, adapter_tie_d, platform_t + 2]);
+        }
+        // perimeter strap slots, five per side
+        for (y = tie_slot_y)
+            translate([platform_half_w - tie_slot_d, y - tie_slot_w/2, platform_z0 - 1])
+                cube([tie_slot_d + 1, tie_slot_w, platform_t + 2]);
+        // splice screw: clearance + flush countersink
+        translate([platform_screw_x, platform_screw_y, platform_z0 - 1])
+            cylinder(d = platform_cb_d, h = platform_t + 2, $fn = 14);
+        translate([platform_screw_x, platform_screw_y, platform_z1 - platform_cb_t])
+            cylinder(d1 = 8, d2 = platform_cb_d, h = platform_cb_t + 0.01, $fn = 16);
+    }
+}
+
+module platform_all() {
+    for (side = [-1, 1]) scale([side, 1, 1]) platform_half(side);
+}
+
+module platform_splice() {
+    color(c_key) difference() {
+        translate([-platform_splice_l/2, platform_splice_y - platform_splice_w/2,
+                   platform_z0 - platform_splice_t])
+            cube([platform_splice_l, platform_splice_w, platform_splice_t]);
+        for (x = [-platform_screw_x, platform_screw_x])
+            translate([x, platform_splice_y, platform_z0 - platform_splice_t - 1])
+                cylinder(d = clip_pilot_d, h = platform_splice_t + 2, $fn = 12);
+    }
+}
+
+module platform_assembly() {
+    color(c_body) platform_all();
+    platform_splice();
+    posts();
+    beam_at(beam_y[0]);
+    beam_at(beam_y[1]);
+    beam_cleats();
+    clips();
+}
+
+// ================================================================= SWITCHES ==
+module switch_refs(alpha = 1) {
+    color([0.72, 0.74, 0.77, alpha])
+        translate([-crs_w/2, crs_y0, platform_z1]) cube([crs_w, crs_d, crs_h]);
+    color([0.45, 0.48, 0.52, alpha])
+        translate([-tp_w/2, tp_y0, platform_z1]) cube([tp_w, tp_d, tp_h]);
+    color([0.20, 0.21, 0.23, alpha])
+        translate([-crs_w/2 + 4, crs_y1 - 3, platform_z1 + 4])
+            cube([crs_w - 8, 2.6, crs_h - 12]);
+    color([0.20, 0.21, 0.23, alpha])
+        translate([-tp_w/2 + 4, tp_y1 - 1.4, platform_z1 + 4])
+            cube([tp_w - 8, 1.6, tp_h - 8]);
+    for (x = adapter_x)
+        color([0.95, 0.72, 0.10, alpha])
+            translate([x - adapter_w/2, adapter_pocket_y0, platform_z1])
+                cube([adapter_w, adapter_d, adapter_h]);
+}
+
+module strap(x0, x1, y, top_z) {
+    color([0.10, 0.65, 0.25, 0.95]) {
+        translate([x0, y - 5, platform_z1]) cube([1.6, 10, top_z - platform_z1]);
+        translate([x1 - 1.6, y - 5, platform_z1]) cube([1.6, 10, top_z - platform_z1]);
+        translate([x0, y - 5, top_z]) cube([x1 - x0, 10, 1.6]);
+    }
+}
+
+module straps() {
+    strap(-crs_w/2 - 2, crs_w/2 + 2, 30, platform_z1 + crs_h + 1);
+    strap(-crs_w/2 - 2, crs_w/2 + 2, 140, platform_z1 + crs_h + 1);
+    strap(-tp_w/2 - 2, tp_w/2 + 2, -80, platform_z1 + tp_h + 1);
+    for (x = adapter_x)
+        strap(x - adapter_w/2 - 2, x + adapter_w/2 + 2, adapter_pocket_y0 + 14,
+              platform_z1 + adapter_h + 1);
 }
 
 // ================================================================== EXTRA ===
@@ -751,7 +956,18 @@ function _cable_net(x) =
         _arc_yz(lx, 171, 121, 25, 270, 360),
         _ln([lx, 196, 121], [lx, 196, 210]),
         _arc_yz(lx, 171, 210, 25, 0, 45),
-        _ln([lx, 188.68, 227.68], [lx, 186, 228])
+        _ln([lx, 188.68, 227.68], [lx, 190, 233]),
+        _ln([lx, 190, 233], [lx, 190, 236])
+    );
+
+// short patch through the platform rear slot up to the CRS804 port face
+function _cable_net_patch(x) =
+    let(lx = x + (x > 0 ? 5 : -5))
+    concat(
+        _ln([lx, 190, 236], [lx, 190, 239.5]),
+        _ln([lx, 190, 239.5], [lx, 196, 240]),
+        _ln([lx, 196, 240], [lx, 196, 252]),
+        _ln([lx, 196, 252], [lx, 195, 252])
     );
 
 function _cable_ac(x) =
@@ -781,7 +997,8 @@ function _plen(pts, i = 0, acc = 0) =
 function _sum(v, i = 0, acc = 0) = i >= len(v) ? acc : _sum(v, i + 1, acc + v[i]);
 
 cable_dc_len  = _sum([for (x = cable_notch_x) _plen(_cable_dc(x))]);
-cable_net_len = _sum([for (x = cable_notch_x) _plen(_cable_net(x))]);
+cable_net_len = _sum([for (x = cable_notch_x) _plen(_cable_net(x)) +
+                      _plen(_cable_net_patch(x))]);
 cable_ac_len  = _sum([for (x = cable_notch_x) _plen(_cable_ac(x))]);
 
 module cable_tube(pts, d, col, alpha = 1) {
@@ -812,7 +1029,10 @@ module cables_dc(alpha = 1) {
 }
 
 module cables_net(alpha = 1) {
-    for (x = cable_notch_x) cable_tube(_cable_net(x), 3.2, c_wire_net, alpha);
+    for (x = cable_notch_x) {
+        cable_tube(_cable_net(x), 3.2, c_wire_net, alpha);
+        cable_tube(_cable_net_patch(x), 3.2, c_wire_net, alpha);
+    }
 }
 
 module cables_ac(alpha = 1) {
@@ -823,6 +1043,7 @@ module cables(d_scale = 1, alpha = 1) {
     for (x = cable_notch_x) {
         cable_tube(_cable_dc(x), 4.8*d_scale, c_wire_dc, alpha);
         cable_tube(_cable_net(x), 3.2*d_scale, c_wire_net, alpha);
+        cable_tube(_cable_net_patch(x), 3.2*d_scale, c_wire_net, alpha);
         cable_tube(_cable_ac(x), 6.2*d_scale, c_wire_ac, alpha);
     }
 }
@@ -876,7 +1097,7 @@ module arrow2d(len, hw = 4, hh = 11) {
              [len - 18, hh], [len - 18, hw], [0, hw]]);
 }
 
-module air_overlay(z = tray_z0 + tray_h + 4, z_b = 200, label_rot = 0) {
+module air_overlay(z = platform_z1 + 6, z_b = 200, label_rot = 0) {
     for (sx = [-1, 1], x = host_x) {
         color(c_air_in)
             translate([sx*x, duct_y0 + 13, z_b]) rotate([0, 0, 90])
@@ -891,7 +1112,7 @@ module air_overlay(z = tray_z0 + tray_h + 4, z_b = 200, label_rot = 0) {
         color(c_air_out) translate([0, -16, 0]) linear_extrude(1.0)
             text("OUT  rear edge exhaust", size = 11, halign = "left");
         color(c_dark) translate([0, -32, 0]) linear_extrude(1.0)
-            text("front duct band + plates; ballast + caps omitted", size = 9, halign = "left");
+            text("front duct band + plates; platform + caps omitted", size = 9, halign = "left");
     }
 }
 
@@ -901,8 +1122,8 @@ module stage_floor(z = -purifier_h - 34) {
 }
 
 // ================================================================ ASSEMBLY ==
-module rack_assembly(show_refs = true, ghost = false, ballast = true, hosts = true,
-                     show_cables = true) {
+module rack_assembly(show_refs = true, ghost = false, platform = true,
+                     switches = true, hosts = true, show_cables = true) {
     if (show_refs) plate_part();
     color(c_body) base_part();
     splice_keys();
@@ -923,31 +1144,22 @@ module rack_assembly(show_refs = true, ghost = false, ballast = true, hosts = tr
         translate([p[0], p[1], cap_z0 + cap_h + washer_t])
             thumb_nut();
 
+    if (platform) {
+        if (ghost) color([c_body[0], c_body[1], c_body[2], 0.35]) platform_all();
+        else platform_assembly();
+        if (switches) {
+            switch_refs(ghost ? 0.3 : 1);
+            straps();
+        }
+    }
+
     if (show_cables) cables();
 
     if (show_refs) {
         purifier_model();
         if (hosts) host_refs(ghost ? 0.35 : c_spark[3]);
         psu_refs();
-        if (ballast) {
-            color([c_body[0], c_body[1], c_body[2], ghost ? 0.25 : 1])
-                translate([0, 0, tray_z0 + eps]) ballast_tray();
-            for (i = [0:tray_bar_n-1])
-                color([0.30 + (i % 2)*0.12, 0.31 + (i % 2)*0.12, 0.33 + (i % 2)*0.12,
-                       ghost ? 0.25 : 1])
-                    difference() {
-                        translate([-65, -65, tray_z0 + tray_h + i*18])
-                            cube([130, 130, 18]);
-                        if (i == 0)
-                            for (p = tray_screw_xy) {
-                                translate([p[0], p[1], tray_z0 + tray_h - 1])
-                                    cylinder(d = 8, h = 20, $fn = 16);
-                                translate([p[0], p[1], tray_z0 + tray_h - 1])
-                                    cylinder(d = 5, h = 20.1, $fn = 16);
-                            }
-                    }
-        }
-        tray_screws();
+        platform_screws();
     }
 }
 
@@ -1027,20 +1239,60 @@ module cables_top() {
 }
 
 module top_view() {
-    color(c_body) base_part();
-    host_refs(0.30);
-    for (x = caddy_x) color(c_caddy_top) caddy_at(x);
-    // caps sit under the deck: project their plan above it
-    for (corner = [0:3])
-        translate([0, 0, base_top_z + 1 - cap_flange_z0])
-            color(c_cap_top) place_cap(corner);
-    cables_top();
-    top_envelope();
     stage_floor();
+    color(c_body) base_part();
+    host_refs(0.12);
+    for (x = caddy_x)
+        color([c_caddy_top[0], c_caddy_top[1], c_caddy_top[2], 0.22]) caddy_at(x);
+    // platform layer: no tray any more
+    color([c_body[0], c_body[1], c_body[2], 0.88]) platform_all();
+    platform_splice();
+    switch_refs(0.45);
+    straps();
+    // slot / pocket outlines
+    z = platform_z1 + 0.35;
+    for (x = host_slot_x)
+        slot_outline(x, platform_y1 - host_slot_d/2, host_slot_w, host_slot_d, z, c_wire_net);
+    for (x = qsfp_slot_x)
+        slot_outline(x, platform_y1 - qsfp_slot_d/2, qsfp_slot_w, qsfp_slot_d, z, c_cross);
+    slot_outline(uplink_slot_x, platform_y1 - uplink_slot_d/2, uplink_slot_w,
+                 uplink_slot_d, z, [1.0, 0.55, 0.10]);
+    for (y = tie_slot_y, sx = [-1, 1])
+        slot_outline(sx*(platform_half_w - tie_slot_d/2), y, tie_slot_d, tie_slot_w, z, c_tie);
+    for (x = adapter_x) {
+        slot_outline(x, adapter_pocket_y0 + adapter_d/2, adapter_w, adapter_d, z, [1.0, 0.55, 0.10]);
+        slot_outline(x, adapter_pocket_y0 + adapter_d + adapter_tie_d/2,
+                     adapter_tie_w, adapter_tie_d, z, c_tie);
+    }
+    for (sx = [-1, 1]) {
+        slot_outline(sx*post_x, clip_slot_y0 + 10, clip_w, 20, z, c_cap_top);
+        slot_outline(sx*ear_x, ear_y0 - 5, ear_w, 10, z, c_cap_top);
+    }
+    // 350 deck outline (yellow) and the 450 platform edge (green)
+    color([1.0, 0.98, 0.55, 0.95]) translate([0, 0, platform_z1 + 4]) linear_extrude(0.5)
+        difference() {
+            square([purifier_w, purifier_d], center = true);
+            square([purifier_w - 4, purifier_d - 4], center = true);
+        }
+    color([0.05, 0.55, 0.25, 0.95]) translate([0, 40, platform_z1 + 4.2]) linear_extrude(0.4)
+        difference() {
+            square([platform_w, platform_d], center = true);
+            square([platform_w - 4, platform_d - 4], center = true);
+        }
+    for (sx = [-1, 1])
+        color([0.05, 0.55, 0.25]) translate([sx*200, 196, platform_z1 + 5]) linear_extrude(0.4)
+            text("50", size = 6, halign = "center");
+    cables_top();
     color(c_dark)
         for (p = feet_xy) translate([p[0], p[1], base_top_z + 0.5]) foot_dashes();
-    color(c_dark) translate([-160, 181, base_top_z + 0.5]) linear_extrude(1)
-        text("yellow = 350 top (+10); dashed = feet; bright = caddies / caps", size = 6.2);
+    color(c_dark) {
+        translate([-220, 250, platform_z1 + 6]) linear_extrude(0.8)
+            text("platform 450 x 300, 50 overhang/side, equipment layer", size = 6);
+        translate([-220, 240, platform_z1 + 6]) linear_extrude(0.8)
+            text("yellow = 350 deck; height 286; no tray", size = 6);
+        translate([-220, 230, platform_z1 + 6]) linear_extrude(0.8)
+            text("blue host slots / red QSFP / orange uplink + pockets / green ties", size = 6);
+    }
 }
 
 // ============================================================ CABLE ROUTE ==
@@ -1090,6 +1342,10 @@ module cable_view() {
     host_refs(0.08);
     for (corner = [0:3])
         color([c_cap_top[0], c_cap_top[1], c_cap_top[2], 0.20]) place_cap(corner);
+    color([c_body[0], c_body[1], c_body[2], 0.10]) platform_all();
+    for (x = host_slot_x)
+        slot_outline(x, platform_y1 - host_slot_d/2, host_slot_w, host_slot_d,
+                     platform_z1 + 1, c_wire_net);
     cables(1, 0.55);
 
     // one projected route per lane: rear port -> front port -> caddy top, AC out
@@ -1141,7 +1397,7 @@ module fold_arrow(x, y0 = 4) {
 }
 
 module air_iso_view() {
-    rack_assembly(true, true, false, false, false);
+    rack_assembly(true, true, false, false, false, false);
     %host_refs(0.5);
     for (sx = [-1, 1], x = host_x) fold_arrow(sx*x);
     for (sx = [-1, 1], x = host_x)
@@ -1164,7 +1420,7 @@ module harrow(y, z, len) {
 module air_section_view() {
     difference() {
         intersection() {
-            rack_assembly(true, false, false, true, false);
+            rack_assembly(true, false, false, false, true, false);
             translate([-400, -400, -10]) cube([800, 800, 250]);
         }
         color([0.92, 0.92, 0.90]) translate([27, -400, -800]) cube([400, 800, 1200]);
@@ -1180,10 +1436,41 @@ module air_section_view() {
     stage_floor();
 }
 
-module air_view(z = tray_z0 + tray_h + 4, z_b = 200, label_rot = 0) {
-    rack_assembly(true, true, false, true, false);
+module air_view(z = platform_z1 + 6, z_b = 200, label_rot = 0) {
+    rack_assembly(true, true, false, false, true, false);
     air_overlay(z, z_b, label_rot);
     stage_floor(-40);
+}
+
+module platform_detail() {
+    // platform turned over: clips, J tabs, hang ears and lip on top
+    translate([0, 0, 300]) rotate([180, 0, 0]) {
+        color(c_body) platform_all();
+        platform_splice();
+        color([c_body[0], c_body[1], c_body[2], 0.25]) {
+            for (y = beam_y) beam_at(y);
+            beam_cleats();
+            posts();
+        }
+        for (sx = [-1, 1])
+            translate([sx*post_x - clip_w/2, post_y[1] + post_w/2, 0]) clip();
+        // ear highlight, 0.1 proud of the moulded ears
+        color([0.95, 0.55, 0.10, 0.95])
+            for (sx = [-1, 1])
+                translate([sx*ear_x - ear_w/2, ear_y0 - 0.1, platform_z0 - ear_hook_drop - 0.1]) {
+                    translate([0, 0, 3]) cube([ear_w, ear_stem_t + 0.2, ear_hook_drop - 3 + 0.1]);
+                    cube([ear_w, ear_hook_l + 0.2, 3 + 0.1]);
+                }
+    }
+    color([1.0, 0.95, 0.45]) {
+        translate([-160, -140, 78]) linear_extrude(0.8)
+            text("2 L clips (orange) on the rear posts: push back 10 mm to lock", size = 7.5);
+        translate([-160, -152, 78]) linear_extrude(0.8)
+            text("2 hang ears (orange) hook under the front beam", size = 7.5);
+        translate([-160, -164, 78]) linear_extrude(0.8)
+            text("front lip 30 high; adapter pockets + tie slots at the far edge", size = 7.5);
+    }
+    stage_floor(40);
 }
 
 module assembly_view() {
@@ -1192,6 +1479,7 @@ module assembly_view() {
     else if (detail == "duct") duct_detail();
     else if (detail == "caddy") caddy_detail();
     else if (detail == "corner") corner_detail();
+    else if (detail == "platform") platform_detail();
     else if (detail == "top") top_view();
     else if (detail == "cable") cable_view();
     else if (detail == "air") air_view();
@@ -1242,7 +1530,13 @@ else if (part == "splice_key") splice_key();
 else if (part == "base_foot") base_foot();
 else if (part == "corner_cap") corner_cap();
 else if (part == "corner_cap_print") corner_cap_print_part();
-else if (part == "ballast_tray") ballast_tray();
+else if (part == "post") post();
+else if (part == "beam_r") beam_half();
+else if (part == "beam_l") scale([-1, 1, 1]) beam_half();
+else if (part == "platform_r") platform_half(1);
+else if (part == "platform_l") platform_half(-1);
+else if (part == "platform_splice") platform_splice();
+else if (part == "clip") clip();
 else if (part == "pad_template") pad_2d();
 else if (part == "purifier") purifier_model();
 else if (part == "assembly") assembly_view();
