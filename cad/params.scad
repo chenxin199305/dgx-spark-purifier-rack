@@ -1,9 +1,10 @@
 // ============================================================================
-//  DGX Spark x6 single-row rack for the Mi Whole-Effect Air Purifier -- v9
+//  DGX Spark x6 single-row rack for the Mi Whole-Effect Air Purifier -- v10
 //  Six hosts in two 3-slot modules, a front duct band feeding every host front,
 //  six PSU caddies on the front rim, ballast on the duct caps.
 //  Deck and pad stay inside the 350 x 350 purifier top; the corner caps
-//  hang 2 mm outside it (body 180, wings 182.6).
+//  hang 2 mm outside it (body 180, wings 182.6).  A quick-release switch
+//  platform on four posts replaces the old ballast tray and steel bars.
 //  Air: purifier -> pad window -> base plenum -> duct -> distribution plate ->
 //  window -> host front -> open rear.
 //  All dimensions in millimetres.  Z is up.  Pad top surface = z0;
@@ -290,8 +291,9 @@ beam_cleat_w     = 25;
 beam_cleat_t     = 5;
 beam_notch_w     = 12;                  // front hang-ear notch
 beam_notch_d     = 10;
-beam_slot_w      = 12;                  // rear clip notch
+beam_slot_w      = 14;                  // rear toe pass notch
 beam_slot_d      = 10;
+beam_slot_z0     = beam_z1 - 7;         // 229: 7 high, leaves 8 mm of beam
 
 platform_w       = 450;
 platform_half_w  = platform_w / 2;      // 225
@@ -316,7 +318,7 @@ lip_t            = 5;
 lip_x_in         = 86;                  // lip runs from here to the side edge
 adapter_w        = 42;
 adapter_d        = 28;
-adapter_pocket_t = 2;
+adapter_pocket_t = 2.2;
 adapter_x        = [-135, 135];
 adapter_pocket_y0= -104;                // 1 mm behind the lip
 adapter_tie_w    = 6;
@@ -335,27 +337,42 @@ tie_slot_w       = 14;                  // 5 strap slots per side edge
 tie_slot_d       = 5;
 tie_slot_y       = [-100, -80, 30, 140, 180];
 
-// quick release: L clip on each rear post, hang ear at x +/-200
-clip_w           = 10;
+// quick release: L clip on the rear beam face over each rear post.  The nose
+// sits behind the beam so the tab legs never cross it; the platform J tab is
+// two 8 wide legs straddling the 9.6 wide nose with the 10 wide toe between
+// them.  The toe runs through a 7 high notch in the beam and, past 10 mm
+// travel, through a 7 deep x 3 high relief in the post top.
+clip_w           = 30;                  // web wider than the leg reliefs
 clip_t           = 3;
-clip_z0          = 226;
+clip_y0          = beam_y[1] + beam_w/2; // 112.5, web face on the beam rear
+clip_z0          = 223;
+clip_web_t       = 6;                   // 223..229, under the toe
 clip_z1          = 236;
 clip_nose_z0     = 233;
 clip_nose_z1     = 236;
 clip_nose_l      = 8;
+clip_nose_w      = 9.6;
 clip_slide       = 10;
-clip_slot_y0     = 118;                 // J tab rear edge here (under the nose)
-clip_screw_z     = 229;
+clip_slot_y0     = 122.5;               // J tab stem front at lock
+clip_screw_z     = 226;
 clip_screw_d     = 4.5;
 clip_pilot_d     = 3.2;
-// downward J tab on the platform that slides under the fixed nose
-tab_w            = 10;
-tab_y0           = 107;                 // toe tip, locked
-tab_y1           = 118;                 // stem rear
+// downward J tab on the platform, two legs straddling the nose
+tab_w            = 13;                  // wider than the leg gap, catches the nose
+tab_y0           = 114.5;               // toe tip, locked
+tab_y1           = 122.5;               // stem front
 tab_stem_t       = 3;
 tab_toe_t        = 3;
 tab_z0           = 229;
 tab_z1           = 236;
+tab_gap          = clip_nose_w + 0.8;   // 10.4 between the leg inner faces
+tab_notch        = 1.6;                 // centre notch around the 1.2 clip rib
+tab_prong_w      = (tab_w - tab_notch)/2;  // 4.7 toe prongs
+leg_w            = 8;
+post_relief_y0   = 97;                  // 7 deep toe relief, post top
+post_relief_y1   = 104;
+post_relief_z0   = 229;
+post_relief_z1   = 232;
 ear_x            = 200;
 ear_w            = 10;
 ear_y0           = -38;                 // locked stem, local platform y
@@ -558,15 +575,26 @@ module validate() {
     assert(ear_hook_drop == beam_h + 3, "hook reaches below the beam");
     assert(ear_hook_l <= beam_notch_d + clip_slide, "hook toe seats under the beam");
     assert(clip_nose_l <= beam_slot_d + tab_toe_t + 1, "nose over the tab toe");
-    assert(tab_y1 - tab_y0 - tab_stem_t == clip_nose_l, "tab toe length matches the nose");
+    assert(tab_y1 - tab_y0 == clip_nose_l, "tab toe length matches the nose");
     assert(tab_y1 == clip_slot_y0, "tab rear edge at the clip seat");
     assert(clip_nose_z1 == platform_z0, "nose touches the platform underside");
     assert(clip_nose_z0 == clip_nose_z1 - 3, "nose 3 thick");
     assert(tab_z1 == platform_z0 && tab_z0 == clip_nose_z0 - 4, "tab hangs under the nose");
-    assert(clip_z0 == platform_z0 - 10 && clip_z1 == platform_z0, "clip web 226..236");
-    assert(clip_w <= beam_slot_w - 2, "clip inside the beam notch");
-    assert(tab_w <= beam_slot_w - 2, "tab inside the beam notch");
-    assert(beam_notch_w >= ear_w + 2 && beam_slot_w >= clip_w + 2, "notch clearance");
+    assert(tab_z0 == beam_z1 - 7, "beam notch 7 high over the toe");
+    assert(clip_z1 == platform_z0 && clip_z0 <= clip_nose_z0 - 3, "clip web down the beam face");
+    assert(clip_w > beam_slot_w && tab_prong_w + 0.4 <= clip_w - 4, "clip web over the notch");
+    assert(tab_w <= beam_slot_w - 1, "tab inside the beam notch");
+    assert(tab_gap == clip_nose_w + 0.8 && 2*leg_w + tab_gap <= 28, "legs straddle the nose");
+    assert(tab_w >= clip_nose_w + 0.2 && tab_w >= tab_gap + 0.4, "toe catches the nose and the legs");
+    assert(2*tab_prong_w + tab_notch == tab_w && tab_notch >= 1.2, "toe notch for the web column");
+    assert(post_relief_y1 - post_relief_y0 == 7 && post_relief_z1 - post_relief_z0 == 3, "post toe relief 7 x 3");
+    assert(post_relief_y0 >= post_y[1] - post_w/2 && post_relief_y1 <= post_y[1] + post_w/2, "relief inside the post");
+    assert(post_relief_z0 == tab_z0 && post_relief_z1 >= tab_z0 + 3, "relief clears the toe");
+    assert(post_y[1] + post_w/2 <= tab_y0 - clip_slide, "toe clears the post at 10 mm forward");
+    assert(clip_y0 == beam_y[1] + beam_w/2, "clip web on the beam rear face");
+    assert(clip_z0 == beam_z0 + 2, "clip web on the beam");
+    assert(beam_slot_z0 == beam_z1 - 7 && beam_slot_z0 - beam_z0 == 8, "beam notch leaves 8 mm");
+    assert(beam_notch_w >= ear_w + 2 && beam_slot_w >= tab_w + 1, "notch clearance");
     assert(platform_splice_y - platform_splice_l/2 > 0 && platform_splice_y + platform_splice_l/2 < 80, "splice between the beams");
     assert(platform_splice_w <= beam_w + 15, "splice no wider than the beam");
     assert(platform_splice_t == 4);

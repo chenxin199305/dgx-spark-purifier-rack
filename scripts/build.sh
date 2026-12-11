@@ -41,6 +41,7 @@ emit beam_r stl/beam_r.stl
 emit platform_l stl/platform_l.stl
 emit platform_r stl/platform_r.stl
 emit platform_splice stl/platform_splice.stl
+emit beam_cleat stl/beam_cleat.stl
 emit clip stl/clip.stl
 emit purifier ref/purifier.stl
 emit check stl/check_gauge.stl

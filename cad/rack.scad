@@ -328,7 +328,7 @@ module platform_screws() {
             translate([sx*platform_screw_x, platform_screw_y, platform_z1 - 2])
                 cylinder(d = 4, h = platform_t + platform_splice_t + 2, $fn = 12);
         for (sx = [-1, 1])
-            translate([sx*post_x, post_y[1] + post_w/2 + clip_t, clip_screw_z])
+            translate([sx*post_x, clip_y0 + clip_t, clip_screw_z])
                 rotate([90, 0, 0]) cylinder(d = 4, h = 3 + 8, $fn = 12);
         for (y = beam_y, sx = [-1, 1])
             translate([sx*platform_screw_x, y, beam_z0 - beam_cleat_t - 2])
@@ -606,6 +606,10 @@ module post(side = 1) {
             }
         }
         translate([0, 0, -1]) cylinder(d = post_pilot_d, h = post_foot_h + 11, $fn = 14);
+        // toe relief in the top, 7 deep x 3 high
+        translate([-post_w/2 - 1, post_relief_y0, post_relief_z0])
+            cube([post_w + 2, post_relief_y1 - post_relief_y0,
+                  post_relief_z1 - post_relief_z0]);
     }
 }
 
@@ -620,9 +624,13 @@ module beam_half() {
         // post pocket, through
         translate([post_x - beam_post_slot/2, (beam_w - beam_post_slot)/2, -1])
             cube([beam_post_slot, beam_post_slot, beam_h + 2]);
-        // rear clip notch
-        translate([post_x - beam_slot_w/2, beam_w - beam_slot_d, -1])
-            cube([beam_slot_w, beam_slot_d + 1, beam_h + 2]);
+        // rear toe pass notch, 7 high so 8 mm of beam stays
+        translate([post_x - beam_slot_w/2, beam_w - beam_slot_d,
+                   beam_slot_z0 - beam_z0])
+            cube([beam_slot_w, beam_slot_d + 1, beam_z1 - beam_slot_z0 + 1]);
+        // clip screw pilot into the beam rear face
+        translate([post_x, beam_w + 1, clip_screw_z - beam_z0]) rotate([90, 0, 0])
+            cylinder(d = clip_pilot_d, h = 12, $fn = 12);
         // front hang-ear notch
         translate([ear_x - beam_notch_w/2, -1, -1])
             cube([beam_notch_w, beam_notch_d + 1, beam_h + 2]);
@@ -653,13 +661,19 @@ module beam_cleats() {
                 beam_cleat();
 }
 
-// Fixed L clip on the rear post: M4 x 14 from behind, nose under the platform.
+// Fixed T clip on the beam rear face: M4 x 14 from behind, 6 high web, 1.2
+// wide rib and a 9.6 wide nose under the platform.  The platform toe has a
+// 1.6 notch that straddles the rib; the two 4.7 toe prongs carry the lift on
+// the nose.  The 8 wide legs stay outside the nose, so the whole 10 mm slide
+// runs beside rib and nose.
 module clip() {
     color(c_cap_top) difference() {
         union() {
-            translate([0, 0, clip_z0]) cube([clip_w, clip_t, clip_z1 - clip_z0]);
-            translate([0, clip_t, clip_nose_z0])
-                cube([clip_w, clip_nose_l, clip_nose_z1 - clip_nose_z0]);
+            translate([0, 0, clip_z0]) cube([clip_w, clip_t, clip_web_t]);
+            translate([clip_w/2 - 0.6, 0, clip_z0 + clip_web_t])
+                cube([1.2, clip_t, clip_z1 - clip_z0 - clip_web_t]);
+            translate([(clip_w - clip_nose_w)/2, 2, clip_nose_z0])
+                cube([clip_nose_w, clip_nose_l, 3]);
         }
         translate([clip_w/2, -1, clip_screw_z]) rotate([-90, 0, 0])
             cylinder(d = clip_screw_d, h = clip_t + 2, $fn = 12);
@@ -670,7 +684,7 @@ module clip() {
 
 module clips() {
     for (sx = [-1, 1])
-        translate([sx*post_x - clip_w/2, post_y[1] + post_w/2, 0]) clip();
+        translate([sx*post_x - clip_w/2, clip_y0, 0]) clip();
 }
 
 // Platform half: built at x 0..225, y world -110..190, then mirrored.
@@ -689,11 +703,15 @@ module platform_half(side = 1) {
                 cube([ear_w, ear_stem_t, ear_hook_drop - 3 + 1]);
             translate([ear_x - ear_w/2, ear_y0 + ear_stem_t, platform_z0 - ear_hook_drop])
                 cube([ear_w, ear_hook_l, 3.5]);
-            // J tab under the rear clip nose
-            translate([post_x - tab_w/2, tab_y1 - tab_stem_t, tab_z0])
-                cube([tab_w, tab_stem_t, tab_z1 - tab_z0 + 1]);
-            translate([post_x - tab_w/2, tab_y0, tab_z0])
-                cube([tab_w, tab_y1 - tab_y0 - tab_stem_t, tab_toe_t + 0.5]);
+            // J tab under the rear clip nose: two legs straddling the nose
+            for (sx = [-1, 1])
+                translate([post_x + sx*(tab_gap/2 + leg_w/2) - leg_w/2,
+                           tab_y1, tab_z0 + tab_toe_t - 1])
+                    cube([leg_w, tab_stem_t, tab_z1 - tab_z0 - tab_toe_t + 2]);
+            for (sx = [-1, 1])
+                translate([post_x + sx*(tab_notch/2 + tab_prong_w/2) - tab_prong_w/2,
+                           tab_y0, tab_z0])
+                    cube([tab_prong_w, tab_y1 - tab_y0, tab_toe_t]);
         }
         // host LAN slots, open to the rear edge
         for (x = host_slot_x)
@@ -715,7 +733,8 @@ module platform_half(side = 1) {
         for (x = adapter_x) {
             translate([x - adapter_w/2, adapter_pocket_y0, platform_z1 - adapter_pocket_t])
                 cube([adapter_w, adapter_d, adapter_pocket_t + 1]);
-            translate([x - adapter_tie_w/2, adapter_pocket_y0 + adapter_d,
+            translate([x - adapter_tie_w/2,
+                       adapter_pocket_y0 + (adapter_d - adapter_tie_d)/2,
                        platform_z0 - 1])
                 cube([adapter_tie_w, adapter_tie_d, platform_t + 2]);
         }
@@ -770,24 +789,25 @@ module switch_refs(alpha = 1) {
             cube([tp_w - 8, 1.6, tp_h - 8]);
     for (x = adapter_x)
         color([0.95, 0.72, 0.10, alpha])
-            translate([x - adapter_w/2, adapter_pocket_y0, platform_z1])
+            translate([x - adapter_w/2, adapter_pocket_y0, platform_z1 - adapter_pocket_t])
                 cube([adapter_w, adapter_d, adapter_h]);
 }
 
 module strap(x0, x1, y, top_z) {
     color([0.10, 0.65, 0.25, 0.95]) {
-        translate([x0, y - 5, platform_z1]) cube([1.6, 10, top_z - platform_z1]);
-        translate([x1 - 1.6, y - 5, platform_z1]) cube([1.6, 10, top_z - platform_z1]);
-        translate([x0, y - 5, top_z]) cube([x1 - x0, 10, 1.6]);
+        translate([x0, y - 5, platform_z1]) cube([1.6, 10, top_z - platform_z1 - 1.6]);
+        translate([x1 - 1.6, y - 5, platform_z1]) cube([1.6, 10, top_z - platform_z1 - 1.6]);
+        translate([x0, y - 5, top_z - 1.6]) cube([x1 - x0, 10, 1.6]);
     }
 }
 
 module straps() {
     strap(-crs_w/2 - 2, crs_w/2 + 2, 30, platform_z1 + crs_h + 1);
     strap(-crs_w/2 - 2, crs_w/2 + 2, 140, platform_z1 + crs_h + 1);
-    strap(-tp_w/2 - 2, tp_w/2 + 2, -80, platform_z1 + tp_h + 1);
+    strap(-platform_half_w + 2.5, platform_half_w - 2.5, -80, platform_z1 + tp_h + 1);
     for (x = adapter_x)
-        strap(x - adapter_w/2 - 2, x + adapter_w/2 + 2, adapter_pocket_y0 + 14,
+        strap(x - adapter_w/2 - 2, x + adapter_w/2 + 2,
+              adapter_pocket_y0 + (adapter_d - adapter_tie_d)/2,
               platform_z1 + adapter_h + 1);
 }
 
@@ -1211,17 +1231,6 @@ module caddy_detail() {
     stage_floor(-40);
 }
 
-module top_envelope() {
-    // purifier 350 outline (inner) plus a +10 band that clears the 180 caps
-    // and 182.6 wings
-    color([1.0, 0.98, 0.55])
-        translate([0, 0, base_top_z + 0.4]) linear_extrude(0.5)
-            difference() {
-                square([purifier_w + 20, purifier_d + 20], center = true);
-                square([purifier_w, purifier_d], center = true);
-            }
-}
-
 module foot_dashes() {
     for (k = [0:11]) rotate([0, 0, k*30]) translate([base_foot_d/2, 0, 0])
         cylinder(d = 2.6, h = 1, $fn = 8);
@@ -1261,12 +1270,13 @@ module top_view() {
         slot_outline(sx*(platform_half_w - tie_slot_d/2), y, tie_slot_d, tie_slot_w, z, c_tie);
     for (x = adapter_x) {
         slot_outline(x, adapter_pocket_y0 + adapter_d/2, adapter_w, adapter_d, z, [1.0, 0.55, 0.10]);
-        slot_outline(x, adapter_pocket_y0 + adapter_d + adapter_tie_d/2,
+        slot_outline(x, adapter_pocket_y0 + (adapter_d - adapter_tie_d)/2,
                      adapter_tie_w, adapter_tie_d, z, c_tie);
     }
     for (sx = [-1, 1]) {
-        slot_outline(sx*post_x, clip_slot_y0 + 10, clip_w, 20, z, c_cap_top);
-        slot_outline(sx*ear_x, ear_y0 - 5, ear_w, 10, z, c_cap_top);
+        slot_outline(sx*post_x, (tab_y0 + tab_y1 + tab_stem_t)/2, tab_w,
+                     tab_stem_t + tab_y1 - tab_y0, 287, c_cap_top);
+        slot_outline(sx*ear_x, ear_y0, ear_w, ear_grab_d, 287, c_cap_top);
     }
     // 350 deck outline (yellow) and the 450 platform edge (green)
     color([1.0, 0.98, 0.55, 0.95]) translate([0, 0, platform_z1 + 4]) linear_extrude(0.5)
@@ -1286,11 +1296,11 @@ module top_view() {
     color(c_dark)
         for (p = feet_xy) translate([p[0], p[1], base_top_z + 0.5]) foot_dashes();
     color(c_dark) {
-        translate([-220, 250, platform_z1 + 6]) linear_extrude(0.8)
+        translate([-220, 250, 288.5]) linear_extrude(0.8)
             text("platform 450 x 300, 50 overhang/side, equipment layer", size = 6);
-        translate([-220, 240, platform_z1 + 6]) linear_extrude(0.8)
+        translate([-220, 240, 288.5]) linear_extrude(0.8)
             text("yellow = 350 deck; height 286; no tray", size = 6);
-        translate([-220, 230, platform_z1 + 6]) linear_extrude(0.8)
+        translate([-220, 230, 288.5]) linear_extrude(0.8)
             text("blue host slots / red QSFP / orange uplink + pockets / green ties", size = 6);
     }
 }
@@ -1397,7 +1407,7 @@ module fold_arrow(x, y0 = 4) {
 }
 
 module air_iso_view() {
-    rack_assembly(true, true, false, false, false, false);
+    rack_assembly(true, true, true, false, false, false);
     %host_refs(0.5);
     for (sx = [-1, 1], x = host_x) fold_arrow(sx*x);
     for (sx = [-1, 1], x = host_x)
@@ -1420,7 +1430,7 @@ module harrow(y, z, len) {
 module air_section_view() {
     difference() {
         intersection() {
-            rack_assembly(true, false, false, false, true, false);
+            rack_assembly(true, false, true, false, true, false);
             translate([-400, -400, -10]) cube([800, 800, 250]);
         }
         color([0.92, 0.92, 0.90]) translate([27, -400, -800]) cube([400, 800, 1200]);
@@ -1437,7 +1447,7 @@ module air_section_view() {
 }
 
 module air_view(z = platform_z1 + 6, z_b = 200, label_rot = 0) {
-    rack_assembly(true, true, false, false, true, false);
+    rack_assembly(true, true, true, false, true, false);
     air_overlay(z, z_b, label_rot);
     stage_floor(-40);
 }
@@ -1464,7 +1474,7 @@ module platform_detail() {
     }
     color([1.0, 0.95, 0.45]) {
         translate([-160, -140, 78]) linear_extrude(0.8)
-            text("2 L clips (orange) on the rear posts: push back 10 mm to lock", size = 7.5);
+            text("2 L clips (orange) on the rear beam: push back 10 mm to lock", size = 7.5);
         translate([-160, -152, 78]) linear_extrude(0.8)
             text("2 hang ears (orange) hook under the front beam", size = 7.5);
         translate([-160, -164, 78]) linear_extrude(0.8)
@@ -1534,9 +1544,10 @@ else if (part == "post") post();
 else if (part == "beam_r") beam_half();
 else if (part == "beam_l") scale([-1, 1, 1]) beam_half();
 else if (part == "platform_r") platform_half(1);
-else if (part == "platform_l") platform_half(-1);
+else if (part == "platform_l") scale([-1, 1, 1]) platform_half(-1);
 else if (part == "platform_splice") platform_splice();
 else if (part == "clip") clip();
+else if (part == "beam_cleat") beam_cleat();
 else if (part == "pad_template") pad_2d();
 else if (part == "purifier") purifier_model();
 else if (part == "assembly") assembly_view();
