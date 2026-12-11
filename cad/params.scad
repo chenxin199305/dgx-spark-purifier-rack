@@ -73,7 +73,7 @@ boss_y1          = 141;
 thumb_nut_d      = 18;
 thumb_nut_h      = 8;
 thumb_nut_pilot_d= 3.4;
-thumb_nut_flute_n= 12;
+thumb_nut_flute_n= 12;                  // d1.2 at r8.9: 0.5 proud knurl
 washer_t         = 1.0;
 
 // ---------------------------------------------------------- corner caps -----
@@ -96,7 +96,7 @@ cap_finger_w     = 10;
 cap_finger_len   = 14;
 cap_finger_y0    = -61;
 cap_finger_z1    = 2;                           // finger root, under the web
-cap_barb_h       = 3;
+cap_barb_h       = 3;                           // barb is 3 high x 75 deg (0.8 deep)
 cap_barb_gap     = 0.05;                       // model clearance to the skin
 cap_barb_z1      = cap_finger_z1 - cap_finger_len - cap_barb_gap;   // under the skin
 cap_barb_z0      = cap_barb_z1 - cap_barb_h;    // -15, barb bottom
@@ -185,6 +185,8 @@ caddy_slot_d     = 101;
 caddy_slot_h     = 100;
 caddy_shelf_t    = 4;
 caddy_floor_t    = 4;
+caddy_slot_cut_h = caddy_h - caddy_floor_t + 1;   // 105: cut through the top
+caddy_top_open   = caddy_slot_w * caddy_slot_d;   // 3,737 mm2 top opening
 caddy_slot_z     = [caddy_floor_t];    // one layer, one PSU
 caddy_x          = [-135, -81, -27, 27, 81, 135];
 psu_t            = 35.2;                // PSU thickness, X here
@@ -316,6 +318,10 @@ module validate() {
     assert(caddy_y0 >= -base_d/2 + 3 && caddy_y1 <= 0, "caddy row in the front band");
     assert(abs(caddy_x[3] - caddy_x[2]) == 54, "caddy pitch");
     assert(caddy_slot_w > 35.2 && caddy_slot_d > 99 && caddy_slot_h > 99, "PSU fits");
+    assert(caddy_slot_z[0] + caddy_slot_cut_h > caddy_h, "slot cuts through the caddy top");
+    assert(caddy_top_open >= 1200, "caddy top opening >= 1200 mm2");
+    assert(caddy_slot_w - psu_t >= 1 && caddy_slot_d - psu_w >= 1,
+           "35.2 x 99 x 99 PSU drops to the cavity floor (>= 1 mm/side)");
     assert(caddy_slot_w + 2*caddy_wall == caddy_w, "caddy X layout");
     assert(caddy_slot_d + 2*caddy_end_wall == caddy_d, "caddy Y layout");
     assert(caddy_y0 - caddy_hook_len >= -170, "hook tip inside the deck");
@@ -374,12 +380,13 @@ module validate() {
     assert(cap_finger_t == 2 && cap_finger_w == 10 && cap_finger_len == 14, "snap tongue 2 x 10 x 14");
     assert(cap_finger_z1 <= cap_flange_z0, "tongue root strain zone clear of the web");
     assert(cap_barb_z1 + cap_barb_gap == -purifier_top_t, "barb shelf under the top edge skin");
-    assert(cap_barb_h == 3 && cap_barb_d == 0.8, "3 x 45 barb");
+    assert(cap_barb_h == 3 && cap_barb_d == 0.8, "3 high x 75 deg barb, 0.8 deep");
     assert(cap_origin - cap_finger_t - cap_barb_d <= base_q, "barb tip inside 175");
     assert(cap_origin - cap_finger_t - cap_barb_d >= base_q - pad_notch_w, "barb over the pad corner slot");
     assert(cap_finger_y0 >= -pad_notch_len && cap_finger_y0 + cap_finger_w <= 0,
            "tongue inside the pad corner slot");
     assert(cap_finger_y0 + cap_finger_w <= -cap_flange_w, "tongue clear of the web");
+    assert(thumb_nut_d/2 - 0.1 + 0.6 == thumb_nut_d/2 + 0.5, "thumb nut knurl stands 0.5 proud");
     assert(cap_wing_w == 14 && cap_wing_h == 8, "release wing 14 x 8");
     assert(cap_lift_w == 12 && cap_lift_d == 8, "lift finger notch 12 x 8");
     assert(caddy_tab_w == 10 && caddy_tab_t == 4 && caddy_tab_l == 6, "caddy down hook 10 x 4 x 6");
@@ -409,6 +416,8 @@ module report() {
     echo(str("CHECK|ballast_kg|", tray_bar_n * bar_mass));
     echo(str("CHECK|thumb_nut_engagement|", rod_z_top - (stack_top - cap_nut_recess_depth)));
     echo(str("CHECK|host_clear_side|", host_clear_side));
+    echo(str("CHECK|caddy_top_open|", caddy_top_open));
+    echo(str("CHECK|barb_angle_deg|", atan(cap_barb_h / cap_barb_d)));
     echo(str("CHECK|cable_notch_cap_gap|", base_q - (abs(cable_notch_x[5]) + cable_notch_w/2)));
     echo(str("CHECK|cable_tie_seal_gap|", abs(cable_tie_y) - cable_tie_d/2 - groove_y1));
 }

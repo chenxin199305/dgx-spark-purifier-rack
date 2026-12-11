@@ -24,6 +24,7 @@ LIMIT_MM3 = 1.0
 GROUPS = {
     "module": "module_at(1);",
     "psu": "for (x = caddy_x) translate([x - caddy_w/2, caddy_y0, caddy_z0]) caddy_psu_local(0.9);",
+    "psu_drop": "for (x = caddy_x) translate([x - caddy_w/2 + caddy_wall + 1 + 2*eps, caddy_y0 + caddy_end_wall + 1 + 2*eps, caddy_z0 + caddy_floor_t + 2*eps]) cube([psu_t, psu_w, caddy_h]);",
     "tray": "translate([0, 0, tray_z0]) ballast_tray();",
     "bar": (
         "for (i = [0:tray_bar_n-1]) difference() {"
@@ -72,6 +73,7 @@ CASES: List[Tuple] = [
     ("cap", "caddy"),
     ("cap", "duct"),
     ("caddy", "psu"),
+    ("psu_drop", "caddy"),
     ("caddy", "tray"),
     ("caddy", "bar"),
     ("cap", "base"),

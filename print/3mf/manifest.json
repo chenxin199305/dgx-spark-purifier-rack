@@ -13,7 +13,7 @@
       "number": 1,
       "slug": "base_1",
       "file": "plate_1_base_1.3mf",
-      "sha256": "79eb9a2db2f2e73ac1fb0ef72f117d2caa839f626bbcbf7d4e2d52d0a5cedc28",
+      "sha256": "db118796bb4f1bc7d7bbcf9acfd6b3573be73aa9fbd600f8b73b64a6367d87a5",
       "brim": "outer",
       "bounds_mm": {
         "min_x": 75.0,
@@ -51,7 +51,7 @@
       "number": 2,
       "slug": "base_2",
       "file": "plate_2_base_2.3mf",
-      "sha256": "f672f77230ab049f44a9ea9b3e8efa781b34d160739995f83031712eaf825d44",
+      "sha256": "01b5357b8b301448759b4e9645b25b7c7829278c1a5769c6f5866889e2bce3af",
       "brim": "outer",
       "bounds_mm": {
         "min_x": 75.0,
@@ -89,7 +89,7 @@
       "number": 3,
       "slug": "base_3",
       "file": "plate_3_base_3.3mf",
-      "sha256": "c0e61e223d89169713eb97008b0ed452ec81484117c0033849ba99b33e17d1c7",
+      "sha256": "a1aef67cb9ef799f6b8d4cdb8a3657e78a5e0ee9e15cd32a452e745d6c96d904",
       "brim": "outer",
       "bounds_mm": {
         "min_x": 75.0,
@@ -127,7 +127,7 @@
       "number": 4,
       "slug": "base_4",
       "file": "plate_4_base_4.3mf",
-      "sha256": "2a99a5fe9c286df360204c2f68716b731e6b08aaae35aab2c3fd99d864c6ec97",
+      "sha256": "7bbc804b071477ea7ce30ee1814796e68aeb8cb2767f4d5988600a4d95898488",
       "brim": "outer",
       "bounds_mm": {
         "min_x": 75.0,
@@ -165,7 +165,7 @@
       "number": 5,
       "slug": "module_1",
       "file": "plate_5_module_1.3mf",
-      "sha256": "4e6b6b7e366b4a349bb6899e83567c81355739c88d9517542b4fea389cba5863",
+      "sha256": "7ee056e474dc70d3f2d74031ccf398fec2446ca8fd1a7dca863d517c66243917",
       "brim": "outer",
       "bounds_mm": {
         "min_x": 87.5,
@@ -203,7 +203,7 @@
       "number": 6,
       "slug": "module_2",
       "file": "plate_6_module_2.3mf",
-      "sha256": "30492b527bafb9d7cf0ca8d388265f8407bba262d5aa3a90961b62e668e3ff8f",
+      "sha256": "4fb67ab8e8361103250ef6b5ffeafd2985721e8da00aae3207d3055adff893b7",
       "brim": "outer",
       "bounds_mm": {
         "min_x": 87.5,
@@ -241,7 +241,7 @@
       "number": 7,
       "slug": "cap_1",
       "file": "plate_7_cap_1.3mf",
-      "sha256": "cec5e4b18ada5a183a69fb2a0daf5cc9d121ca0a050f9a5e1cfc4ee85d6e038a",
+      "sha256": "d37a62a0abada1cdb65af845eefd8f3b407a109bd597030d39c3de1117d0d3cb",
       "brim": "none",
       "bounds_mm": {
         "min_x": 87.5,
@@ -279,7 +279,7 @@
       "number": 8,
       "slug": "cap_2",
       "file": "plate_8_cap_2.3mf",
-      "sha256": "46e62e1c15cc3fff83a8e9e58991edb9abb581547d04150e5ff7abac7ce5c5f4",
+      "sha256": "2134038ed89e01eb2e34755851a07c394b70360ff8580d94b860b8a9ec3f84f8",
       "brim": "none",
       "bounds_mm": {
         "min_x": 87.5,
@@ -317,7 +317,7 @@
       "number": 9,
       "slug": "duct_1",
       "file": "plate_9_duct_1.3mf",
-      "sha256": "7dcfac0e0156babd1b70cb9a654f152adf6800147d16b296aa2e51c83dc81902",
+      "sha256": "0b50a34119db82d377209d6e0d51c0c8b39865ef2fa2563931576134cc34f9e3",
       "brim": "outer",
       "bounds_mm": {
         "min_x": 91.5,
@@ -355,7 +355,7 @@
       "number": 10,
       "slug": "duct_2",
       "file": "plate_10_duct_2.3mf",
-      "sha256": "5bb7c0c1bad2de580c803eff611e1ecaf4716911c1a69b0796ed24802a50161c",
+      "sha256": "8e3566ed204a548876d38fa4d49f5b65cfb6e4e993b68ebafd94ff289c5cc4cf",
       "brim": "outer",
       "bounds_mm": {
         "min_x": 91.5,
@@ -393,7 +393,7 @@
       "number": 11,
       "slug": "duct_cap_1",
       "file": "plate_11_duct_cap_1.3mf",
-      "sha256": "2255c9b781b583cfd6caccfa51451bcc82d648f8846fb427f7963054601abfa0",
+      "sha256": "1a4719d63cd5db42845a5859fbe4a13e1614a99269878602a7c0494c061be3fb",
       "brim": "none",
       "bounds_mm": {
         "min_x": 91.5,
@@ -431,7 +431,7 @@
       "number": 12,
       "slug": "duct_cap_2",
       "file": "plate_12_duct_cap_2.3mf",
-      "sha256": "60e1d6c8bcdb603d5a83dd4b0743ba05a753e97a1c0aa8153839c9dba74f3518",
+      "sha256": "a9c962ac8d55013b7fae93ce1eb3992afa1c1b96227e1d0a14f4728ef04928d8",
       "brim": "none",
       "bounds_mm": {
         "min_x": 91.5,
@@ -469,7 +469,7 @@
       "number": 13,
       "slug": "caddy_1",
       "file": "plate_13_caddy_1.3mf",
-      "sha256": "baa7895e3201ddbec4ace85df43086624b786f857df1ba5cc86393d2a2332f80",
+      "sha256": "cc91e344418763e11ee56abc3096eebb0b41ae2a8ef7b6102dbdcb46b386fbd0",
       "brim": "outer",
       "bounds_mm": {
         "min_x": 99.5,
@@ -507,7 +507,7 @@
       "number": 14,
       "slug": "caddy_2",
       "file": "plate_14_caddy_2.3mf",
-      "sha256": "7a8cf6850f9c5f63e2b4f3c74c3991672a487faf7c354bc2d1c724fcce4c1018",
+      "sha256": "75c529f360a39b7cb85cd5cd0dc352a96bf0d4bea8008b90496c90ee3ef8a371",
       "brim": "outer",
       "bounds_mm": {
         "min_x": 99.5,
@@ -550,14 +550,14 @@
       "number": 15,
       "slug": "corner_caps_feet_keys_nuts",
       "file": "plate_15_corner_caps_feet_keys_nuts.3mf",
-      "sha256": "f0ea6f2ff210b7543e36a20cab2b6677e5abd2ef3319109b1496c9ddc537e8d8",
-      "brim": "none",
+      "sha256": "eefab29a1e0b5ecd1429ce955a00d7e34f9c23bc81586db6770ac9a6053c42de",
+      "brim": "outer",
       "bounds_mm": {
         "min_x": 69.6,
         "min_y": 8.05,
         "max_x": 280.4,
         "max_y": 311.95,
-        "margin_required": 2.0
+        "margin_required": 7.0
       },
       "objects": [
         {
@@ -603,7 +603,7 @@
       "number": 16,
       "slug": "gauge",
       "file": "plate_16_gauge.3mf",
-      "sha256": "edb72bd759dba933d2baac70552cf11169285b55324a2c1aeba16e8824043da7",
+      "sha256": "f03b3d4e8066b5f9a14c303a59fbd0757c0c6eb2f8ea9b60042b94d5510a396c",
       "brim": "none",
       "bounds_mm": {
         "min_x": 23.0,

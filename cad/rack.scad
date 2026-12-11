@@ -186,7 +186,8 @@ module base_quad_print(k = 0) {
 module cap_tongue(y0) {
     translate([-cap_finger_t, y0, cap_barb_z1])
         cube([cap_finger_t, cap_finger_w, cap_finger_z1 - cap_barb_z1]);
-    // barb: 0.8 shelf at the top, 3 x 45 lead-in on the underside
+    // barb: 0.8 shelf at the top, 3 high x 75 deg lead-in on the underside
+    // (the shallow angle is all the 1.2 body inset leaves room for)
     hull() {
         translate([-cap_finger_t - cap_barb_d, y0, cap_barb_z1])
             cube([cap_barb_d, cap_finger_w, 0.02]);
@@ -289,8 +290,8 @@ module thumb_nut() {
             cylinder(d = thumb_nut_d, h = thumb_nut_h, $fn = 48);
             for (a = [0 : thumb_nut_flute_n - 1])
                 rotate([0, 0, 360*a/thumb_nut_flute_n])
-                    translate([thumb_nut_d/2 - 0.9, 0, 0])
-                        cylinder(d = 1.8, h = thumb_nut_h, $fn = 12);
+                    translate([thumb_nut_d/2 - 0.1, 0, 0])
+                        cylinder(d = 1.2, h = thumb_nut_h, $fn = 12);
         }
         translate([0, 0, -1]) cylinder(d = thumb_nut_pilot_d, h = thumb_nut_h + 2, $fn = 16);
         translate([0, 0, thumb_nut_h - 0.8])
@@ -473,9 +474,11 @@ module caddy_part(side = 1) {
                             cube([caddy_tab_t - 2, caddy_tab_w - 2*caddy_tab_chamfer, 0.02]);
                     }
         }
+        // slot through the top: only the wall frame remains, so the PSU drops
+        // straight onto the floor
         for (z = caddy_slot_z)
             translate([caddy_wall, caddy_end_wall, z])
-                cube([caddy_slot_w, caddy_slot_d, caddy_slot_h + 1]);
+                cube([caddy_slot_w, caddy_slot_d, caddy_slot_cut_h]);
         // cable passes at both ends of both levels
         for (y = [-0.1, caddy_d - caddy_end_wall - 0.05], x = [caddy_w/2 - 8])
             for (z = [[-0.1, caddy_floor_t + 0.2],

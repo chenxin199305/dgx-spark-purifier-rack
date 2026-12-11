@@ -188,7 +188,7 @@ def plate_specs(resolved: Dict[str, Path]) -> List[Dict[str, object]]:
                        "parts": parts, "brim": "outer"})
     plates.append({"number": 15, "slug": "corner_caps_feet_keys_nuts",
                    "parts": [("corner_cap", 8), ("foot", 4), ("key", 8),
-                             ("thumb_nut", 3)], "brim": "none"})
+                             ("thumb_nut", 3)], "brim": "outer"})
     plates.append({"number": 16, "slug": "gauge",
                    "parts": [("gauge", 1)], "brim": "none"})
     return plates
