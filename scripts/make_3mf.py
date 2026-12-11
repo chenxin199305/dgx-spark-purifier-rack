@@ -635,11 +635,12 @@ def main(argv: Optional[List[str]] = None) -> int:
             continue
 
         support = number in (13, 14)
+        overrides = ({"enable_support": "1", "support_type": "tree(auto)"}
+                     if support else None)
         flattened, chains = fp.build_preset(
-            args.preset, profile_root, brim=brim,
-            process_overrides={"enable_support": "1", "support_type": "tree(auto)"} if support else None,
-        )
-        fp.write_preset(profiles_dir, flattened, chains, args.preset, brim, profile_root)
+            args.preset, profile_root, brim=brim, process_overrides=overrides)
+        fp.write_preset(profiles_dir, flattened, chains, args.preset, brim,
+                        profile_root, overrides)
 
         result = run_export(
             bambu,

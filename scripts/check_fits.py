@@ -103,7 +103,7 @@ CASES: List[Tuple] = [
     ("plate", "purifier"),
     ("corner_cap", "pad"),
     ("corner_cap", "base"),
-    ("corner_cap", "purifier", 0.2),   # 0.3 preload must show contact
+    ("corner_cap", "purifier", 0.2, 30.0),   # 0.3 preload: contact within bounds
     ("corner_cap", "foot"),
     ("corner_cap", "caddy"),
     ("corner_cap", "duct"),
@@ -181,14 +181,22 @@ def main() -> int:
         tmp = Path(tmpdir)
         print("%-22s %14s  %s" % ("pair", "volume mm3", "status"))
         print("-" * 52)
-        for a, b, *rest in CASES:
+        for entry in CASES:
+            a, b, *rest = entry
             mn = rest[0] if rest else 0.0
-            mx = rest[1] if len(rest) > 1 else LIMIT_MM3
+            mx = rest[1] if len(rest) > 1 else None
             vol = volume_of(a, b, tmp, trimesh)
-            ok = vol < mx if mn == 0 else vol >= mn
+            if mx is not None:
+                ok = mn <= vol <= mx
+                note = "ok" if ok else "OUT OF %.3g..%.3g" % (mn, mx)
+            elif mn == 0:
+                ok = vol < LIMIT_MM3
+                note = "ok" if ok else "COLLISION"
+            else:
+                ok = vol >= mn
+                note = "ok" if ok else "NO ENGAGEMENT"
             if not ok:
                 failures += 1
-            note = "ok" if ok else ("COLLISION" if mn == 0 else "NO ENGAGEMENT")
             print("%-22s %14.3f  %s" % ("%s x %s" % (a, b), vol, note))
     failures += caddy_volume_check(trimesh)
     print("\n%d pair(s), %d failure(s), limit %.1f mm3" % (len(CASES), failures, LIMIT_MM3))

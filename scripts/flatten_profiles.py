@@ -182,6 +182,7 @@ def write_preset(
     preset: str,
     brim: str,
     root: Path,
+    process_overrides: Optional[Dict[str, object]] = None,
 ) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     outputs = {}
@@ -204,7 +205,7 @@ def write_preset(
         "brim": brim,
         "bed_type": BED_TYPE,
         "outputs": outputs,
-        "process_overrides": PROCESS_OVERRIDES,
+        "process_overrides": {**PROCESS_OVERRIDES, **(process_overrides or {})},
     }
     (out_dir / "provenance.json").write_text(
         json.dumps(provenance, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
@@ -279,7 +280,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         filament_overrides=dict(args.filament_override),
     )
     out_dir = Path(args.out_dir).expanduser().resolve()
-    write_preset(out_dir, flattened, chains, args.preset, args.brim, root)
+    write_preset(out_dir, flattened, chains, args.preset, args.brim, root,
+                 process_overrides)
     summarise(flattened, args.brim, out_dir)
     return 0
 
