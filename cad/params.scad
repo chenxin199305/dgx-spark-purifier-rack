@@ -89,8 +89,11 @@ cap_lip_t        = 12;
 cap_lip_z0       = -12;
 cap_lip_z1       = -9;
 cap_lip_lead     = 5;
-cap_screw_xy     = [[-42,-42],[-32,-32]];
+cap_screw_xy     = [[-24,-12],[-12,-22]];
 pad_notch_w      = 6;
+pad_cable_slot_w = 6;                 // pad relief at each DC crossing
+pad_ac_slot_w    = 12;                // pad relief under each AC
+pad_ac_slot_len  = 36;
 pad_notch_len    = 66;
 
 // ---------------------------------------------------------------- modules ---
@@ -237,8 +240,11 @@ function rot2(k, p) = rotd(k*90, p);
 
 feet_xy          = base_foot_pos;
 rod_xy_all       = [for (x = rod_x) [x, rod_y]];
-cap_xy_all       = [for (sx = [-1,1], sy = [-1,1], p = cap_screw_xy)
-                      [sx*(cap_origin + p[0]), sy*(cap_origin + p[1])]];
+cap_xy_all       = concat(
+                     [for (p = cap_screw_xy) [ cap_origin + p[0],  cap_origin + p[1]]],
+                     [for (p = cap_screw_xy) [ cap_origin + p[1], -cap_origin - p[0]]],
+                     [for (p = cap_screw_xy) [-cap_origin - p[0], -cap_origin - p[1]]],
+                     [for (p = cap_screw_xy) [-cap_origin - p[1],  cap_origin + p[0]]]);
 rebate_c_all     = [for (k = [0:3], c = [85, 145], p = [[10, c], [c, 10]])
                       rot2(k, p)];
 caddy_pilot_all  = [for (x = caddy_x, p = caddy_screw_xy)
@@ -341,6 +347,9 @@ module validate() {
         assert(abs(p[0]) <= 173 && abs(p[1]) <= 173, "cap screw inside 173");
     }
     assert(cap_flange_z0 - 8 + 20 == 16 && 16 <= base_top_z, "cap screw M4x20 stops inside the plate");
+    for (p = cap_screw_xy) assert(abs(p[0]) <= cap_flange_w - 2 && abs(p[1]) <= cap_flange_w - 2,
+                                   "cap screws on the flange");
+    assert(abs(cap_screw_xy[1][0]) == 12 && abs(cap_screw_xy[1][1]) == 22, "front screw clear of the AC relief");
     assert(cap_flange_z0 - 8 + 20 >= base_plate_z0 + base_plate_t/2, "cap screw engages the pilot");
     assert(mod_y1 <= 173 && mod_w <= 173, "module inside 173");
     assert(abs(caddy_x[0]) + caddy_w/2 <= 173, "caddy inside 173");

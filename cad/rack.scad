@@ -218,6 +218,11 @@ module corner_cap() {
             cube([16, 12, cap_flange_z1 + 3.02]);
         translate([-9, -cap_flange_w, -3.01])
             cube([12, 16, cap_flange_z1 + 3.02]);
+        // 12 wide relief through the flange under the outer AC band
+        translate([-40, -cap_flange_w, -3.01])
+            cube([12, cap_flange_w + 3.01, cap_flange_z1 + 3.02]);
+        translate([-cap_flange_w, -40, -3.01])
+            cube([cap_flange_w + 3.01, 12, cap_flange_z1 + 3.02]);
     }
 }
 
@@ -232,23 +237,26 @@ module place_cap(corner) {
     else                   translate([-cap_origin,  cap_origin, 0]) rotate([0,0,90]) corner_cap();
 }
 
+module cap_screw(i = 0) {
+    corner = floor(i/2); p = cap_screw_xy[i % 2];
+    color(c_steel) {
+        if (corner == 0)
+            translate([cap_origin, cap_origin, cap_flange_z0 - 8]) rotate([0, 0, 0])
+                translate([p[0], p[1], 0]) cylinder(d = 4, h = 20, $fn = 16);
+        else if (corner == 1)
+            translate([cap_origin, -cap_origin, cap_flange_z0 - 8]) rotate([0, 0, -90])
+                translate([p[0], p[1], 0]) cylinder(d = 4, h = 20, $fn = 16);
+        else if (corner == 2)
+            translate([-cap_origin, -cap_origin, cap_flange_z0 - 8]) rotate([0, 0, 180])
+                translate([p[0], p[1], 0]) cylinder(d = 4, h = 20, $fn = 16);
+        else
+            translate([-cap_origin, cap_origin, cap_flange_z0 - 8]) rotate([0, 0, 90])
+                translate([p[0], p[1], 0]) cylinder(d = 4, h = 20, $fn = 16);
+    }
+}
+
 module cap_screws() {
-    color(c_steel)
-        for (corner = [0:3], p = cap_screw_xy)
-            translate([0, 0, 0]) {
-                if (corner == 0)
-                    translate([cap_origin, cap_origin, cap_flange_z0 - 8]) rotate([0,0,0])
-                        translate([p[0], p[1], 0]) cylinder(d = 4, h = 20, $fn = 16);
-                else if (corner == 1)
-                    translate([cap_origin, -cap_origin, cap_flange_z0 - 8]) rotate([0,0,-90])
-                        translate([p[0], p[1], 0]) cylinder(d = 4, h = 20, $fn = 16);
-                else if (corner == 2)
-                    translate([-cap_origin, -cap_origin, cap_flange_z0 - 8]) rotate([0,0,180])
-                        translate([p[0], p[1], 0]) cylinder(d = 4, h = 20, $fn = 16);
-                else
-                    translate([-cap_origin, cap_origin, cap_flange_z0 - 8]) rotate([0,0,90])
-                        translate([p[0], p[1], 0]) cylinder(d = 4, h = 20, $fn = 16);
-            }
+    for (i = [0:7]) cap_screw(i);
 }
 
 // M4 x 36 through the bottom bar (O5) and tray plate into the cap ledge
@@ -271,6 +279,8 @@ module module_cell() {
             translate([0, 0, 0]) cube([mod_w, mod_d, tray_t]);
             // outer rod boss, 8 wide outside the module
             translate([mod_w, boss_y0, 0]) cube([boss_w, boss_y1 - boss_y0, mod_h]);
+            // LAN tie ears, 8 wide, within y 172...175
+            for (x = win_x) translate([x + 5 - 4, mod_d + 0.05, 0]) cube([8, 2.95, 130]);
         }
         for (x = slot_x)
             translate([x, 0, tray_t - 0.1])
@@ -280,6 +290,7 @@ module module_cell() {
             cylinder(d = rod_hole_d, h = mod_h + 0.2, $fn = 16);
         translate([0, rod_y, -0.1])
             cylinder(d = rod_hole_d, h = mod_h + 0.2, $fn = 16);
+        for (x = win_x) translate([x + 5 - 2.5, mod_d + 0.0, 120]) cube([5, 3.05, 10]);
         // corner cap screw clearance through the floor
         for (x = [130, 140], y = [108, 118])
             translate([x, y, -1]) cylinder(d = 4.5, h = tray_t + 2, $fn = 12);
@@ -447,6 +458,9 @@ module caddy_part() {
         // AC floor pass at the front-middle
         translate([caddy_w/2 - caddy_floor_cut_w/2, -0.1, -0.1])
             cube([caddy_floor_cut_w, caddy_floor_cut_d + 0.1, caddy_floor_t + 0.2]);
+        // AC P-clamp pass beside the floor cutout
+        translate([caddy_w/2 + 12, 20, -0.1])
+            cube([6, 10, caddy_floor_t + 0.2]);
         // floor screws
         for (p = caddy_screw_xy) {
             translate([p[0], p[1], -1]) cylinder(d = 4.4, h = caddy_floor_t + 2, $fn = 12);
@@ -654,10 +668,9 @@ function _cable_net(x) =
 function _cable_ac(x) =
     let(ax = x + (x > 0 ? 3 : -3))
     concat(
-        _ln([ax, -120, 22], [ax, -120, 25.9]),
-        _arc_yz(ax, -145, 25.9, 25, 0, -90),
-        _ln([ax, -145, 0.9], [ax, -205, 0.9]),
-        _ln([ax, -205, 0.9], [ax, -205, 3])
+        _ln([ax, -120, 22], [ax, -120, 28]),
+        _arc_yz(ax, -145, 28, 25, 0, -90),
+        _ln([ax, -145, 3], [ax, -205, 3])
     );
 
 function _in_box(p, mn, mx) =
@@ -738,6 +751,29 @@ module pad_2d() {
                 square([pad_notch_len, pad_notch_w]);
         }
         for (p = cap_xy_all) translate([p[0], p[1]]) circle(d = 4.5, $fn = 16);
+        // cable reliefs outside the 208 x 208 window
+        for (x = cable_notch_x) {
+            sx = x > 0 ? 1 : -1;
+            lx = x - sx*3;
+            cx = x - sx*13;
+            x0 = x + sx*3;
+            for (sy = [-1, 1]) {
+                if (abs(x) > 100) {
+                    translate([lx - 3, sy > 0 ? 158 : -base_d/2])
+                        square([6, 17]);
+                    translate([sx > 0 ? cx - 3 : cx - 13,
+                               sy > 0 ? 154 : -170])
+                        square([16, 16]);
+                } else {
+                    translate([lx - 3, sy > 0 ? pad_window/2 : -base_d/2])
+                        square([6, base_d/2 - pad_window/2]);
+                }
+            }
+            if (abs(x) > 100)
+                translate([cx - 3, -156]) square([6, 312]);
+            translate([x0 - pad_ac_slot_w/2, -base_d/2])
+                square([pad_ac_slot_w, 33]);
+        }
     }
 }
 

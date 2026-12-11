@@ -58,6 +58,16 @@ GROUPS = {
     ),
     "caddy": "for (x = caddy_x) caddy_at(x);",
     "cap_screws": "cap_screws();",
+    "pad": "plate_part();",
+    "cap_screw_0": "cap_screw(0);",
+    "cap_screw_1": "cap_screw(1);",
+    "cap_screw_2": "cap_screw(2);",
+    "cap_screw_3": "cap_screw(3);",
+    "cap_screw_4": "cap_screw(4);",
+    "cap_screw_5": "cap_screw(5);",
+    "cap_screw_6": "cap_screw(6);",
+    "cap_screw_7": "cap_screw(7);",
+
     "rod": "rods();",
 }
 CASES: List[Tuple] = [
@@ -82,6 +92,9 @@ CASES: List[Tuple] = [
     ("cable_dc", "cable_net"),
     ("cable_ac", "base"),
     ("cable_ac", "caddy"),
+    ("cable_ac", "corner_cap"),
+    ("cable_ac", "cap_screws"),
+    ("cables", "pad"),
     ("cable_net", "cable_ac"),
     ("cap", "foot"),
     ("duct_cap", "duct"),
@@ -93,6 +106,15 @@ CASES: List[Tuple] = [
     ("cap_screws", "caddy"),
     ("cap_screws", "psu"),
     ("cap_screws", "base", 1.0),
+    ("cap_screw_0", "base", 8.0),
+    ("cap_screw_1", "base", 8.0),
+    ("cap_screw_2", "base", 8.0),
+    ("cap_screw_3", "base", 8.0),
+    ("cap_screw_4", "base", 8.0),
+    ("cap_screw_5", "base", 8.0),
+    ("cap_screw_6", "base", 8.0),
+    ("cap_screw_7", "base", 8.0),
+
 ]
 
 
