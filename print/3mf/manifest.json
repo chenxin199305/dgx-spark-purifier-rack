@@ -507,13 +507,13 @@
       "number": 14,
       "slug": "caddy_2",
       "file": "plate_14_caddy_2.3mf",
-      "sha256": "c5dd74e74d66f629613aa7431ce47748aacfd818f863a394dc6cfb704d3ae665",
+      "sha256": "e6c5823cf4eb41c659c908ea2b3d5063ee78ebd2ad3fd5fff23dc43a88ce06a0",
       "brim": "outer",
       "bounds_mm": {
-        "min_x": 99.5,
-        "min_y": 72.55,
-        "max_x": 250.5,
-        "max_y": 292.45,
+        "min_x": 7.0,
+        "min_y": 7.0,
+        "max_x": 173.5,
+        "max_y": 169.9,
         "margin_required": 7.0
       },
       "objects": [
@@ -550,7 +550,7 @@
       "number": 15,
       "slug": "corner_caps_feet_keys_nuts",
       "file": "plate_15_corner_caps_feet_keys_nuts.3mf",
-      "sha256": "b64e0409490bf23ff751daee610b22c016a11d83b06daf7af36f6cba018d6697",
+      "sha256": "e8beac0b0bfe2a24bb84551fcf7d461d422dbf4620a17687d7ca465f874fd5d9",
       "brim": "outer",
       "bounds_mm": {
         "min_x": 69.6,
@@ -603,7 +603,7 @@
       "number": 16,
       "slug": "gauge",
       "file": "plate_16_gauge.3mf",
-      "sha256": "55f523e9839621743f6fc502af4a3f4385178ece786886c86e17f9310e4572e5",
+      "sha256": "5c5740e45bf4cedac55e3c1a81df21798aed5f678b0e1a1e47ca4a606ea434ee",
       "brim": "none",
       "bounds_mm": {
         "min_x": 23.0,

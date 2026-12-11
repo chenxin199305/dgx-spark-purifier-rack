@@ -430,6 +430,81 @@ def stand_last_item(path: Path) -> None:
     write_3mf(path, entries, files)
 
 
+def shift_item(path: Path, item_tag: str, dx: float, dy: float) -> None:
+    """Shift a single build item by (dx, dy) in world space."""
+    entries, files = read_3mf(path)
+    model = files["3D/3dmodel.model"].decode("utf-8")
+    values = _transform_values(_attribute(item_tag, "transform"), "build item")
+    values[9] += dx
+    values[10] += dy
+    old_transform = _attribute(item_tag, "transform") or ""
+    new_transform = " ".join("%g" % value for value in values)
+    patched_tag = item_tag.replace(
+        'transform="%s"' % old_transform, 'transform="%s"' % new_transform, 1
+    )
+    files["3D/3dmodel.model"] = model.replace(item_tag, patched_tag, 1).encode("utf-8")
+    write_3mf(path, entries, files)
+
+
+def merge_extra_plates(path: Path) -> None:
+    """Fold every extra plate's instances into plate 1 and drop those plates.
+
+    BambuStudio spills items onto a second plate when its arrange overflows; a
+    multi-plate 3MF then slices only plate 1 and reports "nothing to be
+    sliced" for the rest.
+    """
+    entries, files = read_3mf(path)
+    name = "Metadata/model_settings.config"
+    text = files[name].decode("utf-8")
+    blocks = re.findall(r"<plate>.*?</plate>", text, re.S)
+    if len(blocks) < 2:
+        return
+    merged = blocks[0]
+    for block in blocks[1:]:
+        instances = re.findall(r"<model_instance>.*?</model_instance>", block, re.S)
+        if instances:
+            merged = merged.replace("</plate>", "  " + "  ".join(instances) + "  </plate>", 1)
+    text = text.replace(blocks[0], merged, 1)
+    for block in blocks[1:]:
+        text = text.replace(block, "", 1)
+    files[name] = text.encode("utf-8")
+    write_3mf(path, entries, files)
+
+
+def layout_plate14(path: Path) -> None:
+    """Two-row plate-14 layout: three caddies in a row, standing tray below.
+
+    BambuStudio's arrange packs all four items into one 563 mm row (it rotates
+    the caddies onto their long edge), which never fits the 311 mm usable
+    width.  This places them explicitly instead: 59 mm caddy pitch keeps 0.5 mm
+    between 5 mm brims, and the tray already stands (140 x 25) 15 mm below.
+    """
+    _, files = read_3mf(path)
+    model = files["3D/3dmodel.model"].decode("utf-8")
+    caddies: List[Tuple[str, float, float]] = []
+    trays: List[Tuple[str, float, float]] = []
+    for item_tag in re.findall(r"<item\b[^>]*>", model):
+        min_x, min_y, _, max_x, max_y, _ = _item_bounds(files, model, item_tag, path)
+        width, depth = max_x - min_x, max_y - min_y
+        if abs(width - 140.0) < 0.5 and abs(depth - 25.0) < 0.5:
+            trays.append((item_tag, min_x, min_y))
+        elif abs(width - 48.5) < 0.6 and abs(depth - 122.9) < 0.6:
+            caddies.append((item_tag, min_x, min_y))
+        else:
+            raise RuntimeError(
+                "unexpected plate 14 item %.1f x %.1f mm in %s" % (width, depth, path.name)
+            )
+    if len(caddies) != 3 or len(trays) != 1:
+        raise RuntimeError(
+            "plate 14 needs 3 caddies + 1 tray, found %d + %d" % (len(caddies), len(trays))
+        )
+    for index, (item_tag, min_x, min_y) in enumerate(caddies):
+        shift_item(path, item_tag, 7.0 + 59.0 * index - min_x, 7.0 - min_y)
+    tray_tag, tray_x, tray_y = trays[0]
+    shift_item(path, tray_tag, 7.0 - tray_x, 7.0 + 122.9 + 15.0 - tray_y)
+    merge_extra_plates(path)
+
+
 def place_single_item(path: Path, x: float, y: float) -> None:
     """Shift the only build item so its world-space minimum corner is (x, y)."""
     min_x, min_y, _, _, _, _ = plate_bounds(path)
@@ -679,6 +754,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                 place_single_item(out_path, BASE_X_MM, BASE_Y_MM)
             elif number == 14:
                 stand_last_item(out_path)
+                layout_plate14(out_path)
             bounds = check_plate_bounds(out_path, brim, number)
         except RuntimeError as exc:
             print("Boundary check failed for plate %d: %s" % (number, exc), file=sys.stderr)

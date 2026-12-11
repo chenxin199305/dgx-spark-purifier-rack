@@ -196,7 +196,7 @@ module cap_tongue(y0) {
     }
     // bridge through the wall window to the outside wing
     translate([-cap_finger_t, y0, cap_finger_z1])
-        cube([cap_finger_t + cap_wall_t + cap_wing_gap, cap_finger_w, 2]);
+        cube([cap_finger_t + cap_wall_t + cap_wing_gap, cap_finger_w, 2.8]);
     // 1.5 R root fillet on the window side
     difference() {
         translate([0, y0, cap_finger_z1 - 1.5])
@@ -216,9 +216,12 @@ module cap_tongue(y0) {
 }
 
 module cap_wall_cuts() {
-    // window behind the tongue: 1 mm side play, top edge = bridge top
-    translate([-0.1, cap_finger_y0 - 1, cap_barb_z0 - 0.3])
-        cube([cap_wall_t + 0.2, cap_finger_w + 2,
+    // flex window behind the tongue: 0.5 side play, 2.5 deep so a 0.5 wall
+    // skin stays and the bridge welds to connected wall.  Kept 0.5 clear of
+    // the cable cut at the body end, which would otherwise split the tongue
+    // off the body.
+    translate([-0.1, cap_finger_y0 - 0.5, cap_barb_z0 - 0.3])
+        cube([2.6, cap_finger_w + 1,
               cap_finger_z1 + 2 - (cap_barb_z0 - 0.3)]);
     // 5 x 45 lead-in funnel over the web and wall top, opening to 180
     translate([0, cap_wall_t, 0]) rotate([90, 0, 0])
@@ -277,9 +280,9 @@ module corner_cap_print_part() {
     // 2 mm pedestals under both release wings, print pose only (the wings
     // otherwise start 2 mm above the bed)
     translate([cap_wall_t + cap_wing_gap, 54, 0])
-        cube([cap_wing_t, 6, 2]);
+        cube([cap_wing_t, 6, 2.3]);
     translate([-61, -cap_wall_t - cap_wing_gap - cap_wing_t, 0])
-        cube([6, cap_wing_t, 2]);
+        cube([6, cap_wing_t, 2.3]);
 }
 
 module place_cap(corner) {
@@ -471,7 +474,7 @@ module caddy_part(side = 1) {
             }
             // two down-insert hooks on the outer wall, chamfered lead-in
             for (y = caddy_tab_y)
-                translate([side > 0 ? caddy_w : -caddy_tab_t,
+                translate([side > 0 ? caddy_w - 0.5 : 0.5 - caddy_tab_t,
                            y - caddy_tab_w/2, -caddy_tab_l])
                     hull() {
                         translate([0, 0, caddy_tab_l - 0.02])

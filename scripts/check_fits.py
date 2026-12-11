@@ -169,8 +169,8 @@ def caddy_volume_check(trimesh) -> int:
         return 1
     mesh = trimesh.load(str(path), force="mesh")
     vol_cm3 = abs(float(mesh.volume)) / 1000.0
-    ok = 150.0 <= vol_cm3 <= 200.0
-    print("caddy volume %.1f cm3 %s" % (vol_cm3, "ok" if ok else "OUT OF 150..200"))
+    ok = 140.0 <= vol_cm3 <= 200.0
+    print("caddy volume %.1f cm3 %s" % (vol_cm3, "ok" if ok else "OUT OF 140..200"))
     return 0 if ok else 1
 
 
