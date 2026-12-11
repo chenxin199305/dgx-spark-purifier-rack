@@ -128,6 +128,10 @@ module base_part() {
         for (p = cable_tie_xy)
             translate([p[0] - cable_tie_w/2, p[1] - cable_tie_d/2, base_plate_z0 - 1])
                 cube([cable_tie_w, cable_tie_d, base_plate_t + 2]);
+        // 10 x 6 relief through the seal skirt at each of the 12 crossings
+        for (xc = cable_skirt_x, sy = [-1, 1])
+            translate([xc - cable_skirt_w/2, sy > 0 ? 18.5 : -32.5, -0.01])
+                cube([cable_skirt_w, 18, cable_skirt_h + 0.02]);
         // rods + nut counterbores
         for (p = rod_xy_all) {
             translate([p[0], p[1], base_plate_z0 - 1])
@@ -609,11 +613,13 @@ function _shift(x0, x1, y0, z, s) = concat(
 function _cable_dc(x) =
     let(s = x > 0 ? -1 : 1, cx = x + s*13, outer = abs(x) > 100)
     concat(
-        _ln([x, -150, 120], [x, -163, 128]),
-        _ln([x, -163, 128], [x, -176, 124]),
-        _ln([x, -176, 124], [x, -176, 8]),
-        _arc_yz(x, -170, 8, 6, 180, 270),
-        _ln([x, -170, 2], [x, -157, 2]),
+        _ln([x, -148, 138], [x, -148, 146.5]),
+        _ln([x, -148, 146.5], [x, -156, 144]),
+        _ln([x, -156, 144], [x, -168, 131]),
+        _ln([x, -168, 131], [x, -174, 124]),
+        _ln([x, -174, 124], [x, -174, 8]),
+        _arc_yz(x, -168, 8, 6, 180, 270),
+        _ln([x, -168, 2], [x, -157, 2]),
         outer ? _shift(x, cx, -157, 2, s) : _ln([x, -157, 2], [x, 145, 2]),
         outer ? _ln([cx, -151, 2], [cx, 145, 2]) : [],
         outer ? _shift(cx, x, 145, 2, -s) : [],
@@ -626,11 +632,13 @@ function _cable_dc(x) =
 function _cable_net(x) =
     let(lx = x + 5, s = x > 0 ? -1 : 1, cx = lx + s*13.5, outer = abs(x) > 100)
     concat(
-        _ln([lx, -150, 120], [lx, -163, 128]),
-        _ln([lx, -163, 128], [lx, -176, 124]),
-        _ln([lx, -176, 124], [lx, -176, 8]),
-        _arc_yz(lx, -170, 8, 6, 180, 270),
-        _ln([lx, -170, 2], [lx, -157, 2]),
+        _ln([x, -148, 138], [x, -148, 146.5]),
+        _ln([x, -148, 146.5], [lx, -156, 144]),
+        _ln([lx, -156, 144], [lx, -168, 131]),
+        _ln([lx, -168, 131], [lx, -174, 124]),
+        _ln([lx, -174, 124], [lx, -174, 8]),
+        _arc_yz(lx, -168, 8, 6, 180, 270),
+        _ln([lx, -168, 2], [lx, -157, 2]),
         outer ? _shift(lx, cx, -157, 2, s) : _ln([lx, -157, 2], [lx, 145, 2]),
         outer ? _ln([cx, -151, 2], [cx, 145, 2]) : [],
         outer ? _shift(cx, lx, 145, 2, -s) : [],
@@ -641,13 +649,29 @@ function _cable_net(x) =
     );
 
 function _cable_ac(x) =
+    let(ax = x - 5)
     concat(
-        _ln([x, -150, 116], [x, -178, 116]),
-        _arc_yz(x, -178, 110, 6, 90, 180),
-        _ln([x, -184, 110], [x, -184, 6]),
-        _arc_yz(x, -188, 6, 4, 0, -90),
-        _ln([x, -188, 2], [x, -196, 2], 4)
+        _ln([ax, -139.5, 130.05], [ax, -139.5, 143.5]),
+        _ln([ax, -139.5, 143.5], [ax, -155, 143.5]),
+        _ln([ax, -155, 143.5], [ax, -170, 128]),
+        _ln([ax, -170, 128], [ax, -180, 116]),
+        _ln([ax, -180, 116], [ax, -180, 6]),
+        _arc_yz(ax, -184, 6, 4, 0, -90),
+        _ln([ax, -184, 2], [ax, -192, 2], 4)
     );
+
+function _in_box(p, mn, mx) =
+    p[0] >= mn[0] && p[1] >= mn[1] && p[2] >= mn[2] &&
+    p[0] <= mx[0] && p[1] <= mx[1] && p[2] <= mx[2];
+
+for (x = cable_notch_x) {
+    assert(_in_box(_cable_dc(x)[0], [x - 10, -153, 135], [x + 10, -143, 141]),
+           "DC start inside the hook plate");
+    assert(_in_box(_cable_net(x)[0], [x - 10, -153, 135], [x + 10, -143, 141]),
+           "LAN start inside the hook plate");
+    assert(_in_box(_cable_ac(x)[0], [x - 22.5, -143, 127.5], [x + 22.5, -30, 130.5]),
+           "AC start on the caddy top");
+}
 
 function _plen(pts, i = 0, acc = 0) =
     i >= len(pts) - 1 ? acc : _plen(pts, i + 1, acc + norm(pts[i + 1] - pts[i]));
@@ -665,6 +689,18 @@ module cable_tube(pts, d, col, alpha = 1) {
                 translate(pts[i + 1]) sphere(d = d, $fn = 10);
             }
         }
+}
+
+module cables_dc(alpha = 1) {
+    for (x = cable_notch_x) cable_tube(_cable_dc(x), 4, c_wire_dc, alpha);
+}
+
+module cables_net(alpha = 1) {
+    for (x = cable_notch_x) cable_tube(_cable_net(x), 3.2, c_wire_net, alpha);
+}
+
+module cables_ac(alpha = 1) {
+    for (x = cable_notch_x) cable_tube(_cable_ac(x), 4, c_wire_ac, alpha);
 }
 
 module cables(d_scale = 1, alpha = 1) {

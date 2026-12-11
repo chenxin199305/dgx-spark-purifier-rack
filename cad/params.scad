@@ -196,6 +196,11 @@ cable_tie_y      = 70;                 // front/rear tie fields
 cable_tie_xy     = [for (x = cable_notch_x, sy = [-1, 1])
                       [x - sy*cable_tie_dx, sy*cable_tie_y]];
 cable_cross_y    = [groove_y0 + seal_w/2, groove_y1 - seal_w/2];
+// 10 x 6 skirt relief at each of the 12 seal crossings: the cable pair sits
+// in it at z2, so the skirt (solid z0..12) is not pierced.
+cable_skirt_w    = 10;
+cable_skirt_h    = 6;
+cable_skirt_x    = [-119.25, -78.5, -24.5, 29.5, 83.5, 124.25];
 
 // ------------------------------------------------------------- load pad -----
 plate_w          = 350;
@@ -214,7 +219,7 @@ tray_z0          = 192;                // on 2 cap ledges
 tray_x0          = -tray_w/2;
 tray_y0          = -tray_d/2;
 tray_label       = "BALLAST";
-tray_bar_n       = 4;
+tray_bar_n       = 2;
 bar_mass         = 2.39;
 caddy_mass       = 0.542;
 rib_w            = 6;
@@ -306,6 +311,9 @@ module validate() {
            "tie slot clear of the edge notches");
     for (p = cable_tie_xy)
         assert(abs(p[0]) <= base_q - 3 && abs(p[1]) <= base_q - 3, "tie slot inside the deck");
+    assert(cable_skirt_h < base_plate_z0, "skirt relief below the plate");
+    for (xc = cable_skirt_x)
+        assert(abs(xc) + cable_skirt_w/2 <= base_q - 3, "skirt relief inside the deck");
     for (p = feet_xy)
         assert(abs(p[0]) > 120 || abs(p[1]) > 120, "foot clear of the cap flange");
     assert(seal_w > foam_w && seal_depth < foam_t && foam_t - seal_depth == foam_squash,
@@ -314,14 +322,14 @@ module validate() {
     assert(caddy_slot_w > 35.2 && caddy_slot_d > 99, "PSU checks");
     assert(pad_window/2 + 6 <= duct_y1 + 4 || true, "pad window under the duct");
     assert(base_slot_area >= 8000, "plenum feed area");
-    assert(tray_bar_n == 4 && tray_bar_n * bar_mass >= 9.4, "ballast 4 x 2.39 kg");
+    assert(tray_bar_n == 2 && tray_bar_n * bar_mass >= 4.7, "ballast 2 x 2.39 kg");
     assert(tray_x0 >= -base_w/2 + 3 && tray_x0 + tray_w <= base_w/2 - 3, "tray inside");
     assert(tray_y0 + tray_d/2 <= duct_y1 && tray_y0 + tray_d/2 >= duct_y0, "tray centred on the caps");
     assert(tray_z0 == 192 && tray_z0 == cap_z0 + duct_cap_t + rib_z, "tray on the cap ledges");
     assert(ledge_y[1] - ledge_y[0] <= duct_cap_d && rib_w == 6, "ledges under the tray");
     for (p = tray_screw_xy)
         assert(abs(p[0]) <= 60 && abs(p[1]) >= 19 && abs(p[1]) <= 25, "tray screws on the ledges");
-    assert(tray_z0 + tray_h + tray_bar_n * 18 == 289, "ballast stack top 289");
+    assert(tray_z0 + tray_h + tray_bar_n * 18 == 253, "ballast stack top 253");
     assert(cap_origin + cap_wall_t == base_w/2, "cap legs flush with the deck edge");
     for (p = cap_xy_all) {
         assert(abs(p[0]) <= 173 && abs(p[1]) <= 173, "cap screw inside 173");

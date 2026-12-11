@@ -46,6 +46,9 @@ GROUPS = {
         " rotate([0, 0, 90]) splice_key(); }"
     ),
     "base": "base_part();",
+    "cables": "cables();",
+    "cable_dc": "cables_dc();",
+    "cable_ac": "cables_ac();",
     "cable_notch": (
         "for (x = cable_notch_x, sy = [-1, 1]) translate([x - cable_notch_w/2,"
         " sy > 0 ? cable_notch_y - cable_notch_d : -cable_notch_y, base_plate_z0])"
@@ -70,6 +73,9 @@ CASES: List[Tuple] = [
     ("caddy", "bar"),
     ("cap", "base"),
     ("cable_notch", "cap"),
+    ("cables", "base"),
+    ("cables", "caddy"),
+    ("cable_dc", "cable_ac"),
     ("cap", "foot"),
     ("duct_cap", "duct"),
     ("module", "base"),
