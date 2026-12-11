@@ -84,7 +84,7 @@ module seal_ring_2d(w) {
 module cable_notch_cut(x, sy) {
     translate([x, sy*cable_notch_y, 0]) {
         let(w = sy > 0 ? cable_notch_w : cable_notch_front_w) {
-            translate([-w/2, sy > 0 ? -cable_notch_d : 0, base_plate_z0 - 1])
+            translate([-w/2, sy > 0 ? -cable_notch_d : 0, base_plate_z0])
                 cube([w, cable_notch_d, base_plate_t + 2]);
             hull() {
                 translate([-w/2, sy > 0 ? -cable_notch_d : 0,
@@ -215,14 +215,24 @@ module corner_cap() {
         // cable clearance under the base front/rear ports.  Both edges are cut
         // so the caps stay interchangeable under 180 deg rotations.
         translate([-cap_flange_w, -9, -3.01])
-            cube([16, 12, cap_flange_z1 + 3.02]);
+            cube([16, 12, 10.02]);
         translate([-9, -cap_flange_w, -3.01])
-            cube([12, 16, cap_flange_z1 + 3.02]);
+            cube([12, 16, 10.02]);
         // 12 wide relief through the flange under the outer AC band
         translate([-40, -cap_flange_w, -3.01])
-            cube([12, cap_flange_w + 3.01, cap_flange_z1 + 3.02]);
+            cube([12, cap_flange_w + 3.01, 10.02]);
         translate([-cap_flange_w, -40, -3.01])
-            cube([cap_flange_w + 3.01, 12, cap_flange_z1 + 3.02]);
+            cube([cap_flange_w + 3.01, 12, 10.02]);
+        // top-only notches where the AC rises through the flange bridge
+        translate([-cap_flange_w, -40, 7])
+            cube([12, 12, 5.02]);
+        translate([-40, -cap_flange_w, 7])
+            cube([12, 11, 5.02]);
+    }
+    // keep the far flange corner attached over the AC relief
+    hull() {
+        translate([-cap_flange_w, -cap_flange_w, 10]) cube([5, 5, 2]);
+        translate([-32, -32, 10]) cube([4, 4, 2]);
     }
 }
 
@@ -280,7 +290,7 @@ module module_cell() {
             // outer rod boss, 8 wide outside the module
             translate([mod_w, boss_y0, 0]) cube([boss_w, boss_y1 - boss_y0, mod_h]);
             // LAN tie ears, 8 wide, within y 172...175
-            for (x = win_x) translate([x + 5 - 4, mod_d + 0.05, 0]) cube([8, 2.95, 130]);
+            for (x = cable_notch_x) if (x > 0) translate([x + 5 - 4, mod_d - 0.1, 0]) cube([8, 3.1, 130]);
         }
         for (x = slot_x)
             translate([x, 0, tray_t - 0.1])
@@ -290,7 +300,7 @@ module module_cell() {
             cylinder(d = rod_hole_d, h = mod_h + 0.2, $fn = 16);
         translate([0, rod_y, -0.1])
             cylinder(d = rod_hole_d, h = mod_h + 0.2, $fn = 16);
-        for (x = win_x) translate([x + 5 - 2.5, mod_d + 0.0, 120]) cube([5, 3.05, 10]);
+        for (x = cable_notch_x) if (x > 0) translate([x + 5 - 2.5, mod_d - 0.2, 72]) cube([5, 3.2, 8]);
         // corner cap screw clearance through the floor
         for (x = [130, 140], y = [108, 118])
             translate([x, y, -1]) cylinder(d = 4.5, h = tray_t + 2, $fn = 12);
@@ -322,8 +332,8 @@ module duct() {
                 translate([x - win_w/2, duct_y1 - plate_in - plate_t, base_top_z])
                     cube([win_w, plate_t, duct_h]);
             for (x = win_x)
-                translate([x - win_w/2 - 1.5, duct_y1 - plate_in - plate_t, base_top_z])
-                    cube([win_w + 3, plate_t, duct_h]);
+                translate([x - win_w/2 - 3, duct_y1 - plate_in - plate_t, base_top_z])
+                    cube([win_w + 6, plate_t, duct_h]);
         }
         // windows through the rear wall
         for (x = win_x)

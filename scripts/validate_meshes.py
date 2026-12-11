@@ -121,11 +121,12 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     rows: List[dict] = []
     failures = 0
-    header = "%-26s %8s %10s %12s  %-24s %s" % (
+    header = "%-26s %8s %10s %12s %7s %-24s %s" % (
         "part",
         "tris",
         "watertight",
         "volume cm3",
+        "shells",
         "bbox X x Y x Z (mm)",
         "fits",
     )
@@ -149,6 +150,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         watertight = bool(mesh.is_watertight)
         winding = bool(mesh.is_winding_consistent)
         volume = float(mesh.volume)
+        shells = len([body for body in mesh.split(only_watertight=False) if len(body.faces)])
         extents = [float(value) for value in mesh.extents]
         bounds = [[float(value) for value in mesh.bounds[0]], [float(value) for value in mesh.bounds[1]]]
         fit = all(extents[index] <= limits[index] + 1e-6 for index in range(3))
@@ -160,6 +162,8 @@ def main(argv: Optional[List[str]] = None) -> int:
             problems.append("inconsistent winding")
         if volume <= 1e-3:
             problems.append("non-positive volume")
+        if shells != 1:
+            problems.append("%d shells" % shells)
         if not fit:
             over = [
                 "%s %.1f > %.1f" % (axis, extents[i], limits[i])
@@ -172,12 +176,13 @@ def main(argv: Optional[List[str]] = None) -> int:
         if problems:
             failures += 1
         print(
-            "%-26s %8d %10s %12.2f  %-24s %s%s"
+            "%-26s %8d %10s %12.2f %7s %-24s %s%s"
             % (
                 path.name,
                 len(mesh.faces),
                 "yes" if watertight and winding else "no",
                 volume / 1000.0,
+                str(shells),
                 "%s x %s x %s" % (fmt(extents[0]), fmt(extents[1]), fmt(extents[2])),
                 status,
                 "" if not problems else "  [" + "; ".join(problems) + "]",
@@ -191,6 +196,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                 "watertight": watertight,
                 "winding_consistent": winding,
                 "volume_mm3": round(volume, 3),
+                "shells": shells,
                 "extents_mm": [round(value, 3) for value in extents],
                 "bbox_min_mm": [round(value, 3) for value in bounds[0]],
                 "bbox_max_mm": [round(value, 3) for value in bounds[1]],
