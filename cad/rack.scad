@@ -29,6 +29,10 @@ c_air_out = [0.92, 0.14, 0.08, 0.72];
 c_key   = [0.78, 0.62, 0.35];
 c_caddy_top = [1.00, 0.66, 0.10];
 c_cap_top   = [1.00, 0.38, 0.16];
+c_cable = [0.10, 0.40, 1.00, 0.92];
+c_ac    = [1.00, 0.50, 0.05, 0.95];
+c_tie   = [0.10, 0.65, 0.25, 0.95];
+c_cross = [1.00, 0.10, 0.10, 0.98];
 
 eps = 0.02;
 
@@ -72,6 +76,25 @@ module seal_ring_2d(w) {
         }
 }
 
+// Edge cable pass-through: 16 x 12 through the plate, open at y = +/-175,
+// with a 3 x 45 entry flare on the top rim.
+module cable_notch_cut(x, sy) {
+    translate([x, sy*cable_notch_y, 0]) {
+        translate([-cable_notch_w/2, -sy*cable_notch_d, base_plate_z0 - 1])
+            cube([cable_notch_w, cable_notch_d, base_plate_t + 2]);
+        hull() {
+            translate([-cable_notch_w/2, -sy*cable_notch_d,
+                       base_plate_z0 + base_plate_t - cable_notch_chamfer])
+                cube([cable_notch_w, cable_notch_d, 0.02]);
+            translate([-cable_notch_w/2 - cable_notch_chamfer,
+                       -sy*(cable_notch_d + cable_notch_chamfer),
+                       base_plate_z0 + base_plate_t + 0.01])
+                cube([cable_notch_w + 2*cable_notch_chamfer,
+                      cable_notch_d + 2*cable_notch_chamfer, 0.02]);
+        }
+    }
+}
+
 module base_part() {
     difference() {
         union() {
@@ -96,6 +119,11 @@ module base_part() {
         // duct feed slot under the whole duct band
         translate([-duct_slot_w/2, -duct_slot_d/2, base_plate_z0 - 1])
             cube([duct_slot_w, duct_slot_d, base_plate_t + 2]);
+        // cable edge pass-throughs (6 rear, 6 front) + tie slots beside each lane
+        for (x = cable_notch_x, sy = [-1, 1]) cable_notch_cut(x, sy);
+        for (p = cable_tie_xy)
+            translate([p[0] - cable_tie_w/2, p[1] - cable_tie_d/2, base_plate_z0 - 1])
+                cube([cable_tie_w, cable_tie_d, base_plate_t + 2]);
         // rods + nut counterbores
         for (p = rod_xy_all) {
             translate([p[0], p[1], base_plate_z0 - 1])
@@ -724,6 +752,89 @@ module top_view() {
         text("dashed = feet   bright = caddies / caps", size = 6.2);
 }
 
+// ============================================================ CABLE ROUTE ==
+// Top projection of the 6 cable lanes: host tail -> rear edge port -> under
+// plate -> front edge port -> caddy top (DC / LAN); AC leaves the caddy top
+// forward through the same front port.  Dashes are short cylinder rows.
+module dash_y(x, y0, y1, z, c, d = 1.7, len = 4.5, gap = 4.5) {
+    color(c)
+        for (y = [min(y0, y1) : gap + len : max(y0, y1) - len])
+            translate([x, y + len/2, z]) rotate([90, 0, 0])
+                cylinder(d = d, h = len, center = true, $fn = 10);
+}
+
+module slot_outline(x, y, w, d, z, c) {
+    color(c) translate([x - w/2, y - d/2, z]) linear_extrude(0.03)
+        difference() {
+            square([w, d]);
+            translate([0.7, 0.7]) square([w - 1.4, d - 1.4]);
+        }
+}
+
+module cable_notch_mark(x, sy) {
+    y0 = sy > 0 ? cable_notch_y - cable_notch_d : -cable_notch_y;
+    color([0.05, 0.55, 0.95, 0.22])
+        translate([x - cable_notch_w/2, y0, base_top_z + 0.10])
+            cube([cable_notch_w, cable_notch_d, 0.02]);
+    slot_outline(x, y0 + cable_notch_d/2, cable_notch_w, cable_notch_d,
+                 base_top_z + 0.15, [0.02, 0.42, 0.85]);
+}
+
+module flat_arrow(x, y, dir, c) {
+    color(c) translate([x, y, base_top_z + 0.70]) rotate([0, 0, dir > 0 ? 0 : 180])
+        linear_extrude(0.04) polygon([[-2, 0], [0, 6], [2, 0]]);
+}
+
+module cable_view() {
+    z = base_top_z + 0.60;
+    stage_floor();
+    color([c_body[0], c_body[1], c_body[2], 0.42]) base_part();
+    for (sx = [-1, 1])
+        color([c_body[0], c_body[1], c_body[2], 0.10]) duct_at(sx);
+    for (sx = [-1, 1])
+        color([c_body[0], c_body[1], c_body[2], 0.12]) module_at(sx);
+    for (x = caddy_x)
+        color([c_body[0], c_body[1], c_body[2], 0.18]) caddy_at(x);
+    host_refs(0.08);
+    for (corner = [0:3])
+        color([c_cap_top[0], c_cap_top[1], c_cap_top[2], 0.20]) place_cap(corner);
+
+    // one projected route per lane: rear port -> front port -> caddy top, AC out
+    for (x = cable_notch_x) {
+        dash_y(x, cable_notch_y + 1, caddy_y0 - 5, z, c_cable);
+        dash_y(x, caddy_y0 - 5, -cable_notch_y - 16, z, c_ac);
+        flat_arrow(x, cable_notch_y + 4, 1, c_cable);
+        flat_arrow(x, -cable_notch_y - 17, -1, c_ac);
+        for (sy = [-1, 1]) cable_notch_mark(x, sy);
+        for (sy = [-1, 1]) slot_outline(x - sy*cable_tie_dx, sy*cable_tie_y,
+                                        cable_tie_w, cable_tie_d,
+                                        base_top_z + 0.18, c_tie);
+        // seal-groove crossings: foam is segmented here, cable lies in the groove
+        for (yb = cable_cross_y)
+            color(c_cross) translate([x - 4.5, yb - 1, base_top_z + 0.20])
+                cube([9, 2, 0.03]);
+    }
+
+    color(c_dark) {
+        translate([-320, 118, base_top_z + 1]) linear_extrude(0.8)
+            text("城下走线（板下投影）", size = 10, font = "Heiti SC");
+        color(c_cable) translate([-320, 103, base_top_z + 1]) linear_extrude(0.8)
+            text("蓝 = DC + 网线", size = 8, font = "Heiti SC");
+        color(c_ac) translate([-320, 92, base_top_z + 1]) linear_extrude(0.8)
+            text("橙 = AC（仓顶向前出前口）", size = 8, font = "Heiti SC");
+        translate([195, 182, base_top_z + 1]) linear_extrude(0.8)
+            text("前后过线口 16 x 12（12 处）", size = 9, font = "Heiti SC");
+        translate([195, -22, base_top_z + 1]) linear_extrude(0.8)
+            text("绸带孔 4 x 12（12 处）", size = 9, font = "Heiti SC");
+        color(c_tie) translate([195, -34, base_top_z + 1]) linear_extrude(0.8)
+            text("每线两侧各一孔", size = 7, font = "Heiti SC");
+        color(c_cross) translate([-320, 205, base_top_z + 1]) linear_extrude(0.8)
+            text("红 = 密封槽过线点 x12：泡棉断开，过线后小块补实", size = 7.5, font = "Heiti SC");
+        translate([-320, 193, base_top_z + 1]) linear_extrude(0.8)
+            text("线径 ≤5 走 6.5 x 3 槽内；AC 全程在电源侧，不进 +Y 排风", size = 7.5, font = "Heiti SC");
+    }
+}
+
 // folded flow arrow in the vertical plane x = const: duct -> up -> through window
 module fold_arrow(x, y0 = 4) {
     color([0.0, 0.2, 1.0]) {
@@ -786,6 +897,7 @@ module assembly_view() {
     else if (detail == "caddy") caddy_detail();
     else if (detail == "corner") corner_detail();
     else if (detail == "top") top_view();
+    else if (detail == "cable") cable_view();
     else if (detail == "air") air_view();
     else if (detail == "air_iso") air_iso_view();
     else if (detail == "air_section") air_section_view();

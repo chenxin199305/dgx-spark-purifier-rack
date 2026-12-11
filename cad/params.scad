@@ -180,6 +180,23 @@ caddy_hook_len   = 10;
 caddy_hook_hole  = 5.2;
 caddy_hook_z     = [caddy_h + 10];     // hook above the caddy top
 
+// ------------------------------------------------------------ cable route ---
+// 12 edge pass-throughs on the host/caddy centre lines (6 rear y=+175, 6 front
+// y=-175), 3 x 45 top-rim entry chamfer.  12 tie slots flank every lane in the
+// front/rear fields, well outside the seal ring so they can be laced from below.
+cable_notch_w    = 16;
+cable_notch_d    = 12;
+cable_notch_y    = base_q;             // 175, on the plate edge
+cable_notch_chamfer = 3;
+cable_notch_x    = caddy_x;            // ±27/±81/±135
+cable_tie_w      = 4;
+cable_tie_d      = 12;
+cable_tie_dx     = 13;                 // offset beside each lane
+cable_tie_y      = 70;                 // front/rear tie fields
+cable_tie_xy     = [for (x = cable_notch_x, sy = [-1, 1])
+                      [x - sy*cable_tie_dx, sy*cable_tie_y]];
+cable_cross_y    = [groove_y0 + seal_w/2, groove_y1 - seal_w/2];
+
 // ------------------------------------------------------------- load pad -----
 plate_w          = 350;
 plate_d          = 350;
@@ -272,6 +289,23 @@ module validate() {
     assert(duct_slot_w/2 < groove_x, "feed slot inside the seal ring");
     assert(win_x[0] - win_w/2 >= 3, "first window clear of the end rib");
     assert(caddy_z0 + caddy_h + 10 + caddy_hook_t/2 <= tray_z0, "hook below the tray");
+    // cable route: notches clear the corner caps by >=20 and stay out of the seal
+    assert(cable_notch_w == 16 && cable_notch_d == 12, "cable notch 16 x 12");
+    assert(cable_notch_y == base_q, "notches open on the plate edges");
+    assert(base_q - (abs(cable_notch_x[5]) + cable_notch_w/2) >= 20,
+           "edge notch clear of the corner cap");
+    assert(cable_notch_y - cable_notch_d > groove_y1 + 20, "edge notch clear of the seal ring");
+    for (x = cable_notch_x)
+        assert(abs(x) + cable_notch_w/2 <= base_q - 3, "notch inside the deck edge");
+    // tie slots sit beside each lane, outside the seal, inside the host/caddy floor
+    assert(abs(cable_tie_y) - cable_tie_d/2 > groove_y1 + 3, "tie slot outside the seal ring");
+    assert(abs(cable_tie_y) - cable_tie_d/2 > 30, "tie slot in the front/rear field");
+    assert(cable_tie_dx + cable_tie_w/2 <= slot_w/2, "tie slot inside a host slot");
+    assert(cable_tie_dx + cable_tie_w/2 <= caddy_w/2 - caddy_wall, "tie slot inside the caddy floor");
+    assert(abs(cable_tie_y) + cable_tie_d/2 < cable_notch_y - cable_notch_d,
+           "tie slot clear of the edge notches");
+    for (p = cable_tie_xy)
+        assert(abs(p[0]) <= base_q - 3 && abs(p[1]) <= base_q - 3, "tie slot inside the deck");
     for (p = feet_xy)
         assert(abs(p[0]) > 120 || abs(p[1]) > 120, "foot clear of the cap flange");
     assert(seal_w > foam_w && seal_depth < foam_t && foam_t - seal_depth == foam_squash,
@@ -310,4 +344,6 @@ module report() {
     echo(str("CHECK|ballast_kg|", tray_bar_n * bar_mass));
     echo(str("CHECK|acorn_engagement|", rod_z_top - (stack_top - acorn_recess_depth)));
     echo(str("CHECK|host_clear_side|", host_clear_side));
+    echo(str("CHECK|cable_notch_cap_gap|", base_q - (abs(cable_notch_x[5]) + cable_notch_w/2)));
+    echo(str("CHECK|cable_tie_seal_gap|", abs(cable_tie_y) - cable_tie_d/2 - groove_y1));
 }

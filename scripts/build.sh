@@ -68,6 +68,10 @@ echo "==> renders/airflow-section.png"
 "$OPENSCAD" -D 'part="assembly"' -D 'detail="air_section"' --render --imgsize=1600,1200 \
   --camera=0,0,110,76,0,90,820 -o renders/airflow-section.png cad/rack.scad >/dev/null
 
+echo "==> renders/cable.png"
+"$OPENSCAD" -D 'part="assembly"' -D 'detail="cable"' --render --projection=o --imgsize=1600,1600 \
+  --camera=0,0,10,0,0,0,2000 -o renders/cable.png cad/rack.scad >/dev/null
+
 echo "==> renders/detail-base.png"
 "$OPENSCAD" -D 'part="assembly"' -D 'detail="base"' --render --imgsize=1600,1200 \
   --camera=0,0,30,55,0,25,1000 -o renders/detail-base.png cad/rack.scad >/dev/null
