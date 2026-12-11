@@ -37,6 +37,9 @@ emit ballast_tray stl/ballast_tray.stl
 emit purifier ref/purifier.stl
 emit check stl/check_gauge.stl
 
+echo "==> ref/pad_template.dxf"
+"$OPENSCAD" -D 'part="pad_template"' -o ref/pad_template.dxf cad/rack.scad >/dev/null
+
 echo "==> renders/assembly.png"
 "$OPENSCAD" -D 'part="assembly"' --render --imgsize=1400,1700 \
   --camera=0,20,40,82,0,200,2100 -o renders/assembly.png cad/rack.scad >/dev/null

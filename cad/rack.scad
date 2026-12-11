@@ -541,27 +541,29 @@ module psu_refs(alpha = 1.0) {
         caddy_psu_local(alpha);
 }
 
+module pad_2d() {
+    difference() {
+        rrect_2d(plate_w, plate_d, base_outer_r);
+        square([pad_window, pad_window], center = true);
+        for (sx = [-1, 1], sy = [-1, 1]) {
+            translate([sx > 0 ? base_w/2 - pad_notch_w : -base_w/2,
+                       sy > 0 ? base_d/2 - pad_notch_len : -base_d/2])
+                square([pad_notch_w, pad_notch_len]);
+            translate([sx > 0 ? base_w/2 - pad_notch_len : -base_w/2,
+                       sy > 0 ? base_d/2 - pad_notch_w : -base_d/2])
+                square([pad_notch_len, pad_notch_w]);
+        }
+        for (p = cap_xy_all) translate([p[0], p[1]]) circle(d = 4.5, $fn = 16);
+    }
+}
+
 module plate_part(alpha = 0.85) {
     color([c_pad[0], c_pad[1], c_pad[2], alpha])
         difference() {
-            translate([0, 0, -pad_t]) linear_extrude(pad_t)
-                difference() {
-                    rrect_2d(plate_w, plate_d, base_outer_r);
-                    square([pad_window, pad_window], center = true);
-                    for (sx = [-1, 1], sy = [-1, 1]) {
-                        translate([sx > 0 ? base_w/2 - pad_notch_w : -base_w/2,
-                                   sy > 0 ? base_d/2 - pad_notch_len : -base_d/2])
-                            square([pad_notch_w, pad_notch_len]);
-                        translate([sx > 0 ? base_w/2 - pad_notch_len : -base_w/2,
-                                   sy > 0 ? base_d/2 - pad_notch_w : -base_d/2])
-                            square([pad_notch_len, pad_notch_w]);
-                    }
-                    for (p = cap_xy_all)
-                        translate([p[0], p[1]]) circle(d = 4.5, $fn = 16);
-                }
-            // head relief under every cap screw
+            translate([0, 0, -pad_t]) linear_extrude(pad_t) pad_2d();
+            // head relief under every cap screw, cut from the pad underside
             for (p = cap_xy_all)
-                translate([p[0], p[1], -4.1]) cylinder(d = 8, h = 4.2, $fn = 16);
+                translate([p[0], p[1], -pad_t - 0.1]) cylinder(d = 8, h = 4.2, $fn = 16);
         }
 }
 
@@ -631,9 +633,12 @@ module rack_assembly(show_refs = true, ghost = false, ballast = true, hosts = tr
                         translate([-65, -65, tray_z0 + tray_h + i*18])
                             cube([130, 130, 18]);
                         if (i == 0)
-                            for (p = tray_screw_xy)
+                            for (p = tray_screw_xy) {
                                 translate([p[0], p[1], tray_z0 + tray_h - 1])
-                                    cylinder(d = 5, h = 20, $fn = 16);
+                                    cylinder(d = 8, h = 20, $fn = 16);
+                                translate([p[0], p[1], tray_z0 + tray_h - 1])
+                                    cylinder(d = 5, h = 20.1, $fn = 16);
+                            }
                     }
         }
         tray_screws();
@@ -827,6 +832,7 @@ else if (part == "base_foot") base_foot();
 else if (part == "corner_cap") corner_cap();
 else if (part == "corner_cap_print") corner_cap_print_part();
 else if (part == "ballast_tray") ballast_tray();
+else if (part == "pad_template") pad_2d();
 else if (part == "purifier") purifier_model();
 else if (part == "assembly") assembly_view();
 else if (part == "check") { report(); check_gauge(); }
