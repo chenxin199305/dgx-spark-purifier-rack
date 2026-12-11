@@ -177,7 +177,7 @@ caddy_pilot_depth= 4.5;
 caddy_hook_w     = 20;
 caddy_hook_t     = 6;
 caddy_hook_len   = 10;
-caddy_hook_hole  = 5.2;
+caddy_hook_hole  = 8.0;              // U-slot round bottom, open to the top
 caddy_hook_z     = [caddy_h + 10];     // hook above the caddy top
 
 // ------------------------------------------------------------ cable route ---
@@ -200,7 +200,7 @@ cable_cross_y    = [groove_y0 + seal_w/2, groove_y1 - seal_w/2];
 // in it at z2, so the skirt (solid z0..12) is not pierced.
 cable_skirt_w    = 10;
 cable_skirt_h    = 6;
-cable_skirt_x    = [-119.25, -78.5, -24.5, 29.5, 83.5, 124.25];
+cable_skirt_x    = [-124.25, -83.5, -29.5, 29.5, 83.5, 124.25];
 
 // ------------------------------------------------------------- load pad -----
 plate_w          = 350;

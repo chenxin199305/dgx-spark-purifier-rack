@@ -37,6 +37,7 @@ GROUPS = {
     "duct_l": "duct_at(-1);",
     "duct_cap": "for (sx = [-1, 1]) duct_cap_at(sx);",
     "cap": "for (sx = [-1, 1]) watch_cap_at(sx);",
+    "corner_cap": "for (c = [0:3]) place_cap(c);",
     "foot": "for (p = feet_xy) translate([p[0], p[1], 0]) base_foot();",
     "pad": "plate_part();",
     "key": (
@@ -49,10 +50,11 @@ GROUPS = {
     "cables": "cables();",
     "cable_dc": "cables_dc();",
     "cable_ac": "cables_ac();",
+    "cable_net": "cables_net();",
     "cable_notch": (
         "for (x = cable_notch_x, sy = [-1, 1]) translate([x - cable_notch_w/2,"
-        " sy > 0 ? cable_notch_y - cable_notch_d : -cable_notch_y, base_plate_z0])"
-        " cube([cable_notch_w, cable_notch_d, base_plate_t]);"
+        " sy > 0 ? cable_notch_y - cable_notch_d : -cable_notch_y, base_plate_z0 - 1])"
+        " cube([cable_notch_w, cable_notch_d, base_plate_t + 3]);"
     ),
     "caddy": "for (x = caddy_x) caddy_at(x);",
     "cap_screws": "cap_screws();",
@@ -72,10 +74,11 @@ CASES: List[Tuple] = [
     ("caddy", "tray"),
     ("caddy", "bar"),
     ("cap", "base"),
-    ("cable_notch", "cap"),
+    ("cable_notch", "corner_cap"),
     ("cables", "base"),
     ("cables", "caddy"),
     ("cable_dc", "cable_ac"),
+    ("cable_dc", "cable_net"),
     ("cap", "foot"),
     ("duct_cap", "duct"),
     ("module", "base"),

@@ -426,10 +426,13 @@ module caddy_part() {
             vent_y(x, caddy_d - caddy_end_wall - 0.2, caddy_d + 0.2,
                    z, z + caddy_vent_h, caddy_vent_w);
         }
-        // cable bore through each hook
-        for (z = caddy_hook_z)
+        // cable hook U-slot: round bottom, open to the top for pressing in
+        for (z = caddy_hook_z) {
             translate([caddy_w/2, -caddy_hook_len + 5, z - 10])
-                cylinder(d = caddy_hook_hole, h = 20, $fn = 20);
+                cylinder(d = caddy_hook_hole, h = 20, $fn = 24);
+            translate([caddy_w/2 - 5, -caddy_hook_len, z - 2])
+                cube([10, 10, 12.2]);
+        }
         // corner cap screw clearance + head counterbore
         for (x = [17.5, 27.5]) {
             translate([x, 4, -1]) cylinder(d = 5.5, h = caddy_floor_t + 2, $fn = 12);
@@ -613,36 +616,36 @@ function _shift(x0, x1, y0, z, s) = concat(
 function _cable_dc(x) =
     let(s = x > 0 ? -1 : 1, cx = x + s*13, outer = abs(x) > 100)
     concat(
-        _ln([x, -148, 138], [x, -148, 146.5]),
+        _ln([x + (x > 0 ? -2.5 : 2.5), -148, 138], [x, -148, 146.5]),
         _ln([x, -148, 146.5], [x, -156, 144]),
         _ln([x, -156, 144], [x, -168, 131]),
         _ln([x, -168, 131], [x, -174, 124]),
         _ln([x, -174, 124], [x, -174, 8]),
         _arc_yz(x, -168, 8, 6, 180, 270),
-        _ln([x, -168, 2], [x, -157, 2]),
-        outer ? _shift(x, cx, -157, 2, s) : _ln([x, -157, 2], [x, 145, 2]),
-        outer ? _ln([cx, -151, 2], [cx, 145, 2]) : [],
-        outer ? _shift(cx, x, 145, 2, -s) : [],
-        _ln([x, outer ? 151 : 145, 2], [x, 170, 2]),
+        _ln([x, -168, 2], [x, -160, 2]),
+        outer ? _shift(x, cx, -160, 2, s) : _ln([x, -160, 2], [x, 154, 2]),
+        outer ? _ln([cx, -154, 2], [cx, 154, 2]) : [],
+        outer ? _shift(cx, x, 154, 2, -s) : [],
+        _ln([x, outer ? 160 : 154, 2], [x, 170, 2]),
         _arc_yz(x, 170, 8, 6, 270, 360),
         _ln([x, 176, 8], [x, 176, 96]),
         _ln([x, 176, 96], [x, 169, 96])
     );
 
 function _cable_net(x) =
-    let(lx = x + 5, s = x > 0 ? -1 : 1, cx = lx + s*13.5, outer = abs(x) > 100)
+    let(lx = x > 0 ? x + 5 : x - 5, s = x > 0 ? -1 : 1, cx = lx + s*13.5, outer = abs(x) > 100)
     concat(
-        _ln([x, -148, 138], [x, -148, 146.5]),
-        _ln([x, -148, 146.5], [lx, -156, 144]),
+        _ln([x + (x > 0 ? 2.5 : -2.5), -148, 138], [lx, -148, 146.5]),
+        _ln([lx, -148, 146.5], [lx, -156, 144]),
         _ln([lx, -156, 144], [lx, -168, 131]),
         _ln([lx, -168, 131], [lx, -174, 124]),
         _ln([lx, -174, 124], [lx, -174, 8]),
         _arc_yz(lx, -168, 8, 6, 180, 270),
-        _ln([lx, -168, 2], [lx, -157, 2]),
-        outer ? _shift(lx, cx, -157, 2, s) : _ln([lx, -157, 2], [lx, 145, 2]),
-        outer ? _ln([cx, -151, 2], [cx, 145, 2]) : [],
-        outer ? _shift(cx, lx, 145, 2, -s) : [],
-        _ln([lx, outer ? 151 : 145, 2], [lx, 170, 2]),
+        _ln([lx, -168, 2], [lx, -152, 2]),
+        outer ? _shift(lx, cx, -152, 2, s) : _ln([lx, -152, 2], [lx, 146, 2]),
+        outer ? _ln([cx, -146, 2], [cx, 146, 2]) : [],
+        outer ? _shift(cx, lx, 146, 2, -s) : [],
+        _ln([lx, outer ? 152 : 146, 2], [lx, 170, 2]),
         _arc_yz(lx, 170, 8, 6, 270, 360),
         _ln([lx, 176, 8], [lx, 176, 96]),
         _ln([lx, 176, 96], [lx, 169, 96])
@@ -651,9 +654,9 @@ function _cable_net(x) =
 function _cable_ac(x) =
     let(ax = x - 5)
     concat(
-        _ln([ax, -139.5, 130.05], [ax, -139.5, 143.5]),
-        _ln([ax, -139.5, 143.5], [ax, -155, 143.5]),
-        _ln([ax, -155, 143.5], [ax, -170, 128]),
+        _ln([ax, -139.5, 130.05], [ax, -139.5, 151]),
+        _ln([ax, -139.5, 151], [ax, -155, 151]),
+        _ln([ax, -155, 151], [ax, -170, 128]),
         _ln([ax, -170, 128], [ax, -180, 116]),
         _ln([ax, -180, 116], [ax, -180, 6]),
         _arc_yz(ax, -184, 6, 4, 0, -90),
@@ -665,6 +668,7 @@ function _in_box(p, mn, mx) =
     p[0] <= mx[0] && p[1] <= mx[1] && p[2] <= mx[2];
 
 for (x = cable_notch_x) {
+    assert(norm(_cable_dc(x)[0] - _cable_net(x)[0]) >= 5, "DC/LAN starts separated");
     assert(_in_box(_cable_dc(x)[0], [x - 10, -153, 135], [x + 10, -143, 141]),
            "DC start inside the hook plate");
     assert(_in_box(_cable_net(x)[0], [x - 10, -153, 135], [x + 10, -143, 141]),
@@ -689,6 +693,19 @@ module cable_tube(pts, d, col, alpha = 1) {
                 translate(pts[i + 1]) sphere(d = d, $fn = 10);
             }
         }
+}
+
+function _resample(pts, step, i = 0, t = 0, out = []) =
+    i >= len(pts) - 1 ? out :
+    let(a = pts[i], b = pts[i + 1], L = norm(b - a), nt = t + step)
+    L - t <= step ?
+        _resample(pts, step, i + 1, 0, concat(out, [b])) :
+        _resample(pts, step, i, nt, concat(out, [a + (b - a) * (nt / L)]));
+
+module cable_dots(pts, z, d, col) {
+    color(col)
+        for (p = concat([pts[0]], _resample(pts, d*2.4)))
+            translate([p[0], p[1], z]) sphere(d = d, $fn = 8);
 }
 
 module cables_dc(alpha = 1) {
@@ -886,14 +903,9 @@ module foot_dashes() {
 module cables_top() {
     z = stack_top + 2;
     for (x = cable_notch_x) {
-        color(c_wire_ac) translate([x - 1, -196, z]) cube([2, 46, 0.8]);
-        color(c_wire_dc) translate([x - 1, -150, z]) cube([2, 325, 0.8]);
-        color(c_wire_net) translate([x + 4, -150, z]) cube([2, 325, 0.8]);
-        color(c_wire_ac) translate([x, -150, z]) cylinder(d = 5, h = 1.2, $fn = 16);
-        color(c_wire_dc) translate([x, -152, z]) cylinder(d = 5, h = 1.2, $fn = 16);
-        color(c_wire_net) translate([x + 5, -152, z]) cylinder(d = 5, h = 1.2, $fn = 16);
-        color(c_wire_dc) translate([x, 176, z]) cylinder(d = 5, h = 1.2, $fn = 16);
-        color(c_wire_net) translate([x + 5, 176, z]) cylinder(d = 5, h = 1.2, $fn = 16);
+        cable_dots(_cable_dc(x), z, 2.2, c_wire_dc);
+        cable_dots(_cable_net(x), z, 2.2, c_wire_net);
+        cable_dots(_cable_ac(x), z, 2.2, c_wire_ac);
     }
 }
 
@@ -964,10 +976,11 @@ module cable_view() {
 
     // one projected route per lane: rear port -> front port -> caddy top, AC out
     for (x = cable_notch_x) {
-        dash_y(x, cable_notch_y + 1, caddy_y0 - 5, z, c_cable);
-        dash_y(x, caddy_y0 - 5, -cable_notch_y - 16, z, c_wire_ac);
-        flat_arrow(x, cable_notch_y + 4, 1, c_cable);
-        flat_arrow(x, -cable_notch_y - 17, -1, c_wire_ac);
+        cable_dots(_cable_dc(x), stack_top + 2, 1.8, c_wire_dc);
+        cable_dots(_cable_net(x), stack_top + 2, 1.8, c_wire_net);
+        cable_dots(_cable_ac(x), stack_top + 2, 1.8, c_wire_ac);
+        flat_arrow(x, cable_notch_y + 4, 1, c_wire_dc);
+        flat_arrow(x - 5, -cable_notch_y - 17, -1, c_wire_ac);
         for (sy = [-1, 1]) cable_notch_mark(x, sy);
         for (sy = [-1, 1]) slot_outline(x - sy*cable_tie_dx, sy*cable_tie_y,
                                         cable_tie_w, cable_tie_d,
@@ -982,7 +995,7 @@ module cable_view() {
         translate([-320, 118, base_top_z + 1]) linear_extrude(0.8)
             text("城下走线（板下投影）", size = 10, font = "Heiti SC");
         color(c_cable) translate([-320, 103, base_top_z + 1]) linear_extrude(0.8)
-            text("蓝虚线 = 板下路由（DC + 网线）", size = 8, font = "Heiti SC");
+            text("点线 = 实际走线投影（DC + 网线）", size = 8, font = "Heiti SC");
         color(c_wire_ac) translate([-320, 92, base_top_z + 1]) linear_extrude(0.8)
             text("黑 = AC（仓顶向前出前口）", size = 8, font = "Heiti SC");
         translate([-320, 68, base_top_z + 1]) linear_extrude(0.8)
