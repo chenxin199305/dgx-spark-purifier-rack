@@ -248,6 +248,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--process", help="process preset stem (overrides --preset)")
     parser.add_argument("--filament", help="filament preset stem (overrides --preset)")
     parser.add_argument("--brim", choices=sorted(BRIM_OVERRIDES), default="outer")
+    parser.add_argument("--support", choices=["0", "1"], default="0",
+                        help="enable tree supports in the flattened process profile")
     parser.add_argument("--out-dir", required=True, help="directory for flattened JSON")
     parser.add_argument(
         "--machine-override", action="append", default=[], type=parse_override, metavar="KEY=VALUE"
@@ -261,6 +263,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     args = parser.parse_args(argv)
 
     root = find_profile_root(args.profile_root)
+    process_overrides = dict(args.process_override)
+    if args.support == "1":
+        process_overrides.setdefault("enable_support", "1")
+        process_overrides.setdefault("support_type", "tree(auto)")
     flattened, chains = build_preset(
         args.preset,
         root,
@@ -269,7 +275,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         process=args.process,
         filament=args.filament,
         machine_overrides=dict(args.machine_override),
-        process_overrides=dict(args.process_override),
+        process_overrides=process_overrides,
         filament_overrides=dict(args.filament_override),
     )
     out_dir = Path(args.out_dir).expanduser().resolve()

@@ -634,7 +634,11 @@ def main(argv: Optional[List[str]] = None) -> int:
         if args.dry_run:
             continue
 
-        flattened, chains = fp.build_preset(args.preset, profile_root, brim=brim)
+        support = number in (13, 14)
+        flattened, chains = fp.build_preset(
+            args.preset, profile_root, brim=brim,
+            process_overrides={"enable_support": "1", "support_type": "tree(auto)"} if support else None,
+        )
         fp.write_preset(profiles_dir, flattened, chains, args.preset, brim, profile_root)
 
         result = run_export(

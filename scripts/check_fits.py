@@ -103,7 +103,7 @@ CASES: List[Tuple] = [
     ("plate", "purifier"),
     ("corner_cap", "pad"),
     ("corner_cap", "base"),
-    ("corner_cap", "purifier"),
+    ("corner_cap", "purifier", 0.2),   # 0.3 preload must show contact
     ("corner_cap", "foot"),
     ("corner_cap", "caddy"),
     ("corner_cap", "duct"),

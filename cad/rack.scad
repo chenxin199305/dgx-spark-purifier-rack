@@ -997,10 +997,12 @@ module caddy_detail() {
 }
 
 module top_envelope() {
+    // purifier 350 outline (inner) plus a +10 band that clears the 180 caps
+    // and 182.6 wings
     color([1.0, 0.98, 0.55])
         translate([0, 0, base_top_z + 0.4]) linear_extrude(0.5)
             difference() {
-                square([purifier_w + 6, purifier_d + 6], center = true);
+                square([purifier_w + 20, purifier_d + 20], center = true);
                 square([purifier_w, purifier_d], center = true);
             }
 }
@@ -1035,7 +1037,7 @@ module top_view() {
     color(c_dark)
         for (p = feet_xy) translate([p[0], p[1], base_top_z + 0.5]) foot_dashes();
     color(c_dark) translate([-160, 181, base_top_z + 0.5]) linear_extrude(1)
-        text("dashed = feet   bright = caddies / caps", size = 6.2);
+        text("yellow = 350 top (+10); dashed = feet; bright = caddies / caps", size = 6.2);
 }
 
 // ============================================================ CABLE ROUTE ==

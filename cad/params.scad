@@ -2,10 +2,12 @@
 //  DGX Spark x6 single-row rack for the Mi Whole-Effect Air Purifier -- v9
 //  Six hosts in two 3-slot modules, a front duct band feeding every host front,
 //  six PSU caddies on the front rim, ballast on the duct caps.
-//  Everything stays inside the 350 x 350 purifier top.
+//  Deck and pad stay inside the 350 x 350 purifier top; the corner caps
+//  hang 2 mm outside it (body 180, wings 182.6).
 //  Air: purifier -> pad window -> base plenum -> duct -> distribution plate ->
 //  window -> host front -> open rear.
-//  All dimensions in millimetres.  Z is up.  Purifier top surface = z0.
+//  All dimensions in millimetres.  Z is up.  Pad top surface = z0;
+//  the purifier top surface is z -6 (top plate lower skin -18).
 //  Target printer: Bambu Lab H2C, 330 x 320 x 320, 0.4 mm, PETG.
 // ============================================================================
 
@@ -101,7 +103,7 @@ cap_finger_len   = 20;                          // root at 2 down to the barb
 cap_finger_y0    = -61;
 cap_finger_z1    = 2;                           // finger root, under the web
 cap_barb_h       = 3;                           // barb is 3 high x 75 deg (0.8 deep)
-cap_barb_gap     = 0.05;                        // model clearance to the skin
+cap_preload      = 0.3;                         // barb shelf pressed into the skin
 cap_barb_d       = 0.8;                         // 1.2 body inset limits the barb
 cap_finger_r     = 1.5;                         // root fillet
 cap_wing_w       = 14;
@@ -276,7 +278,7 @@ rod_xy_all       = [for (x = rod_x) [x, rod_y]];
 // cap barb against the real top plate lower skin: pad bottom -6, plate 12 thick
 cap_lip_z0       = -(pad_t + purifier_top_t);   // -18: lower skin
 cap_lip_z1       = cap_lip_z0 + cap_barb_h;     // -15
-cap_barb_z1      = cap_lip_z0 - cap_barb_gap;   // -18.05
+cap_barb_z1      = cap_lip_z0 + cap_preload;    // -17.7, shelf inside the skin
 cap_barb_z0      = cap_barb_z1 - cap_barb_h;    // -21.05
 caddy_pilot_all  = [for (x = caddy_x, y = caddy_screw_y)
                       [x - caddy_w/2 + (x > 0 ? caddy_screw_x[0] : caddy_screw_x[1]),
@@ -386,9 +388,11 @@ module validate() {
     assert(cap_origin + cap_wall_t == base_q + 5, "cap body 5 mm proud of the deck edge");
     assert(cap_finger_t == 2 && cap_finger_w == 10 && cap_finger_len == 20, "snap tongue 2 x 10 x 20");
     assert(cap_finger_z1 <= cap_flange_z0, "tongue root strain zone clear of the web");
-    assert(cap_finger_z1 - cap_barb_z1 >= cap_finger_len - 0.1, "finger length reaches the barb");
+    assert(cap_finger_z1 - cap_barb_z1 >= cap_finger_len - 0.5, "finger length reaches the barb");
     assert(cap_lip_z0 == -(pad_t + purifier_top_t), "barb shelf under the top plate lower skin");
-    assert(cap_barb_z1 + cap_barb_gap == cap_lip_z0, "model gap to the lower skin");
+    assert(abs(cap_barb_z1 - cap_lip_z0 - cap_preload) < 1e-6, "barb preloaded into the lower skin");
+    assert(cap_barb_z1 > cap_lip_z0 && cap_barb_z1 <= cap_lip_z0 + 0.5, "preload 0.3");
+    assert(cap_barb_z0 - 0.5 > cap_bottom_z, "0.5 press-down stays clear of the cap bottom");
     assert(cap_barb_z0 > cap_bottom_z, "barb clear of the cap bottom");
     assert(cap_barb_h == 3 && cap_barb_d == 0.8, "3 high x 75 deg barb, 0.8 deep");
     assert(cap_origin - cap_finger_t - cap_barb_d <= base_q, "barb tip inside 175");

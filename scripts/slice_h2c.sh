@@ -71,9 +71,9 @@ bambu_version() {
 }
 
 flatten() {
-    local preset="$1" brim="$2" out="$3"
+    local preset="$1" brim="$2" out="$3" support="${4:-0}"
     "$PYTHON" "$ROOT_DIR/scripts/flatten_profiles.py" \
-        --preset "$preset" --brim "$brim" --out-dir "$out" >/dev/null
+        --preset "$preset" --brim "$brim" --support "$support" --out-dir "$out" >/dev/null
 }
 
 slice_attempt() {
@@ -324,8 +324,10 @@ while IFS='|' read -r number brim file; do
     rm -rf "$outdir"
     mkdir -p "$outdir"
 
-    flatten h2c "$brim" "$PROFILE_DIR/h2c_plate_$number"
-    flatten h2s-proxy "$brim" "$PROFILE_DIR/h2s_plate_$number"
+    support=0
+    case "$number" in 13|14) support=1 ;; esac
+    flatten h2c "$brim" "$PROFILE_DIR/h2c_plate_$number" "$support"
+    flatten h2s-proxy "$brim" "$PROFILE_DIR/h2s_plate_$number" "$support"
 
     engine=""
     unexpected=0
