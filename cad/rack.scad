@@ -179,9 +179,9 @@ module base_quad_print(k = 0) {
 
 // ================================================================ CORNER CAP =
 // Press-on cap for one purifier corner.  The L body hangs 2 mm off the
-// purifier side; each wall carries one 2 x 10 x 14 tongue in that gap and its
-// 3 x 45 barb snaps under the top edge lower skin.  The 14 x 8 wing on the
-// outside pulls the tongue out for release.
+// purifier side; each wall carries one 2 x 10 x 20 tongue in that gap and its
+// 3 high x 75 deg barb snaps under the top plate lower skin (-18).  The 14 x 8
+// wing on the outside pulls the tongue out for release.
 // Local origin = body inner face, corner at (0, 0).
 module cap_tongue(y0) {
     translate([-cap_finger_t, y0, cap_barb_z1])
@@ -274,6 +274,12 @@ module corner_cap() {
 
 module corner_cap_print_part() {
     translate([0, 0, cap_top_z]) rotate([180, 0, 0]) corner_cap();
+    // 2 mm pedestals under both release wings, print pose only (the wings
+    // otherwise start 2 mm above the bed)
+    translate([cap_wall_t + cap_wing_gap, 54, 0])
+        cube([cap_wing_t, 6, 2]);
+    translate([-61, -cap_wall_t - cap_wing_gap - cap_wing_t, 0])
+        cube([6, cap_wing_t, 2]);
 }
 
 module place_cap(corner) {
@@ -498,13 +504,14 @@ module caddy_part(side = 1) {
             vent_y(x, caddy_d - caddy_end_wall - 0.2, caddy_d + 0.2,
                    z, z + caddy_vent_h, caddy_vent_w);
         }
-        // cable hook U-slot: round bottom, open to the top for pressing in
-        for (z = caddy_hook_z) {
-            translate([caddy_w/2, -caddy_hook_len + 5, z - 10])
-                cylinder(d = caddy_hook_hole, h = 20, $fn = 24);
-            translate([caddy_w/2 - 7, -caddy_hook_len, z - 8])
-                cube([14, 10, 18.2]);
-        }
+        // open U slot through each hook: both cables press in from above, the
+        // slot is open at the tip and leaves 3 mm of arm at the wall.  The slot
+        // is centred on the hook and wide enough for both lanes (LAN sits
+        // either side of the caddy centre depending on the side).
+        for (z = caddy_hook_z)
+            translate([caddy_w/2 - caddy_hook_hole/2, -caddy_hook_len - 0.4,
+                       z - caddy_hook_t/2 - 0.4])
+                cube([caddy_hook_hole, caddy_hook_len - 2.5, caddy_hook_t + 0.8]);
         // AC floor pass at the front-middle
         translate([caddy_w/2 - caddy_floor_cut_w/2, -0.1, -0.1])
             cube([caddy_floor_cut_w, caddy_floor_cut_d + 0.1, caddy_floor_t + 0.2]);
@@ -585,11 +592,11 @@ module rods(z0 = rod_z_bottom, z1 = rod_z_top) {
 
 module purifier_ref() {
     color(c_ref)
-        translate([-purifier_w/2, -purifier_d/2, -purifier_ref_h])
+        translate([-purifier_w/2, -purifier_d/2, -pad_t - purifier_ref_h])
             cube([purifier_w, purifier_d, purifier_ref_h]);
 }
 
-module purifier_model() {
+module purifier_model_up() {
     body_top = -purifier_top_t;
     body_bottom = -purifier_h;
     color(c_purifier) {
@@ -640,6 +647,10 @@ module purifier_model() {
         translate([-70, purifier_d/2 + 0.1, body_bottom + 80]) rotate([90, 0, 0])
             linear_extrude(0.6)
                 union() { for (ix = [0 : 6]) translate([ix*22, 0, 0]) square([8, 560]); }
+}
+
+module purifier_model() {
+    translate([0, 0, -pad_t]) purifier_model_up();
 }
 
 module host_refs(alpha = c_spark[3]) {

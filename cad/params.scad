@@ -73,13 +73,17 @@ boss_y1          = 141;
 thumb_nut_d      = 18;
 thumb_nut_h      = 8;
 thumb_nut_pilot_d= 3.4;
-thumb_nut_flute_n= 12;                  // d1.2 at r8.9: 0.5 proud knurl
+thumb_nut_flute_n= 12;
+thumb_nut_flute_d= 1.2;                 // knurl ridges stand 0.5 proud
+thumb_nut_flute_r= 0.6;
+thumb_nut_flute_off = thumb_nut_d/2 - 0.1;   // 8.9
 washer_t         = 1.0;
 
 // ---------------------------------------------------------- corner caps -----
-// Press-on caps: the L body stays 2 mm off the purifier side, two 2 x 10 x 14
-// PETG tongues hang in that gap and their 3 x 45 barbs snap under the top
-// edge lower skin.  No screws; the pad keeps only its corner slots.
+// Press-on caps: the L body stays 2 mm off the purifier side, two 2 x 10 x 20
+// PETG tongues hang in that gap and their 3 high x 75 deg barbs snap under the
+// top plate lower skin (z -18 = pad bottom -6 minus the 12 thick top plate).
+// No screws; the pad keeps only its corner slots.
 cap_clear        = 2;
 cap_origin       = base_q + cap_clear;          // 177, body inner face
 cap_wall_t       = 3;
@@ -93,14 +97,12 @@ cap_flange_z1    = cap_top_z;                   // 12
 cap_lead         = 5;                           // 5 mm lead-in on the wall top
 cap_finger_t     = 2;
 cap_finger_w     = 10;
-cap_finger_len   = 14;
+cap_finger_len   = 20;                          // root at 2 down to the barb
 cap_finger_y0    = -61;
 cap_finger_z1    = 2;                           // finger root, under the web
 cap_barb_h       = 3;                           // barb is 3 high x 75 deg (0.8 deep)
-cap_barb_gap     = 0.05;                       // model clearance to the skin
-cap_barb_z1      = cap_finger_z1 - cap_finger_len - cap_barb_gap;   // under the skin
-cap_barb_z0      = cap_barb_z1 - cap_barb_h;    // -15, barb bottom
-cap_barb_d       = 0.8;
+cap_barb_gap     = 0.05;                        // model clearance to the skin
+cap_barb_d       = 0.8;                         // 1.2 body inset limits the barb
 cap_finger_r     = 1.5;                         // root fillet
 cap_wing_w       = 14;
 cap_wing_h       = 8;
@@ -201,10 +203,10 @@ caddy_screw_x    = [3, 41];             // inner-wall screw, local x
 caddy_screw_y    = [9, 104];
 caddy_pilot_d    = 3.2;
 caddy_pilot_depth= 4.5;
-caddy_hook_w     = 20;
+caddy_hook_w     = 24;
 caddy_hook_t     = 6;
 caddy_hook_len   = 10;
-caddy_hook_hole  = 8.0;              // U-slot round bottom, open to the top
+caddy_hook_hole  = 15;                  // open U slot, both cables press in from above
 caddy_hook_z     = [caddy_h + 10];     // hook above the caddy top
 // tool-free mounting: two down-insert hooks on the outer wall, two inner screws
 caddy_tab_w      = 10;
@@ -271,6 +273,11 @@ function rot2(k, p) = rotd(k*90, p);
 
 feet_xy          = base_foot_pos;
 rod_xy_all       = [for (x = rod_x) [x, rod_y]];
+// cap barb against the real top plate lower skin: pad bottom -6, plate 12 thick
+cap_lip_z0       = -(pad_t + purifier_top_t);   // -18: lower skin
+cap_lip_z1       = cap_lip_z0 + cap_barb_h;     // -15
+cap_barb_z1      = cap_lip_z0 - cap_barb_gap;   // -18.05
+cap_barb_z0      = cap_barb_z1 - cap_barb_h;    // -21.05
 caddy_pilot_all  = [for (x = caddy_x, y = caddy_screw_y)
                       [x - caddy_w/2 + (x > 0 ? caddy_screw_x[0] : caddy_screw_x[1]),
                        caddy_y0 + y]];
@@ -377,16 +384,20 @@ module validate() {
     assert(tray_z0 + tray_h + tray_bar_n * 18 == 253, "ballast stack top 253");
     assert(cap_origin == base_q + cap_clear && cap_clear == 2, "cap body 2 mm off the purifier side");
     assert(cap_origin + cap_wall_t == base_q + 5, "cap body 5 mm proud of the deck edge");
-    assert(cap_finger_t == 2 && cap_finger_w == 10 && cap_finger_len == 14, "snap tongue 2 x 10 x 14");
+    assert(cap_finger_t == 2 && cap_finger_w == 10 && cap_finger_len == 20, "snap tongue 2 x 10 x 20");
     assert(cap_finger_z1 <= cap_flange_z0, "tongue root strain zone clear of the web");
-    assert(cap_barb_z1 + cap_barb_gap == -purifier_top_t, "barb shelf under the top edge skin");
+    assert(cap_finger_z1 - cap_barb_z1 >= cap_finger_len - 0.1, "finger length reaches the barb");
+    assert(cap_lip_z0 == -(pad_t + purifier_top_t), "barb shelf under the top plate lower skin");
+    assert(cap_barb_z1 + cap_barb_gap == cap_lip_z0, "model gap to the lower skin");
+    assert(cap_barb_z0 > cap_bottom_z, "barb clear of the cap bottom");
     assert(cap_barb_h == 3 && cap_barb_d == 0.8, "3 high x 75 deg barb, 0.8 deep");
     assert(cap_origin - cap_finger_t - cap_barb_d <= base_q, "barb tip inside 175");
     assert(cap_origin - cap_finger_t - cap_barb_d >= base_q - pad_notch_w, "barb over the pad corner slot");
     assert(cap_finger_y0 >= -pad_notch_len && cap_finger_y0 + cap_finger_w <= 0,
            "tongue inside the pad corner slot");
     assert(cap_finger_y0 + cap_finger_w <= -cap_flange_w, "tongue clear of the web");
-    assert(thumb_nut_d/2 - 0.1 + 0.6 == thumb_nut_d/2 + 0.5, "thumb nut knurl stands 0.5 proud");
+    assert(thumb_nut_flute_off + thumb_nut_flute_r == thumb_nut_d/2 + 0.5, "knurl stands 0.5 proud");
+    assert(thumb_nut_flute_off - thumb_nut_flute_r < thumb_nut_d/2, "knurl rooted in the body");
     assert(cap_wing_w == 14 && cap_wing_h == 8, "release wing 14 x 8");
     assert(cap_lift_w == 12 && cap_lift_d == 8, "lift finger notch 12 x 8");
     assert(caddy_tab_w == 10 && caddy_tab_t == 4 && caddy_tab_l == 6, "caddy down hook 10 x 4 x 6");

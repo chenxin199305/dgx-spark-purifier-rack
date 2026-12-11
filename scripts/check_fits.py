@@ -42,6 +42,7 @@ GROUPS = {
     "corner_cap1": "place_cap(0);",
     "foot": "for (p = feet_xy) translate([p[0], p[1], 0]) base_foot();",
     "pad": "plate_part();",
+    "plate": "plate_part();",
     "key": (
         "for (k = [0:3], c = [85, 145]) {"
         " rotate([0, 0, 90*k]) translate([0, c, base_top_z - 4.02]) splice_key();"
@@ -52,6 +53,7 @@ GROUPS = {
     "purifier": "purifier_model();",
     "cables": "cables();",
     "cable_dc": "cables_dc();",
+    "cable_net": "cables_net();",
     "cable_ac": "cables_ac();",
     "cable_net": "cables_net();",
     "cable_notch": (
@@ -98,6 +100,7 @@ CASES: List[Tuple] = [
     ("key", "rod"),
 
     ("cap", "purifier"),
+    ("plate", "purifier"),
     ("corner_cap", "pad"),
     ("corner_cap", "base"),
     ("corner_cap", "purifier"),

@@ -658,6 +658,10 @@ def main(argv: Optional[List[str]] = None) -> int:
                 "brim_type": fp.BRIM_OVERRIDES[brim]["brim_type"],
                 "brim_width": fp.BRIM_OVERRIDES[brim]["brim_width"],
                 "brim_object_gap": "0.1",
+                # caddy plates: the suspended floor is bolted (printed) 6 mm
+                # above the bed on the two hook feet
+                "enable_support": "1" if number in (13, 14) else "0",
+                "support_type": "tree(auto)",
             },
         )
         problems = check_settings(settings, args.preset)
