@@ -30,7 +30,6 @@ c_key   = [0.78, 0.62, 0.35];
 c_caddy_top = [1.00, 0.66, 0.10];
 c_cap_top   = [1.00, 0.38, 0.16];
 c_cable = [0.10, 0.40, 1.00, 0.92];
-c_ac    = [1.00, 0.50, 0.05, 0.95];
 c_tie   = [0.10, 0.65, 0.25, 0.95];
 c_cross = [1.00, 0.10, 0.10, 0.98];
 c_wire_dc  = [0.20, 0.20, 0.20];
@@ -437,7 +436,7 @@ module caddy_part() {
         // cable passes at both ends of both levels
         for (y = [-0.1, caddy_d - caddy_end_wall - 0.05], x = [caddy_w/2 - 8])
             for (z = [[-0.1, caddy_floor_t + 0.2],
-                      [caddy_slot_z[1] - 0.1, caddy_shelf_t + 0.3],
+                      [caddy_slot_z[0] + caddy_slot_h - 0.1, caddy_shelf_t + 0.3],
                       [caddy_h - caddy_notch_h, caddy_notch_h + 0.2]])
                 translate([x, y, z[0]])
                     cube([caddy_notch_w, caddy_end_wall + 0.15, z[1]]);
@@ -620,11 +619,11 @@ module psu_refs(alpha = 1.0) {
 }
 
 // ================================================================== CABLES ==
-// DC (grey) and LAN (blue) leave the caddy hook, drop outside the front edge,
-// run in the 12 mm plenum (through the 6.5 x 3 seal groove) and rise behind the
-// module into the host tail.  AC (near black) stays on the caddy side and drops
-// to the floor outside the front edge.  Outer lanes shift inward under the plate
-// to clear the feet and the corner-cap screws.
+// DC (grey) leaves the caddy hook, drops outside the front edge, runs in the
+// 12 mm plenum and rises behind the module into the host tail.  AC (near black)
+// drops through the caddy floor and exits under the front edge.  LAN (blue)
+// starts at the host tail and climbs the outside of the rear face to the
+// switch platform.  Outer DC lanes shift inward to clear feet and cap screws.
 function _ln(a, b, step = 8) =
     let(n = max(1, ceil(norm(b - a) / step)))
         [for (i = [0:n]) a + (b - a) * i / n];
@@ -759,7 +758,7 @@ module cable_dots(pts, z, d, col) {
 }
 
 module cables_dc(alpha = 1) {
-    for (x = cable_notch_x) cable_tube(_cable_dc(x), 4, c_wire_dc, alpha);
+    for (x = cable_notch_x) cable_tube(_cable_dc(x), 4.8, c_wire_dc, alpha);
 }
 
 module cables_net(alpha = 1) {
@@ -767,14 +766,14 @@ module cables_net(alpha = 1) {
 }
 
 module cables_ac(alpha = 1) {
-    for (x = cable_notch_x) cable_tube(_cable_ac(x), 4, c_wire_ac, alpha);
+    for (x = cable_notch_x) cable_tube(_cable_ac(x), 6.2, c_wire_ac, alpha);
 }
 
 module cables(d_scale = 1, alpha = 1) {
     for (x = cable_notch_x) {
-        cable_tube(_cable_dc(x), 4*d_scale, c_wire_dc, alpha);
+        cable_tube(_cable_dc(x), 4.8*d_scale, c_wire_dc, alpha);
         cable_tube(_cable_net(x), 3.2*d_scale, c_wire_net, alpha);
-        cable_tube(_cable_ac(x), 4*d_scale, c_wire_ac, alpha);
+        cable_tube(_cable_ac(x), 6.2*d_scale, c_wire_ac, alpha);
     }
 }
 
@@ -812,7 +811,7 @@ module pad_2d() {
             if (abs(x) > 100)
                 translate([cx - 3, -155]) square([6, 310]);
             translate([x0 - pad_ac_slot_w/2, -base_d/2])
-                square([pad_ac_slot_w, 33]);
+                square([pad_ac_slot_w, pad_ac_slot_len]);
         }
     }
 }

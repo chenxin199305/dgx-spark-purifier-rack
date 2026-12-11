@@ -91,9 +91,8 @@ cap_lip_z1       = -9;
 cap_lip_lead     = 5;
 cap_screw_xy     = [[-24,-12],[-12,-22]];
 pad_notch_w      = 6;
-pad_cable_slot_w = 6;                 // pad relief at each DC crossing
 pad_ac_slot_w    = 12;                // pad relief under each AC
-pad_ac_slot_len  = 36;
+pad_ac_slot_len  = 33;
 pad_notch_len    = 66;
 
 // ---------------------------------------------------------------- modules ---
@@ -198,10 +197,11 @@ cable_tie_d      = 12;
 cable_tie_dx     = 13;                 // offset beside each lane
 cable_tie_y      = 70;                 // front/rear tie fields
 cable_tie_xy     = [for (x = cable_notch_x, sy = [-1, 1])
-                      [x - sy*cable_tie_dx, sy*cable_tie_y]];
+                      [x + (sy > 0 || abs(x) == 27 ? -cable_tie_dx : cable_tie_dx),
+                       sy*cable_tie_y]];
 cable_cross_y    = [groove_y0 + seal_w/2, groove_y1 - seal_w/2];
-// 10 x 6 skirt relief at each of the 12 seal crossings: the cable pair sits
-// in it at z2, so the skirt (solid z0..12) is not pierced.
+// 10 x 8 skirt relief at each of the 12 seal crossings: only the DC runs in
+// it at z1.6, so the skirt (solid z0..12) is not pierced.
 cable_skirt_w    = 10;
 cable_skirt_h    = 8;
 cable_skirt_x    = [-122, -78, -24, 24, 78, 122];

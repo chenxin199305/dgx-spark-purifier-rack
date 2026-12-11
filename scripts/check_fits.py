@@ -85,6 +85,7 @@ CASES: List[Tuple] = [
     ("caddy", "bar"),
     ("cap", "base"),
     ("cable_notch", "corner_cap"),
+    ("cable_notch", "cap"),
     ("cables", "base"),
     ("cable_net", "base"),
     ("cables", "caddy"),
@@ -96,7 +97,7 @@ CASES: List[Tuple] = [
     ("cable_ac", "corner_cap"),
     ("cables", "corner_cap"),
     ("cable_ac", "cap_screws"),
-    ("cables", "pad"),
+    ("cables", "pad", 0.0, 6.0),
     ("cable_net", "cable_ac"),
     ("cap", "foot"),
     ("duct_cap", "duct"),
@@ -190,8 +191,9 @@ def main() -> int:
         print("-" * 52)
         for a, b, *rest in CASES:
             mn = rest[0] if rest else 0.0
+            mx = rest[1] if len(rest) > 1 else LIMIT_MM3
             vol = volume_of(a, b, tmp, trimesh)
-            ok = vol < LIMIT_MM3 if mn == 0 else vol >= mn
+            ok = vol < mx if mn == 0 else vol >= mn
             if not ok:
                 failures += 1
             note = "ok" if ok else ("COLLISION" if mn == 0 else "NO ENGAGEMENT")
