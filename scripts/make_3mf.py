@@ -60,7 +60,7 @@ EDGE_MARGIN_MM = 2.0
 BRIM_MM = 5.0
 BASE_PLATES = {1, 2, 3, 4}
 PLATFORM_PLATES = {15, 16}
-SUPPORT_PLATES = {13, 14, 15, 16}
+SUPPORT_PLATES = {13, 14, 15, 16, 17}
 
 ROLE_PATTERNS: Dict[str, List[str]] = {
     "base0": ["base_quad_0.stl"],
@@ -450,6 +450,114 @@ def rotate_items_180(path: Path, axis: str = "x") -> None:
     shift_all_items(path, 0.0, 0.0, -min_z)
 
 
+PLATE17_LAYOUT = {
+    # role -> [(min_x, min_y, lay_flat), ...]
+    "beam": [(7.0, 7.0, False), (7.0, 45.0, False), (7.0, 83.0, False), (7.0, 121.0, False)],
+    "post": [(7.0, 158.0, True), (7.0, 176.0, True), (240.0, 7.0, False), (256.0, 7.0, False)],
+    "cleat": [(7.0, 196.0, False), (71.0, 196.0, False)],
+    "nut": [(240.0, 230.0, False), (261.0, 230.0, False), (282.0, 230.0, False)],
+    "clip": [(240.0, 255.0, False), (265.0, 255.0, False)],
+    "splice": [(240.0, 271.0, False)],
+}
+# Rotate a post on its side: local +Z becomes world +X, local +X becomes world -Z.
+POST_LAY_ROTATION = [[0.0, 0.0, -1.0], [0.0, 1.0, 0.0], [1.0, 0.0, 0.0]]
+PLATE17_DIMS = {
+    "beam": (225.0, 28.0, 20.0),
+    "post": (12.0, 12.0, 213.0),
+    "cleat": (5.0, 28.0, 5.0),
+    "nut": (19.0, 19.0, 8.0),
+    "clip": (21.4, 10.0, 14.0),
+    "splice": (60.0, 40.0, 4.0),
+}
+
+
+def _classify_plate17_item(extents: Sequence[float]) -> str:
+    dims = sorted(round(value, 1) for value in extents)
+    for role, ref in PLATE17_DIMS.items():
+        if all(abs(value - expected) < 0.5 for value, expected in zip(dims, sorted(ref))):
+            return role
+    raise RuntimeError("plate 17: cannot classify item with extents %r" % (dims,))
+
+
+def place_plate_17(path: Path) -> None:
+    """Lay plate 17 out deterministically.
+
+    BambuStudio arranges the four 225 mm beams diagonally and spills the rest
+    onto a second plate once the slot and clip changes widen the beams.  This
+    packs every beam axis-aligned in four shelves, lays two posts beside them,
+    and puts two upright posts plus the small hardware in the right-hand
+    column.
+    """
+    entries, files = read_3mf(path)
+    model = files["3D/3dmodel.model"].decode("utf-8")
+    item_tags = re.findall(r"<item\b[^>]*>", model)
+
+    pending = {role: list(targets) for role, targets in PLATE17_LAYOUT.items()}
+    placements = []
+    for item_tag in item_tags:
+        components = _item_meshes(model, item_tag, files, path)
+        if len(components) != 1:
+            raise RuntimeError("plate 17: item with %d components" % len(components))
+        mesh, component_values = components[0]
+        component_rotation, component_translation = _split_transform(component_values)
+
+        vertices = [
+            (float(_attribute(vertex, "x")), float(_attribute(vertex, "y")),
+             float(_attribute(vertex, "z")))
+            for vertex in re.findall(r"<vertex\b[^>]*>", mesh)
+        ]
+        local = [
+            (
+                x * component_rotation[0][0] + y * component_rotation[1][0]
+                + z * component_rotation[2][0] + component_translation[0],
+                x * component_rotation[0][1] + y * component_rotation[1][1]
+                + z * component_rotation[2][1] + component_translation[1],
+                x * component_rotation[0][2] + y * component_rotation[1][2]
+                + z * component_rotation[2][2] + component_translation[2],
+            )
+            for x, y, z in vertices
+        ]
+        role = _classify_plate17_item(
+            [max(point[i] for point in local) - min(point[i] for point in local) for i in range(3)]
+        )
+        if not pending[role]:
+            raise RuntimeError("plate 17: more %s items than layout slots" % role)
+        target_x, target_y, lay_flat = pending[role].pop(0)
+
+        rotation = POST_LAY_ROTATION if lay_flat else [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]]
+        rotation, translation = _compose_outer(
+            (rotation, [0.0, 0.0, 0.0]), (component_rotation, component_translation)
+        )
+        rotated = [
+            (
+                x * rotation[0][0] + y * rotation[1][0] + z * rotation[2][0] + translation[0],
+                x * rotation[0][1] + y * rotation[1][1] + z * rotation[2][1] + translation[1],
+                x * rotation[0][2] + y * rotation[1][2] + z * rotation[2][2] + translation[2],
+            )
+            for x, y, z in vertices
+        ]
+        min_x = min(point[0] for point in rotated)
+        min_y = min(point[1] for point in rotated)
+        min_z = min(point[2] for point in rotated)
+        values = [value for row in rotation for value in row]
+        values += [target_x - min_x, target_y - min_y, -min_z]
+        placements.append((item_tag, values))
+
+    for role, targets in pending.items():
+        if targets:
+            raise RuntimeError("plate 17: %d unused %s slot(s)" % (len(targets), role))
+
+    for item_tag, values in placements:
+        old_transform = _attribute(item_tag, "transform") or ""
+        new_transform = " ".join("%g" % value for value in values)
+        patched_tag = item_tag.replace(
+            'transform="%s"' % old_transform, 'transform="%s"' % new_transform, 1
+        )
+        model = model.replace(item_tag, patched_tag, 1)
+    files["3D/3dmodel.model"] = model.encode("utf-8")
+    write_3mf(path, entries, files)
+
+
 def check_plate_bounds(path: Path, brim: str, number: int) -> Tuple[float, float, float, float, float, float]:
     """Fit the plate inside the usable area with margin, then verify it.
 
@@ -678,6 +786,13 @@ def main(argv: Optional[List[str]] = None) -> int:
             return 1
 
         merge_extra_plates(out_path)
+
+        if number == 17:
+            try:
+                place_plate_17(out_path)
+            except RuntimeError as exc:
+                print("Plate 17 layout failed: %s" % exc, file=sys.stderr)
+                return 1
 
         settings = patch_project_settings(
             out_path,

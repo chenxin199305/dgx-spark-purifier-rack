@@ -12,7 +12,7 @@
       "filament_length_mm": 41500.72,
       "filament_weight_g": 124.78,
       "max_z_mm": 20.0,
-      "sliced_prediction_s": 14991.55078125,
+      "sliced_prediction_s": 14991.6484375,
       "slice_seconds": null,
       "objects": [
         {
@@ -70,7 +70,7 @@
       "filament_length_mm": 11940.78,
       "filament_weight_g": 35.9,
       "max_z_mm": 36.0,
-      "sliced_prediction_s": 5084.64794921875,
+      "sliced_prediction_s": 5084.4287109375,
       "slice_seconds": null,
       "objects": [
         {
@@ -120,15 +120,15 @@
       "plate": 13,
       "engine": "h2s-proxy",
       "gcode": "print/tmp/gcode/plate_13/h2s/plate_1.gcode",
-      "model_time": "13h 54m 24s",
-      "total_time": "13h 54m 43s",
-      "model_time_s": 50064,
-      "total_time_s": 50083,
+      "model_time": "13h 54m 46s",
+      "total_time": "13h 55m 5s",
+      "model_time_s": 50086,
+      "total_time_s": 50105,
       "layers": 645.0,
-      "filament_length_mm": 159470.77,
-      "filament_weight_g": 479.47,
+      "filament_length_mm": 159446.0,
+      "filament_weight_g": 479.39,
       "max_z_mm": 129.0,
-      "sliced_prediction_s": 50083.5546875,
+      "sliced_prediction_s": 50105.56640625,
       "slice_seconds": null,
       "objects": [
         {
@@ -171,15 +171,15 @@
       "plate": 14,
       "engine": "h2s-proxy",
       "gcode": "print/tmp/gcode/plate_14/h2s/plate_1.gcode",
-      "model_time": "13h 55m 8s",
-      "total_time": "13h 55m 27s",
-      "model_time_s": 50108,
-      "total_time_s": 50127,
+      "model_time": "13h 54m 45s",
+      "total_time": "13h 55m 5s",
+      "model_time_s": 50085,
+      "total_time_s": 50105,
       "layers": 645.0,
-      "filament_length_mm": 159432.13,
+      "filament_length_mm": 159432.73,
       "filament_weight_g": 479.35,
       "max_z_mm": 129.0,
-      "sliced_prediction_s": 50127.640625,
+      "sliced_prediction_s": 50105.22265625,
       "slice_seconds": null,
       "objects": [
         {
@@ -222,22 +222,22 @@
       "plate": 15,
       "engine": "h2s-proxy",
       "gcode": "print/tmp/gcode/plate_15/h2s/plate_1.gcode",
-      "model_time": "1d 2h 15m 57s",
-      "total_time": "1d 2h 16m 17s",
-      "model_time_s": 94557,
-      "total_time_s": 94577,
-      "layers": 295.0,
-      "filament_length_mm": 156159.74,
-      "filament_weight_g": 469.51,
-      "max_z_mm": 59.0,
-      "sliced_prediction_s": 94577.1171875,
+      "model_time": "1d 2h 16m 32s",
+      "total_time": "1d 2h 16m 51s",
+      "model_time_s": 94592,
+      "total_time_s": 94611,
+      "layers": 320.0,
+      "filament_length_mm": 156099.82,
+      "filament_weight_g": 469.33,
+      "max_z_mm": 64.0,
+      "sliced_prediction_s": 94611.6953125,
       "slice_seconds": null,
       "objects": [
         {
           "name": "platform_l.stl",
           "bbox": {
             "depth": 300.0,
-            "height": 59.0,
+            "height": 64.0,
             "width": 225.0,
             "x": 50.0,
             "y": 10.0,
@@ -251,22 +251,22 @@
       "plate": 16,
       "engine": "h2s-proxy",
       "gcode": "print/tmp/gcode/plate_16/h2s/plate_1.gcode",
-      "model_time": "1d 2h 14m 29s",
-      "total_time": "1d 2h 14m 48s",
-      "model_time_s": 94469,
-      "total_time_s": 94488,
-      "layers": 295.0,
-      "filament_length_mm": 156080.01,
-      "filament_weight_g": 469.27,
-      "max_z_mm": 59.0,
-      "sliced_prediction_s": 94488.8203125,
+      "model_time": "1d 2h 18m 42s",
+      "total_time": "1d 2h 19m 2s",
+      "model_time_s": 94722,
+      "total_time_s": 94742,
+      "layers": 320.0,
+      "filament_length_mm": 156173.04,
+      "filament_weight_g": 469.55,
+      "max_z_mm": 64.0,
+      "sliced_prediction_s": 94742.125,
       "slice_seconds": null,
       "objects": [
         {
           "name": "platform_r.stl",
           "bbox": {
             "depth": 300.0,
-            "height": 59.0,
+            "height": 64.0,
             "width": 225.0,
             "x": 50.0,
             "y": 10.0,
@@ -280,102 +280,102 @@
       "plate": 17,
       "engine": "h2s-proxy",
       "gcode": "print/tmp/gcode/plate_17/h2s/plate_1.gcode",
-      "model_time": "11h 2m 54s",
-      "total_time": "11h 3m 13s",
-      "model_time_s": 39774,
-      "total_time_s": 39793,
-      "layers": 1080.0,
-      "filament_length_mm": 83557.39,
-      "filament_weight_g": 251.22,
-      "max_z_mm": 216.0,
-      "sliced_prediction_s": 39793.7109375,
+      "model_time": "8h 58m 10s",
+      "total_time": "8h 58m 29s",
+      "model_time_s": 32290,
+      "total_time_s": 32309,
+      "layers": 1065.0,
+      "filament_length_mm": 52056.89,
+      "filament_weight_g": 156.51,
+      "max_z_mm": 213.0,
+      "sliced_prediction_s": 32309.806640625,
       "slice_seconds": null,
       "objects": [
         {
           "name": "post.stl_1",
           "bbox": {
-            "depth": 11.999996185302734,
-            "height": 216.0,
-            "width": 11.999990463256836,
-            "x": 289.5,
-            "y": 227.9999542236328,
+            "depth": 12.0,
+            "height": 12.0,
+            "width": 213.0,
+            "x": 7.0,
+            "y": 158.0,
             "z": 0.0
           }
         },
         {
           "name": "post.stl_2",
           "bbox": {
-            "depth": 12.000000953674316,
-            "height": 216.0,
-            "width": 11.999990463256836,
-            "x": 289.5,
-            "y": 213.99996948242188,
+            "depth": 12.0,
+            "height": 12.0,
+            "width": 213.0,
+            "x": 7.0,
+            "y": 176.0,
             "z": 0.0
           }
         },
         {
           "name": "post.stl_3",
           "bbox": {
-            "depth": 11.999996185302734,
-            "height": 216.0,
-            "width": 12.000009536743164,
-            "x": 275.5,
-            "y": 227.9999542236328,
+            "depth": 12.0,
+            "height": 213.0,
+            "width": 12.0,
+            "x": 240.0,
+            "y": 7.0,
             "z": 0.0
           }
         },
         {
           "name": "post.stl_4",
           "bbox": {
-            "depth": 12.000000953674316,
-            "height": 216.0,
-            "width": 12.000009536743164,
-            "x": 275.5,
-            "y": 213.99996948242188,
+            "depth": 12.0,
+            "height": 213.0,
+            "width": 12.0,
+            "x": 256.0,
+            "y": 7.0,
             "z": 0.0
           }
         },
         {
           "name": "beam_l.stl_1",
           "bbox": {
-            "depth": 24.999996185302734,
-            "height": 15.0,
+            "depth": 28.0,
+            "height": 20.0,
             "width": 225.0,
-            "x": 48.50001907348633,
-            "y": 214.9999542236328,
+            "x": 7.0,
+            "y": 7.0,
             "z": 0.0
           }
         },
         {
           "name": "beam_l.stl_2",
           "bbox": {
-            "depth": 25.0,
-            "height": 15.0,
+            "depth": 28.0,
+            "height": 20.0,
             "width": 225.0,
-            "x": 48.50001907348633,
-            "y": 187.99996948242188,
+            "x": 7.0,
+            "y": 45.0,
             "z": 0.0
           }
         },
         {
           "name": "beam_r.stl_1",
           "bbox": {
-            "depth": 25.0000057220459,
-            "height": 15.0,
+            "depth": 28.0,
+            "height": 20.0,
             "width": 225.0,
-            "x": 48.50001907348633,
-            "y": 160.99998474121094,
+            "x": 7.0,
+            "y": 83.0,
             "z": 0.0
           }
         },
         {
           "name": "beam_r.stl_2",
           "bbox": {
-            "depth": 24.9999942779541,
-            "height": 15.0,
+            "depth": 28.0,
+            "height": 20.0,
             "width": 225.0,
-            "x": 48.50001907348633,
-            "y": 134.00001525878906,
+            "x": 7.0,
+            "y": 121.0,
             "z": 0.0
           }
         },
@@ -384,86 +384,86 @@
           "bbox": {
             "depth": 40.0,
             "height": 4.0,
-            "width": 60.000003814697266,
-            "x": 241.49998474121094,
-            "y": 92.00003051757812,
-            "z": 0.0
-          }
-        },
-        {
-          "name": "beam_cleat.stl_1",
-          "bbox": {
-            "depth": 25.0,
-            "height": 5.0,
-            "width": 60.000003814697266,
-            "x": 153.14268493652344,
-            "y": 107.00003051757812,
-            "z": 0.0
-          }
-        },
-        {
-          "name": "beam_cleat.stl_2",
-          "bbox": {
-            "depth": 24.999996185302734,
-            "height": 5.0,
-            "width": 59.999996185302734,
-            "x": 156.4509735107422,
-            "y": 80.00005340576172,
+            "width": 60.0,
+            "x": 240.0,
+            "y": 271.0,
             "z": 0.0
           }
         },
         {
           "name": "thumb_nut.stl_1",
           "bbox": {
-            "depth": 26.87005615234375,
+            "depth": 19.0,
             "height": 8.0,
-            "width": 26.870058059692383,
-            "x": 210.8839111328125,
-            "y": 109.38870239257812,
+            "width": 19.0,
+            "x": 240.0,
+            "y": 230.0,
             "z": 0.0
           }
         },
         {
           "name": "thumb_nut.stl_2",
           "bbox": {
-            "depth": 26.87005615234375,
+            "depth": 19.0,
             "height": 8.0,
-            "width": 26.87006187438965,
-            "x": 128.53138732910156,
-            "y": 109.38870239257812,
+            "width": 19.0,
+            "x": 261.0,
+            "y": 230.0,
             "z": 0.0
           }
         },
         {
           "name": "thumb_nut.stl_3",
           "bbox": {
-            "depth": 26.870058059692383,
+            "depth": 19.0,
             "height": 8.0,
-            "width": 26.870059967041016,
-            "x": 214.19219970703125,
-            "y": 89.03614044189453,
+            "width": 19.0,
+            "x": 282.0,
+            "y": 230.0,
+            "z": 0.0
+          }
+        },
+        {
+          "name": "beam_cleat.stl_1",
+          "bbox": {
+            "depth": 28.0,
+            "height": 5.0,
+            "width": 5.0,
+            "x": 7.0,
+            "y": 196.0,
+            "z": 0.0
+          }
+        },
+        {
+          "name": "beam_cleat.stl_2",
+          "bbox": {
+            "depth": 28.0,
+            "height": 5.0,
+            "width": 5.0,
+            "x": 71.0,
+            "y": 196.0,
             "z": 0.0
           }
         },
         {
           "name": "clip.stl_1",
           "bbox": {
-            "depth": 28.284269332885742,
-            "height": 13.0,
-            "width": 28.28426742553711,
-            "x": 113.02960205078125,
-            "y": 100.14178466796875,
+            "depth": 10.0,
+            "height": 14.0,
+            "width": 21.400001525878906,
+            "x": 240.0,
+            "y": 255.0,
             "z": 0.0
           }
         },
         {
           "name": "clip.stl_2",
           "bbox": {
-            "depth": 29.9999942779541,
-            "height": 13.0,
-            "width": 10.00001049041748,
-            "x": 275.4999694824219,
-            "y": 175.812255859375,
+            "depth": 10.0,
+            "height": 14.0,
+            "width": 21.400001525878906,
+            "x": 265.0,
+            "y": 255.0,
             "z": 0.0
           }
         }
@@ -474,15 +474,15 @@
       "plate": 18,
       "engine": "h2s-proxy",
       "gcode": "print/tmp/gcode/plate_18/h2s/plate_1.gcode",
-      "model_time": "7h 25m 6s",
-      "total_time": "7h 25m 25s",
-      "model_time_s": 26706,
-      "total_time_s": 26725,
+      "model_time": "7h 26m 58s",
+      "total_time": "7h 27m 18s",
+      "model_time_s": 26818,
+      "total_time_s": 26838,
       "layers": 242.0,
-      "filament_length_mm": 73981.83,
-      "filament_weight_g": 222.43,
+      "filament_length_mm": 74203.52,
+      "filament_weight_g": 223.1,
       "max_z_mm": 48.4,
-      "sliced_prediction_s": 26725.322265625,
+      "sliced_prediction_s": 26838.158203125,
       "slice_seconds": null,
       "objects": [
         {
@@ -712,15 +712,15 @@
       "plate": 19,
       "engine": "h2s-proxy",
       "gcode": "print/tmp/gcode/plate_19/h2s/plate_1.gcode",
-      "model_time": "6h 38m 46s",
+      "model_time": "6h 38m 47s",
       "total_time": "6h 39m 6s",
-      "model_time_s": 23926,
+      "model_time_s": 23927,
       "total_time_s": 23946,
       "layers": 40.0,
       "filament_length_mm": 69333.28,
       "filament_weight_g": 208.46,
       "max_z_mm": 8.0,
-      "sliced_prediction_s": 23946.26953125,
+      "sliced_prediction_s": 23946.416015625,
       "slice_seconds": null,
       "objects": [
         {
@@ -828,15 +828,15 @@
       "plate": 5,
       "engine": "h2s-proxy",
       "gcode": "print/tmp/gcode/plate_5/h2s/plate_1.gcode",
-      "model_time": "6h 9m 25s",
-      "total_time": "6h 9m 44s",
-      "model_time_s": 22165,
-      "total_time_s": 22184,
+      "model_time": "7h 34m 2s",
+      "total_time": "7h 34m 21s",
+      "model_time_s": 27242,
+      "total_time_s": 27261,
       "layers": 800.0,
-      "filament_length_mm": 71735.69,
-      "filament_weight_g": 215.68,
+      "filament_length_mm": 107782.25,
+      "filament_weight_g": 324.06,
       "max_z_mm": 160.0,
-      "sliced_prediction_s": 22184.822265625,
+      "sliced_prediction_s": 27261.17578125,
       "slice_seconds": null,
       "objects": [
         {
@@ -857,15 +857,15 @@
       "plate": 6,
       "engine": "h2s-proxy",
       "gcode": "print/tmp/gcode/plate_6/h2s/plate_1.gcode",
-      "model_time": "6h 9m 25s",
-      "total_time": "6h 9m 44s",
-      "model_time_s": 22165,
-      "total_time_s": 22184,
+      "model_time": "7h 34m 2s",
+      "total_time": "7h 34m 21s",
+      "model_time_s": 27242,
+      "total_time_s": 27261,
       "layers": 800.0,
-      "filament_length_mm": 71735.69,
-      "filament_weight_g": 215.68,
+      "filament_length_mm": 107782.25,
+      "filament_weight_g": 324.06,
       "max_z_mm": 160.0,
-      "sliced_prediction_s": 22184.822265625,
+      "sliced_prediction_s": 27261.17578125,
       "slice_seconds": null,
       "objects": [
         {
@@ -886,25 +886,25 @@
       "plate": 7,
       "engine": "h2s-proxy",
       "gcode": "print/tmp/gcode/plate_7/h2s/plate_1.gcode",
-      "model_time": "1h 28m 43s",
-      "total_time": "1h 29m 2s",
-      "model_time_s": 5323,
-      "total_time_s": 5342,
+      "model_time": "1h 25m 50s",
+      "total_time": "1h 26m 9s",
+      "model_time_s": 5150,
+      "total_time_s": 5169,
       "layers": 40.0,
-      "filament_length_mm": 15148.0,
-      "filament_weight_g": 45.54,
+      "filament_length_mm": 14652.61,
+      "filament_weight_g": 44.05,
       "max_z_mm": 8.0,
-      "sliced_prediction_s": 5342.4765625,
+      "sliced_prediction_s": 5169.3154296875,
       "slice_seconds": null,
       "objects": [
         {
           "name": "cap.stl",
           "bbox": {
-            "depth": 59.999996185302734,
+            "depth": 57.999996185302734,
             "height": 8.0,
             "width": 175.0,
             "x": 87.49999237060547,
-            "y": 130.00001525878906,
+            "y": 131.00001525878906,
             "z": 0.0
           }
         }
@@ -915,25 +915,25 @@
       "plate": 8,
       "engine": "h2s-proxy",
       "gcode": "print/tmp/gcode/plate_8/h2s/plate_1.gcode",
-      "model_time": "1h 28m 43s",
-      "total_time": "1h 29m 2s",
-      "model_time_s": 5323,
-      "total_time_s": 5342,
+      "model_time": "1h 25m 50s",
+      "total_time": "1h 26m 9s",
+      "model_time_s": 5150,
+      "total_time_s": 5169,
       "layers": 40.0,
-      "filament_length_mm": 15148.0,
-      "filament_weight_g": 45.54,
+      "filament_length_mm": 14652.61,
+      "filament_weight_g": 44.05,
       "max_z_mm": 8.0,
-      "sliced_prediction_s": 5342.4765625,
+      "sliced_prediction_s": 5169.3154296875,
       "slice_seconds": null,
       "objects": [
         {
           "name": "cap.stl",
           "bbox": {
-            "depth": 59.999996185302734,
+            "depth": 57.999996185302734,
             "height": 8.0,
             "width": 175.0,
             "x": 87.49999237060547,
-            "y": 130.00001525878906,
+            "y": 131.00001525878906,
             "z": 0.0
           }
         }

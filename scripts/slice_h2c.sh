@@ -329,7 +329,7 @@ while IFS='|' read -r number brim file; do
     mkdir -p "$outdir"
 
     support=0
-    case "$number" in 13|14|15|16) support=1 ;; esac
+    case "$number" in 13|14|15|16|17) support=1 ;; esac
     flatten h2c "$brim" "$PROFILE_DIR/h2c_plate_$number" "$support"
     flatten h2s-proxy "$brim" "$PROFILE_DIR/h2s_plate_$number" "$support"
 

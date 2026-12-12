@@ -145,14 +145,14 @@
     {
       "part": "beam_cleat.stl",
       "file": "stl/beam_cleat.stl",
-      "triangles": 116,
+      "triangles": 308,
       "watertight": true,
       "winding_consistent": true,
-      "volume_mm3": 7348.125,
+      "volume_mm3": 619.152,
       "shells": 1,
       "extents_mm": [
-        60.0,
-        25.0,
+        5.0,
+        28.0,
         5.0
       ],
       "bbox_min_mm": [
@@ -161,8 +161,8 @@
         0.0
       ],
       "bbox_max_mm": [
-        60.0,
-        25.0,
+        5.0,
+        28.0,
         5.0
       ],
       "fits_envelope": true,
@@ -171,15 +171,15 @@
     {
       "part": "beam_l.stl",
       "file": "stl/beam_l.stl",
-      "triangles": 176,
+      "triangles": 232,
       "watertight": true,
       "winding_consistent": true,
-      "volume_mm3": 80457.617,
-      "shells": 1,
+      "volume_mm3": 33699.073,
+      "shells": 4,
       "extents_mm": [
         225.0,
-        25.0,
-        15.0
+        28.0,
+        20.0
       ],
       "bbox_min_mm": [
         -225.0,
@@ -188,8 +188,8 @@
       ],
       "bbox_max_mm": [
         0.0,
-        25.0,
-        15.0
+        28.0,
+        20.0
       ],
       "fits_envelope": true,
       "problems": []
@@ -197,15 +197,15 @@
     {
       "part": "beam_r.stl",
       "file": "stl/beam_r.stl",
-      "triangles": 176,
+      "triangles": 232,
       "watertight": true,
       "winding_consistent": true,
-      "volume_mm3": 80457.617,
-      "shells": 1,
+      "volume_mm3": 33699.073,
+      "shells": 4,
       "extents_mm": [
         225.0,
-        25.0,
-        15.0
+        28.0,
+        20.0
       ],
       "bbox_min_mm": [
         0.0,
@@ -214,8 +214,8 @@
       ],
       "bbox_max_mm": [
         225.0,
-        25.0,
-        15.0
+        28.0,
+        20.0
       ],
       "fits_envelope": true,
       "problems": []
@@ -226,7 +226,7 @@
       "triangles": 2548,
       "watertight": true,
       "winding_consistent": true,
-      "volume_mm3": 151018.661,
+      "volume_mm3": 151018.7,
       "shells": 1,
       "extents_mm": [
         48.5,
@@ -252,7 +252,7 @@
       "triangles": 2548,
       "watertight": true,
       "winding_consistent": true,
-      "volume_mm3": 151018.661,
+      "volume_mm3": 151018.7,
       "shells": 1,
       "extents_mm": [
         48.5,
@@ -278,11 +278,11 @@
       "triangles": 3374,
       "watertight": true,
       "winding_consistent": true,
-      "volume_mm3": 80824.285,
+      "volume_mm3": 78184.205,
       "shells": 1,
       "extents_mm": [
         175.0,
-        60.0,
+        58.0,
         8.0
       ],
       "bbox_min_mm": [
@@ -292,7 +292,7 @@
       ],
       "bbox_max_mm": [
         175.0,
-        172.0,
+        170.0,
         8.0
       ],
       "fits_envelope": true,
@@ -330,17 +330,17 @@
       "triangles": 204,
       "watertight": true,
       "winding_consistent": true,
-      "volume_mm3": 723.446,
+      "volume_mm3": 572.246,
       "shells": 1,
       "extents_mm": [
-        30.0,
+        21.4,
         10.0,
-        13.0
+        14.0
       ],
       "bbox_min_mm": [
+        8.6,
         0.0,
-        0.0,
-        223.0
+        222.0
       ],
       "bbox_max_mm": [
         30.0,
@@ -353,7 +353,7 @@
     {
       "part": "corner_cap_print.stl",
       "file": "stl/corner_cap_print.stl",
-      "triangles": 768,
+      "triangles": 784,
       "watertight": true,
       "winding_consistent": true,
       "volume_mm3": 14046.502,
@@ -483,10 +483,10 @@
     {
       "part": "module.stl",
       "file": "stl/module.stl",
-      "triangles": 386,
+      "triangles": 418,
       "watertight": true,
       "winding_consistent": true,
-      "volume_mm3": 241624.137,
+      "volume_mm3": 334624.142,
       "shells": 1,
       "extents_mm": [
         175.0,
@@ -512,17 +512,17 @@
       "triangles": 626,
       "watertight": true,
       "winding_consistent": true,
-      "volume_mm3": 419537.032,
+      "volume_mm3": 419687.032,
       "shells": 1,
       "extents_mm": [
         225.0,
         300.0,
-        59.0
+        64.0
       ],
       "bbox_min_mm": [
         -225.0,
         -110.0,
-        218.0
+        213.0
       ],
       "bbox_max_mm": [
         0.0,
@@ -538,17 +538,17 @@
       "triangles": 642,
       "watertight": true,
       "winding_consistent": true,
-      "volume_mm3": 418961.032,
+      "volume_mm3": 419111.032,
       "shells": 1,
       "extents_mm": [
         225.0,
         300.0,
-        59.0
+        64.0
       ],
       "bbox_min_mm": [
         0.0,
         -110.0,
-        218.0
+        213.0
       ],
       "bbox_max_mm": [
         225.0,
@@ -587,15 +587,15 @@
     {
       "part": "post.stl",
       "file": "stl/post.stl",
-      "triangles": 116,
+      "triangles": 136,
       "watertight": true,
       "winding_consistent": true,
-      "volume_mm3": 13882.309,
+      "volume_mm3": 12234.859,
       "shells": 1,
       "extents_mm": [
         12.0,
         12.0,
-        216.0
+        213.0
       ],
       "bbox_min_mm": [
         -4.0,
@@ -605,7 +605,7 @@
       "bbox_max_mm": [
         8.0,
         6.0,
-        216.0
+        213.0
       ],
       "fits_envelope": true,
       "problems": []
