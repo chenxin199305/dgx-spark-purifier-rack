@@ -41,6 +41,7 @@ GROUPS = {
     "module_l": "module_at(-1);",
     "host": "for (sx = [-1, 1], x = host_x) translate([sx*x - host_w/2, mod_y0, host_z0 + 0.04]) cube([host_w, host_d, host_h]);",
     "host_lift5": "for (sx = [-1, 1], x = host_x) translate([sx*x - host_w/2, mod_y0, host_z0 + 5.04]) cube([host_w, host_d, host_h]);",
+    "host_lift6": "for (sx = [-1, 1], x = host_x) translate([sx*x - host_w/2, mod_y0, host_z0 + 6.04]) cube([host_w, host_d, host_h]);",
     "host_lift20": "for (sx = [-1, 1], x = host_x) translate([sx*x - host_w/2, mod_y0, host_z0 + 20.04]) cube([host_w, host_d, host_h]);",
     "host_lift155": "for (sx = [-1, 1], x = host_x) translate([sx*x - host_w/2, mod_y0, host_z0 + 155.04]) cube([host_w, host_d, host_h]);",
     "host_pull10": "for (sx = [-1, 1], x = host_x) translate([sx*x - host_w/2, mod_y0 + 10, host_z0 + 0.04]) cube([host_w, host_d, host_h]);",
@@ -136,6 +137,7 @@ CASES: List[Tuple] = [
     ("tp", "caddy"),
     ("tp", "adapter"),
     ("tp", "cable_net"),
+    ("tp", "lip"),
     ("adapter", "lip"),
     ("strap", "platform"),
     ("platform_splice", "beam"),
@@ -170,6 +172,8 @@ CASES: List[Tuple] = [
     ("corner_cap", "purifier_skin", 20.0, 60.0),  # barb 0.3 preload only
     ("cap_lip", "base", 40.0, 130.0),
     ("cap_lip", "module", 0.0, 5.0),
+    ("cap_lip", "post"),
+    ("cap_lip", "caddy"),
     ("corner_cap", "foot"),
     ("corner_cap", "caddy"),
     ("corner_cap", "duct"),
@@ -179,6 +183,9 @@ CASES: List[Tuple] = [
     # host service: 5 mm free lift under both caps (fails before the edges are
     # relieved), 20 mm with the caps off under the platform, full 155 mm out
     ("host_lift5", "cap", 0.0, 900.0),   # 0.04 model float contact, no jam
+    ("host_lift6", "cap", 0.0, 19500.0),  # 5 mm touches; service lift >= 6 mm
+    ("host_lift6", "duct_cap"),
+    ("host_lift6", "duct"),
     ("host_lift5", "duct_cap"),
     ("host_lift5", "duct"),
     ("host_lift20", "platform"),

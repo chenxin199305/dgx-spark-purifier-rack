@@ -430,8 +430,8 @@ crs_y1           = crs_y0 + crs_d;     // 195, 5 past the rear edge
 tp_w             = 158;
 tp_d             = 101;
 tp_h             = 25;
-tp_y1            = -29;                 // 24 mm plug gap to the CRS front
-tp_y0            = tp_y1 - tp_d;        // -130, 20 in front of the platform
+tp_y1            = -54;                 // 49 mm plug gap to the CRS front
+tp_y0            = tp_y1 - tp_d;        // -155, 45 in front of the platform
 adapter_h        = 28;
 mass_host        = 1.2;
 mass_psu         = 0.542;
@@ -615,9 +615,11 @@ module validate() {
     assert(platform_z1 + lip_h <= 286, "lip below the 286 total height");
     assert(crs_w <= platform_w - 7, "CRS804 443 wide, 3.5 per side");
     assert(crs_y1 <= platform_y1 + 5, "CRS804 rear ports overhang the rear edge by 5");
-    assert(tp_y1 <= crs_y0 - 24, "24 mm plug gap between the switches");
-    assert(tp_y0 == platform_y0 - 20, "TP-Link front overhangs 20");
+    assert(tp_y1 <= crs_y0 - 45, ">= 45 mm plug gap between the switches (49)");
+    assert(tp_y0 == platform_y0 - 45, "TP-Link front overhangs 45");
     assert(tp_w/2 + 7 <= lip_x_in, "7 mm lip clearance each side of the TP-Link");
+    assert(tp_w/2 + 100 <= ear_x - ear_w/2, "TP-Link clear of the hang ears");
+    assert(tp_w/2 < abs(adapter_x[0]) - adapter_pocket_w/2, "TP-Link clear of the adapter pockets");
     assert(lip_x_in + lip_t <= platform_half_w, "lip inside the half");
     for (x = adapter_x)
         assert(abs(x) + adapter_w/2 <= lip_x_in + 70, "adapter behind the lip run");

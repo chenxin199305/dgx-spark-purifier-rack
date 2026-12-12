@@ -931,7 +931,7 @@ module strap(x0, x1, y, top_z) {
 module straps() {
     strap(-crs_w/2 - 2, crs_w/2 + 2, 30, platform_z1 + crs_h + 1);
     strap(-crs_w/2 - 2, crs_w/2 + 2, 140, platform_z1 + crs_h + 1);
-    strap(-platform_half_w + 2.5, platform_half_w - 2.5, -80, platform_z1 + tp_h + 1);
+    strap(-platform_half_w + 2.5, platform_half_w - 2.5, -100, platform_z1 + tp_h + 1);
     for (x = adapter_x)
         strap(x - adapter_w/2 - 2, x + adapter_w/2 + 2,
               adapter_pocket_y0 + (adapter_d - adapter_tie_d)/2,
