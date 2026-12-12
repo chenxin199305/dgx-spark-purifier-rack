@@ -87,7 +87,17 @@
 
 共 57 件、19 盘，盘号与 `print/3mf/manifest.json` 一一对应。
 
-打印设置：0.2 mm、4 墙、5 顶/4 底、25% Gyroid、Textured PEI；底座/模组/风道/竖仓/平台/平台五金/角帽盘 5 mm outer brim；平台两半已在 3MF 里翻 180°（顶面朝床、孔口朝下，唇/挂耳朝下脱空），无支撑；首层只有挂耳顶部 10×5 小面 + 5 mm brim，板面整层悬空；`platform_l` 是镜像件，左立柱打印后转 180° 装（底脚朝外）。**盘 18（角帽）必须加 5 mm outer brim**：帽顶朝下只剩导入斜角切出的两条细线着床；打印件在释放翼下自带 2 mm 托台。**竖仓盘（13/14）在 3MF 里开 tree support**：竖仓平放、钩脚着床，底板在 6 mm 架空层上桥接，整层只有两个小钩脚锚定。其余盘无支撑。3MF 是 H2C 配置，**正式打印在 GUI 用 H2C 重切**（CLI 多喷嘴 bug）；19 盘以 [print/README.md](print/README.md) 与 `print/3mf/manifest.json` 为准。
+| 盘（有支撑） | H2S 0.4 代理时间 | 耗材 g |
+|---:|---:|---:|
+| 13 | 13:54:43 | 479.47 |
+| 14 | 13:55:27 | 479.35 |
+| 15 | 26:16:17 | 469.51 |
+| 16 | 26:14:48 | 469.27 |
+| **19 盘合计** | **152:13:53** | **4139.97** |
+
+H2S 0.4 单喷嘴代理估算，H2C 实际不同，以 GUI 重切为准；逐盘明细见 [print/slice-report.md](print/slice-report.md)。
+
+打印设置：0.2 mm、4 墙、5 顶/4 底、25% Gyroid、Textured PEI；底座/模组/风道/竖仓/平台/平台五金/角帽盘 5 mm outer brim；平台两半已在 3MF 里翻 180°（顶面朝床、孔口朝下，唇/挂耳朝下脱空），盘 15/16 开树状支撑（tree auto，仅 build-plate + critical regions）；首层件身只有挂耳顶部 10×5 小面 + 5 mm brim，35.2 mm 高的板面由支撑托住；`platform_l` 是镜像件，左立柱打印后转 180° 装（底脚朝外）。**盘 18（角帽）必须加 5 mm outer brim**：帽顶朝下只剩导入斜角切出的两条细线着床；打印件在释放翼下自带 2 mm 托台。**盘 13/14/15/16 四盘在 3MF 里开 tree support（仅 build-plate + critical regions）**：竖仓平放、钩脚着床，底板在 6 mm 架空层上桥接；平台两半翻面、板面整层由支撑托住。其余盘无支撑。3MF 是 H2C 配置，**正式打印在 GUI 用 H2C 重切**（CLI 多喷嘴 bug）；19 盘以 [print/README.md](print/README.md) 与 `print/3mf/manifest.json` 为准。
 
 ## BOM
 

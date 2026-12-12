@@ -74,10 +74,10 @@
 | 7–8 | 后段盖，各 1 |
 | 9–10 | 送风柱 duct_0 / duct_1，各 1 |
 | 11–12 | 柱顶盖 duct_cap_0 / duct_cap_1，各 1 |
-| 13 | 电源竖仓 caddy_l ×3 |
-| 14 | 电源竖仓 caddy_r ×3 |
-| 15 | 平台左半 platform_l |
-| 16 | 平台右半 platform_r |
+| 13 | 电源竖仓 caddy_l ×3（tree 支撑，仅 build-plate） |
+| 14 | 电源竖仓 caddy_r ×3（tree 支撑，仅 build-plate） |
+| 15 | 平台左半 platform_l（3MF 翻 180°，tree 支撑仅 build-plate） |
+| 16 | 平台右半 platform_r（3MF 翻 180°，tree 支撑仅 build-plate） |
 | 17 | 平台五金：beam_l ×2 + beam_r ×2 + beam_cleat ×2 + post ×4 + clip ×2 + thumb_nut ×3 + platform_splice ×1 |
 | 18 | 角帽 ×8 + 脚 ×4 + 拼接键 ×8 |
 | 19 | 量规（单盘；右缘 2 mm 校核线） |
@@ -87,6 +87,7 @@
 ## 5. 限制
 
 - 19 盘按 325×320 单喷嘴可用区、边距 ≥2 摆放；平台半 225×300 已接近 310 的 Y 上限，GUI 重切若提示越界，整盘左移 3–5 mm。盘 17 的梁/柱/螺母按 2/2/3 计，越界时整盘内移、把螺母散到盘 19 左缘。
+- 盘 13/14/15/16 四盘开 tree(auto) 支撑，仅 build-plate + critical regions；其余盘无支撑。盘 13/14 约 13:55 / 479 g、盘 15/16 约 26:16 / 470 g，19 盘合计 152:13:53 / 4139.97 g（H2S 0.4 代理）；平台两半先打一半观察板面与支撑。
 - 盘 17 柱 216 高、底仅 12×12，必须保留 5 mm brim；盘 18 下缘 1.0 mm、盘 19 右缘 2 mm 均贴 2 mm 校核线，越界时整盘向内移 3–5 mm，不要单独移动零件。
 - 正式切片必须在 GUI 用 H2C；CLI 多喷嘴报 `No valid nozzle found`，用 `--engine h2s` 只能做代理估算。
 - 本表基于 2026-12-12 v10 平台版 CAD（M8 tip）；改 `params.scad` 后须重跑 build/validate/make_3mf。整机最高 287（束带），两侧各悬 50，靠墙摆放两侧留 ≥50、后面留 287。分盘以 `print/3mf/manifest.json` 为准。
