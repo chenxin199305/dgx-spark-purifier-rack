@@ -51,7 +51,8 @@ base_tab_slot_y  = [18, 95];            // caddy-local y centres
 // -------------------------------------------------- duct feed / seal ---------
 // Continuous seal wall under the plate rim (the whole 216 pad window is inside
 // it): 6 thick x 12 high at 166 ... 172, with a 5.4 x 3 foam groove in the
-// underside.  5 x 5 foam, four segments, pressed to 3.  The wall breaks at the
+// underside.  5 x 5 foam in 16 pieces (4 corner L, 8 middle runs, 4 seam
+// strips), pressed to 3.  The wall breaks at the
 // 12 edge cable passes; loose foam pieces refill those gaps after cabling.
 // At the four x0/y0 print seams each joint gets a 10 mm half-width lap step so
 // the seam is not a straight leak and each foam piece butts into solid wall.
@@ -128,7 +129,8 @@ cap_clamp_d      = 8;                           // inward over the plate top
 cap_clamp_y      = -28;                         // both lips: clear of the tie ear (>=145)
 cap_clamp_z0     = base_top_z - cap_preload;    // 19.7, pressed onto the plate top
 cap_clamp_z1     = 23.5;
-cap_clamp_lead   = 2;                           // 2 x 45 lead-in, lower inner edge
+cap_clamp_lead   = 2;                           // 2 x 45 lead-in at the plate edge end
+cap_clamp_edge   = base_q - cap_origin;         // -2, plate edge under the lip
 cap_clamp_riser_z0 = 7;                         // riser root, above the AC cable
 cap_clamp_notch_d  = 3.2;                       // corner-cap lip relief in the tray
 cap_lift_w       = 12;
@@ -296,7 +298,7 @@ rib_z            = 6;                   // duct cap underside web height
 // Posts sit on the deck at x 167..175 (flush to the module face and the deck
 // edge) and y -30 / 100, clear of the corner caps (their side walls start at
 // |y| 116) and of the caddies (x <= 157.5).
-post_w           = 8;
+post_w           = 7.6;                 // 8 was flush; 0.2 gap lets the pocket shift
 post_h           = 216;
 post_z0          = base_top_z;          // 20
 post_x           = 171;                 // 167..175
@@ -309,17 +311,22 @@ post_screw_cb_d  = 7.6;
 post_screw_cb_h  = 3.0;   // head sits 1 mm proud under the deck
 post_chamfer     = 1.0;
 
-beam_w           = 25;
-beam_h           = 15;
+beam_w           = 28;
+beam_h           = 20;
 beam_len         = 450;
 beam_y           = post_y;
-beam_z0          = post_z0 + post_h - beam_h;   // 221
+beam_z0          = post_z0 + post_h - beam_h;   // 216
 beam_z1          = post_z0 + post_h;            // 236
 beam_half_len    = beam_len / 2;                // 225
-beam_post_slot   = post_w + 0.4;                // 8.4 square through slot
-beam_cleat_l     = 60;
-beam_cleat_w     = 25;
+beam_post_slot   = post_w + 0.4;                // 8.0 square through slot
+beam_post_slot_x = post_x + 0.1;                // pocket 0.1 outward: web >= 2.5
+beam_host_slot_w = 52;                          // host pass-through, full height
+beam_host_slot_x = [28.5, 83.5, 138.5];         // module slot centres
+beam_cleat_l     = 5;                           // centre seam strap under the web
+beam_cleat_w     = beam_w;
 beam_cleat_t     = 5;
+beam_cleat_screw_d = 2.5;
+beam_cleat_screw_dy = 8;
 beam_notch_w     = 12;                  // front hang-ear notch
 beam_notch_d     = 10;
 beam_slot_w      = 14;                  // rear toe pass notch
@@ -380,23 +387,23 @@ tie_slot_y       = [-100, -80, 30, 140, 180];
 // travel, through a 7 deep x 3 high relief in the post top.
 clip_w           = 30;                  // web wider than the leg reliefs
 clip_t           = 3;
-clip_y0          = beam_y[1] + beam_w/2; // 112.5, web face on the beam rear
-clip_z0          = 223;
-clip_web_t       = 6;                   // 223..229, under the toe
+clip_y0          = beam_y[1] + beam_w/2; // 114, web face on the beam rear
+clip_z0          = 218;
+clip_web_t       = 6;                   // 218..224, under the toe
 clip_z1          = 236;
 clip_nose_z0     = 233;
 clip_nose_z1     = 236;
 clip_nose_l      = 8;
 clip_nose_w      = 9.6;
 clip_slide       = 10;
-clip_slot_y0     = 122.5;               // J tab stem front at lock
-clip_screw_z     = 226;
+clip_slot_y0     = 124;                 // J tab stem front at lock
+clip_screw_z     = 221;                 // in the web, below the 1.2 rib
 clip_screw_d     = 4.5;
 clip_pilot_d     = 3.2;
 // downward J tab on the platform, two legs straddling the nose
 tab_w            = 13;                  // wider than the leg gap, catches the nose
-tab_y0           = 114.5;               // toe tip, locked
-tab_y1           = 122.5;               // stem front
+tab_y0           = 116;                 // toe tip, locked (beam 28: clip_y0 114)
+tab_y1           = 124;                 // stem front
 tab_stem_t       = 3;
 tab_toe_t        = 3;
 tab_z0           = 229;
@@ -405,16 +412,16 @@ tab_gap          = clip_nose_w + 0.8;   // 10.4 between the leg inner faces
 tab_notch        = 1.6;                 // centre notch around the 1.2 clip rib
 tab_prong_w      = (tab_w - tab_notch)/2;  // 4.7 toe prongs
 leg_w            = 8;
-post_relief_y0   = 97;                  // 7 deep toe relief, post top
-post_relief_y1   = 104;
-post_relief_z0   = 229;
-post_relief_z1   = 232;
+post_relief_y0   = -3.5;                // local: 7 deep toe relief, symmetric
+post_relief_y1   = 3.5;
+post_relief_z0   = 209;                  // local z 209...212 = world 229...232
+post_relief_z1   = 212;
 ear_x            = 200;
 ear_w            = 10;
 ear_y0           = -38;                 // locked stem, local platform y
 ear_stem_t       = 3;
 ear_hook_l       = 8;
-ear_hook_drop    = 18;
+ear_hook_drop    = 23;                 // reaches 3 below the 20 high beam
 ear_grab_d       = 10;
 ear_grab_h       = 35;                  // grab top 277, 5 above the lip top
 ear_notch_d      = 5;                   // finger notch in the grab rear edge
@@ -589,8 +596,8 @@ module validate() {
     assert(base_slot_area >= 8000, "plenum feed area");
     assert(len(post_xy) == 4, "four posts");
     for (p = post_xy) {
-        assert(abs(p[0]) - post_w/2 == mod_w, "post flush to the module outer face");
-        assert(abs(p[0]) + post_w/2 == base_q, "post flush to the deck edge");
+        assert(abs(p[0]) - post_w/2 - mod_w <= 0.5, "post at the module outer face");
+        assert(abs(p[0]) + post_w/2 + 0.5 >= base_q, "post at the deck edge");
         assert(abs(p[0]) + post_foot_w/2 <= platform_half_w, "post foot inside the platform");
         assert(abs(p[1]) + post_w/2 <= 177 - cap_w, "post clear of the corner cap wall");
         assert(abs(p[0]) - post_w/2 >= abs(caddy_x[5]) + caddy_w/2, "post outboard of the caddies");
@@ -599,9 +606,21 @@ module validate() {
     assert(abs(caddy_x[5]) + caddy_w/2 < post_x - post_w/2, "caddy clear of the post");
     assert(post_z0 == base_top_z && post_h == 216, "post 216 from the deck");
     assert(beam_z1 == post_z0 + post_h && beam_z1 == platform_z0, "beam tops at the platform underside");
-    assert(beam_z1 - beam_z0 == beam_h, "beam 15 high");
+    assert(len(beam_host_slot_x) == 3, "three host slots per half");
+    for (x = beam_host_slot_x) {
+        assert(x - beam_host_slot_w/2 >= 0, "host slot inside the half");
+        assert(x + beam_host_slot_w/2 <= ear_x - beam_notch_w/2 - 1, "host slot clear of the ear notch");
+    }
+    assert(beam_host_slot_x[2] + beam_host_slot_w/2 == 164.5, "outer slot edge 164.5");
+    assert(beam_post_slot_x - beam_post_slot/2 - (beam_host_slot_x[2] + beam_host_slot_w/2) >= 2.5,
+           "thinnest web >= 2.5");
+    assert(beam_cleat_l/2 <= beam_host_slot_x[0] - beam_host_slot_w/2, "cleat fits the centre web");
+    assert(host_x[0] - host_w/2 - (beam_host_slot_x[0] - beam_host_slot_w/2) >= 0.25,
+           "host clears the slot edge");
+    assert(beam_cleat_screw_dy + beam_cleat_screw_d/2 <= beam_cleat_w/2 - 1, "cleat screws on the strap");
+    assert(beam_z1 - beam_z0 == beam_h, "beam 20 high");
     assert(beam_len == platform_w && len(beam_y) == 2, "two 450 beams");
-    assert(beam_w == 25 && beam_h == 15, "beam 25 x 15");
+    assert(beam_w == 28 && beam_h == 20, "beam 28 x 20");
     assert(beam_half_len <= h2c_bed_x - 2*print_margin, "beam half fits the bed");
     assert(platform_d <= h2c_bed_y - 2*print_margin, "platform half depth fits the bed");
     assert(platform_half_w <= h2c_bed_x - 2*print_margin, "platform half width fits the bed");
@@ -611,6 +630,7 @@ module validate() {
     assert(platform_y0 == platform_field_y0 - 70, "70 front equipment nose");
     assert(platform_z0 == 236 && platform_z1 == 242, "platform z 236..242");
     assert(platform_z1 + crs_h == 286, "CRS804 top at the 286 total height");
+    assert(platform_z1 + crs_h + 1 == 287, "strap top 287 is the total height");
     assert(platform_z1 + tp_h <= 286, "TP-Link below the 286 total height");
     assert(platform_z1 + lip_h <= 286, "lip below the 286 total height");
     assert(crs_w <= platform_w - 7, "CRS804 443 wide, 3.5 per side");
@@ -680,12 +700,13 @@ module validate() {
     assert(tab_w >= clip_nose_w + 0.2 && tab_w >= tab_gap + 0.4, "toe catches the nose and the legs");
     assert(2*tab_prong_w + tab_notch == tab_w && tab_notch >= 1.2, "toe notch for the web column");
     assert(post_relief_y1 - post_relief_y0 == 7 && post_relief_z1 - post_relief_z0 == 3, "post toe relief 7 x 3");
-    assert(post_relief_y0 >= post_y[1] - post_w/2 && post_relief_y1 <= post_y[1] + post_w/2, "relief inside the post");
-    assert(post_relief_z0 == tab_z0 && post_relief_z1 >= tab_z0 + 3, "relief clears the toe");
+    assert(post_relief_y0 >= -post_w/2 && post_relief_y1 <= post_w/2, "relief inside the post");
+    assert(post_relief_y1 == -post_relief_y0, "relief symmetric for the 180 deg left post");
+    assert(post_relief_z0 + post_z0 == tab_z0 && post_relief_z1 == post_relief_z0 + 3, "relief clears the toe");
     assert(post_y[1] + post_w/2 <= tab_y0 - clip_slide, "toe clears the post at 10 mm forward");
     assert(clip_y0 == beam_y[1] + beam_w/2, "clip web on the beam rear face");
     assert(clip_z0 == beam_z0 + 2, "clip web on the beam");
-    assert(beam_slot_z0 == beam_z1 - 7 && beam_slot_z0 - beam_z0 == 8, "beam notch leaves 8 mm");
+    assert(beam_slot_z0 == beam_z1 - 7 && beam_slot_z0 - beam_z0 == 13, "beam notch leaves 13 mm");
     assert(beam_notch_w >= ear_w + 2 && beam_slot_w >= tab_w + 1, "notch clearance");
     assert(platform_splice_y - platform_splice_l/2 > 0 && platform_splice_y + platform_splice_l/2 < 80, "splice between the beams");
     assert(platform_splice_w <= beam_w + 15, "splice no wider than the beam");
@@ -720,6 +741,8 @@ module validate() {
     assert(cap_clamp_z0 > cap_top_z && cap_clamp_z0 - cap_top_z >= 7,
            "lip above the cap top, clear of the wall lead-in");
     assert(cap_clamp_lead == 2 && cap_clamp_lead < cap_clamp_d, "2 x 45 lower lead-in");
+    assert(cap_clamp_edge == -2 && cap_clamp_edge - cap_clamp_lead > -cap_clamp_d,
+           "lead-in at the plate edge end, flat contact stays inboard");
     assert(cap_clamp_riser_z0 < cap_flange_z1 && cap_clamp_riser_z0 >= cap_flange_z0,
            "riser fused into the wall / flange");
     assert(cap_clamp_y - cap_clamp_w/2 >= -cap_w && cap_clamp_y + cap_clamp_w/2 <= -20,
@@ -764,7 +787,7 @@ module report() {
     echo(str("CHECK|slot_vs_window_pct|", 100*seal_slot_area/seal_window_area));
     echo(str("CHECK|seal_grille_inside_pct|", "100"));
     echo(str("CHECK|stack_top|", stack_top));
-    echo(str("CHECK|platform_total_h|", platform_z1 + crs_h));
+    echo(str("CHECK|platform_total_h|", platform_z1 + crs_h + 1));
     echo(str("CHECK|platform_overhang_x|", (platform_w - base_w)/2));
     echo(str("CHECK|platform_front_nose|", platform_field_y0 - platform_y0));
     echo(str("CHECK|plug_gap|", crs_y0 - tp_y1));

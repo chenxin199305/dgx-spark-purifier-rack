@@ -28,14 +28,16 @@ GROUPS = {
     "psu_lift110": "for (x = caddy_x) translate([x - caddy_w/2 + caddy_wall + (caddy_slot_w - psu_t)/2, caddy_y0 + caddy_end_wall + (caddy_slot_d - psu_w)/2, caddy_z0 + caddy_floor_t + 2*eps + 110]) cube([psu_t, psu_w, psu_h]);",
     "platform": "platform_all();",
     "platform_shift": "translate([0, -clip_slide, 0]) platform_all();",
+    "platform_shift11": "translate([0, -clip_slide - 1, 0]) platform_all();",
     "platform_splice": "platform_splice();",
     "post": "posts();",
     "beam": "union() { beam_at(beam_y[0]); beam_at(beam_y[1]); }",
+    "beam_cleat": "beam_cleats();",
     "clip": "clips();",
     "crs": ("translate([-crs_w/2, crs_y0, platform_z1]) cube([crs_w, crs_d, crs_h]);"),
     "tp": "translate([-tp_w/2, tp_y0, platform_z1]) cube([tp_w, tp_d, tp_h]);",
     "adapter": ("for (x = adapter_x) translate([x - adapter_w/2, adapter_pocket_y0,"
-                " platform_z1]) cube([adapter_w, adapter_d, adapter_h]);"),
+                " platform_z1 - adapter_pocket_t]) cube([adapter_w, adapter_d, adapter_h]);"),
     "strap": "straps();",
     "lip": "for (side = [-1, 1]) scale([side, 1, 1]) translate([lip_x_in, platform_y0, platform_z1]) cube([platform_half_w - lip_x_in, lip_t, lip_h]);",
     "module_l": "module_at(-1);",
@@ -105,6 +107,7 @@ CASES: List[Tuple] = [
     ("platform", "beam", 0.0, 120.0),   # 2 x 0.5 ear preload
     ("platform_shift", "clip"),
     ("platform_shift", "post"),
+    ("platform_shift11", "post"),
     ("platform_shift", "beam"),
     ("platform", "post"),
     ("platform", "clip"),
@@ -182,8 +185,8 @@ CASES: List[Tuple] = [
 
     # host service: 5 mm free lift under both caps (fails before the edges are
     # relieved), 20 mm with the caps off under the platform, full 155 mm out
-    ("host_lift5", "cap", 0.0, 900.0),   # 0.04 model float contact, no jam
-    ("host_lift6", "cap", 0.0, 19500.0),  # 5 mm touches; service lift >= 6 mm
+    ("host_lift5", "cap", 0.0, 750.0),   # 0.04 model float contact, no jam
+    ("host_lift6", "cap", 0.0, 18700.0),  # 5 mm touches; service lift >= 6 mm
     ("host_lift6", "duct_cap"),
     ("host_lift6", "duct"),
     ("host_lift5", "duct_cap"),
@@ -193,8 +196,17 @@ CASES: List[Tuple] = [
     ("host_lift155", "duct"),
     ("host_lift155", "caddy"),
     ("host_lift155", "base"),
+    ("host_lift155", "beam"),
+    ("host_lift155", "beam_cleat"),
+    ("host_lift155", "cap", 0.0, 150000.0),   # caps removed; pass-through volume
+    ("host_lift155", "duct_cap"),
+    ("host_lift155", "platform", 265000.0, 280000.0),  # platform removed; pass-through volume
+    ("psu_lift110", "beam"),
+    ("psu_lift110", "beam_cleat"),
+    ("strap", "adapter"),
+    ("cable_ac", "psu_drop", 0.0, 60.0),
     # 10 mm rear pull is stopped by the six 3.1 thick tie ears (documented)
-    ("host_pull10", "module", 0.0, 12000.0),
+    ("host_pull10", "module", 0.0, 9100.0),
     ("host_pull10", "cap"),
 ]
 

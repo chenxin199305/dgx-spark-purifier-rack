@@ -21,6 +21,8 @@ from typing import List, Optional, Tuple
 REPO_ROOT = Path(__file__).resolve().parent.parent
 REQUIREMENTS = REPO_ROOT / "scripts" / "requirements.txt"
 VENV_DIR = REPO_ROOT / ".venv"
+# Host pass-through slots split these into four watertight shells.
+EXPECTED_SHELLS = {"beam_l.stl": 4, "beam_r.stl": 4}
 
 
 def ensure_trimesh(no_bootstrap: bool):
@@ -151,6 +153,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         winding = bool(mesh.is_winding_consistent)
         volume = float(mesh.volume)
         shells = len([body for body in mesh.split(only_watertight=False) if len(body.faces)])
+        expected_shells = EXPECTED_SHELLS.get(path.name, 1)
         extents = [float(value) for value in mesh.extents]
         bounds = [[float(value) for value in mesh.bounds[0]], [float(value) for value in mesh.bounds[1]]]
         fit = all(extents[index] <= limits[index] + 1e-6 for index in range(3))
@@ -162,8 +165,8 @@ def main(argv: Optional[List[str]] = None) -> int:
             problems.append("inconsistent winding")
         if volume <= 1e-3:
             problems.append("non-positive volume")
-        if shells != 1:
-            problems.append("%d shells" % shells)
+        if shells != expected_shells:
+            problems.append("%d shells (expected %d)" % (shells, expected_shells))
         if not fit:
             over = [
                 "%s %.1f > %.1f" % (axis, extents[i], limits[i])

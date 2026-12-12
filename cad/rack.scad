@@ -239,7 +239,7 @@ module base_quad_print(k = 0) {
 
 // ================================================================ CORNER CAP =
 // Press-on cap for one purifier corner.  The L body hangs 2 mm off the
-// purifier side; each wall carries one 2 x 10 x 20 tongue in that gap and its
+// purifier side; each wall carries one 2.2 x 10 x 20 tongue in that gap and its
 // 3 high x 66.6 deg barb (1.3 deep) snaps under the top plate lower skin (-18).
 // wing on the outside pulls the tongue out for release.
 // Local origin = body inner face, corner at (0, 0).
@@ -310,9 +310,9 @@ module cap_clamp_add(y = cap_clamp_y) {
             cube([cap_clamp_d, cap_clamp_w, cap_clamp_z1 - cap_clamp_z0]);
         translate([0, y + cap_clamp_w/2 + 0.1, 0])
             rotate([90, 0, 0]) linear_extrude(cap_clamp_w + 0.2)
-                polygon([[-cap_clamp_d, cap_clamp_z0 - 0.1],
-                         [-cap_clamp_d + cap_clamp_lead, cap_clamp_z0 - 0.1],
-                         [-cap_clamp_d, cap_clamp_z0 + cap_clamp_lead]]);
+                polygon([[cap_clamp_edge, cap_clamp_z0 - 0.1],
+                         [cap_clamp_edge - cap_clamp_lead, cap_clamp_z0 - 0.1],
+                         [cap_clamp_edge, cap_clamp_z0 + cap_clamp_lead]]);
     }
 }
 
@@ -346,10 +346,12 @@ module corner_cap() {
             rotate([0, 0, 90]) mirror([0, 1, 0]) cap_wall_add();
         }
         // cable clearance under the base front/rear ports, aligned with the
-        // 16 x 12 edge ports.  Applied after the tongues so the bridge and the
-        // upper finger are trimmed too; the barb (below z -3) stays full width.
-        // Both edges are cut so the caps stay interchangeable under 180 deg;
-        // 1 mm of wall bridge stays at the top (cut stops at z 11).
+        // 16 x 12 edge ports.  The cut spans 34...50 from the corner while the
+        // tongue occupies 51...61: the 1 mm gap keeps them from intersecting.
+        // Applied after the tongues so the bridge and the upper finger are
+        // trimmed too; the barb (below z -3) stays full width.  Both edges are
+        // cut so the caps stay interchangeable under 180 deg; 1 mm of wall
+        // bridge stays at the top (cut stops at z 11).
         translate([-cap_cable_cut_x0 - cap_cable_cut_w, -9, -3])
             cube([cap_cable_cut_w, 12, cap_flange_z1 - 1 + 3]);
         translate([-9, -cap_cable_cut_x0 - cap_cable_cut_w, -3])
@@ -420,9 +422,9 @@ module platform_screws() {
         for (sx = [-1, 1])
             translate([sx*post_x, clip_y0 + clip_t, clip_screw_z])
                 rotate([90, 0, 0]) cylinder(d = 4, h = 3 + 8, $fn = 12);
-        for (y = beam_y, sx = [-1, 1])
-            translate([sx*platform_screw_x, y, beam_z0 - beam_cleat_t - 2])
-                cylinder(d = 4, h = beam_cleat_t + 2, $fn = 12);
+        for (y = beam_y, sy = [-1, 1])
+            translate([0, y + sy*beam_cleat_screw_dy, beam_z0 - beam_cleat_t - 2])
+                cylinder(d = 3, h = beam_cleat_t + 2, $fn = 12);
     }
 }
 
@@ -722,7 +724,8 @@ module post(side = 1) {
             }
         }
         translate([0, 0, -1]) cylinder(d = post_pilot_d, h = post_foot_h + 11, $fn = 14);
-        // toe relief in the top, 7 deep x 3 high
+        // toe relief through the top: local y -3.5...3.5, z 209...212 (world
+        // 229...232), symmetric so the left post works rotated 180 deg
         translate([-post_w/2 - 1, post_relief_y0, post_relief_z0])
             cube([post_w + 2, post_relief_y1 - post_relief_y0,
                   post_relief_z1 - post_relief_z0]);
@@ -738,9 +741,22 @@ module beam_half() {
     difference() {
         translate([0, 0, 0]) cube([beam_half_len, beam_w, beam_h]);
         // post pocket, through
-        translate([post_x - beam_post_slot/2, (beam_w - beam_post_slot)/2, -1])
+        translate([beam_post_slot_x - beam_post_slot/2, (beam_w - beam_post_slot)/2, -1])
             cube([beam_post_slot, beam_post_slot, beam_h + 2]);
-        // rear toe pass notch, 7 high so 8 mm of beam stays
+        // host pass-through slots, 52 wide and full height; the front beam
+        // reuses the same half and its caddies (45 wide) sit inside them
+        for (x = beam_host_slot_x) {
+            translate([x - beam_host_slot_w/2, -1, -1])
+                cube([beam_host_slot_w, beam_w + 2, beam_h + 2]);
+            // 2 x 45 mouth lead-in on both slot edges
+            hull() {
+                translate([x - beam_host_slot_w/2 - 2, -1, -0.1])
+                    cube([beam_host_slot_w + 4, beam_w + 2, 0.1]);
+                translate([x - beam_host_slot_w/2, -1, 2])
+                    cube([beam_host_slot_w, beam_w + 2, 0.1]);
+            }
+        }
+        // rear toe pass notch, 7 high so 13 mm of beam stays
         translate([post_x - beam_slot_w/2, beam_w - beam_slot_d,
                    beam_slot_z0 - beam_z0])
             cube([beam_slot_w, beam_slot_d + 1, beam_z1 - beam_slot_z0 + 1]);
@@ -750,8 +766,10 @@ module beam_half() {
         // front hang-ear notch
         translate([ear_x - beam_notch_w/2, -1, -1])
             cube([beam_notch_w, beam_notch_d + 1, beam_h + 2]);
-        // cleat pilot
-        translate([20, beam_w/2, -1]) cylinder(d = clip_pilot_d, h = beam_h + 2, $fn = 12);
+        // cleat pilots, half-holes on the seam edge
+        for (sy = [-beam_cleat_screw_dy, beam_cleat_screw_dy])
+            translate([0, beam_w/2 + sy, -1])
+                cylinder(d = beam_cleat_screw_d, h = beam_h + 2, $fn = 12);
     }
 }
 
@@ -764,9 +782,13 @@ module beam_at(y) {
 module beam_cleat() {
     difference() {
         cube([beam_cleat_l, beam_cleat_w, beam_cleat_t]);
-        for (x = [-platform_screw_x, platform_screw_x])
-            translate([beam_cleat_l/2 + x, beam_cleat_w/2, -1])
-                cylinder(d = platform_cb_d, h = beam_cleat_t + 2, $fn = 12);
+        // two M3, countersunk flush from below (heads stay clear of the hosts)
+        for (sy = [-beam_cleat_screw_dy, beam_cleat_screw_dy])
+            translate([beam_cleat_l/2, beam_cleat_w/2 + sy, -0.05]) {
+                cylinder(d1 = 5.7, d2 = beam_cleat_screw_d, h = 2.05, $fn = 16);
+                translate([0, 0, 2])
+                    cylinder(d = beam_cleat_screw_d, h = beam_cleat_t, $fn = 12);
+            }
     }
 }
 
@@ -931,7 +953,8 @@ module strap(x0, x1, y, top_z) {
 module straps() {
     strap(-crs_w/2 - 2, crs_w/2 + 2, 30, platform_z1 + crs_h + 1);
     strap(-crs_w/2 - 2, crs_w/2 + 2, 140, platform_z1 + crs_h + 1);
-    strap(-platform_half_w + 2.5, platform_half_w - 2.5, -100, platform_z1 + tp_h + 1);
+    strap(-platform_half_w + 2.5, platform_half_w - 2.5, -100,
+          platform_z1 - adapter_pocket_t + adapter_h + 2.6);   // 270.4, clears adapters
     for (x = adapter_x)
         strap(x - adapter_w/2 - 2, x + adapter_w/2 + 2,
               adapter_pocket_y0 + (adapter_d - adapter_tie_d)/2,
@@ -1122,7 +1145,7 @@ function _ac_top() = 3 + 6.2/2;   // AC cable top, z 6.1
 function _cable_ac(x) =
     let(ax = x + (x > 0 ? 3 : -3), ay = -97.5)
     concat(
-        _ln([ax, ay, 22], [ax, ay, 10]),
+        _ln([ax, ay, 20.8], [ax, ay, 10]),
         _arc_yz(ax, ay - 7, 10, 7, 0, -90),
         _ln([ax, ay - 7, 3], [ax, -205, 3])
     );
@@ -1140,6 +1163,7 @@ for (x = cable_notch_x) {
     assert(_in_box(_cable_ac(x)[0], [x - 11, -103, 20], [x + 11, -93, 24]),
            "AC start in the P-clamp pass / plate pass");
     assert(max([for (p = _cable_ac(x)) p[2]]) <= 24, "AC never above the chamber floor");
+    assert(_cable_ac(x)[0][2] + 3.1 <= 24, "AC top below the caddy floor (24)");
     assert(min([for (p = _cable_ac(x)) p[2]]) == 3, "AC runs under the plate at z3");
 }
 
@@ -1443,7 +1467,7 @@ module top_view() {
         translate([-220, 250, 288.5]) linear_extrude(0.8)
             text("platform 450 x 300, 50 overhang/side, equipment layer", size = 6);
         translate([-220, 240, 288.5]) linear_extrude(0.8)
-            text("yellow = 350 deck; height 286; no tray", size = 6);
+            text("yellow = 350 deck; height 287; no tray", size = 6);
         translate([-220, 230, 288.5]) linear_extrude(0.8)
             text("blue host slots / red QSFP / orange uplink + pockets / green ties", size = 6);
     }
