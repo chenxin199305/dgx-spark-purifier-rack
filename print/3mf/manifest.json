@@ -621,7 +621,7 @@
       "number": 17,
       "slug": "platform_hardware",
       "file": "plate_17_platform_hardware.3mf",
-      "sha256": "64cac1ab387f9f437e9877083df67be2bac5c0a2e55988016b331ac5c9dafc2f",
+      "sha256": "882705e63e2c7189c08554dd54172af217568933d18412847a08b2d2a89c866b",
       "brim": "outer",
       "bounds_mm": {
         "min_x": 7.0,

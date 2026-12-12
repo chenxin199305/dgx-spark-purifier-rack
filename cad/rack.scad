@@ -1593,11 +1593,13 @@ module cable_view() {
 }
 
 // folded flow arrow in the vertical plane x = const: duct -> up -> through window
-module fold_arrow(x, y0 = 4) {
-    color([0.0, 0.2, 1.0]) {
+module fold_arrow(x, y0 = 4, dz = 0) {
+    color([0.0, 0.12, 1.0]) {
+        translate([0, 0, dz]) {
         translate([x - 1.6, y0 - 4, 60]) cube([3.2, 8, 84]);
         translate([x + 0.1, y0, 140]) rotate([0, 0, 90]) linear_extrude(1.4)
             arrow2d(60, 9, 20);
+        }
     }
 }
 
@@ -1605,7 +1607,7 @@ module air_iso_view() {
     rack_assembly(true, true, true, false, false, false,
                   platform_alpha = 0.30);
     %host_refs(0.5);
-    for (sx = [-1, 1], x = host_x) fold_arrow(sx*x);
+    for (sx = [-1, 1], x = host_x) fold_arrow(sx*x, dz = 112);
     for (sx = [-1, 1], x = host_x)
         color(c_air_out) translate([sx*x, mod_y0 + 103, 200]) rotate([0, 0, 90])
             linear_extrude(1.4) arrow2d(80, 7, 16);

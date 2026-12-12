@@ -456,7 +456,7 @@ PLATE17_LAYOUT = {
     "post": [(7.0, 158.0, True), (7.0, 176.0, True), (240.0, 7.0, False), (256.0, 7.0, False)],
     "cleat": [(7.0, 196.0, False), (71.0, 196.0, False)],
     "nut": [(240.0, 230.0, False), (261.0, 230.0, False), (282.0, 230.0, False)],
-    "clip": [(240.0, 255.0, False), (265.0, 255.0, False)],
+    "clip": [(240.0, 255.0, False, False), (265.0, 255.0, False, True)],
     "splice": [(240.0, 271.0, False)],
 }
 # Rotate a post on its side: local +Z becomes world +X, local +X becomes world -Z.
@@ -486,7 +486,8 @@ def place_plate_17(path: Path) -> None:
     onto a second plate once the slot and clip changes widen the beams.  This
     packs every beam axis-aligned in four shelves, lays two posts beside them,
     and puts two upright posts plus the small hardware in the right-hand
-    column.
+    column.  The second clip is X-mirrored: its nose must sit at y 116...124
+    like the right clip, which a 180-degree spin would move to 107...115.
     """
     entries, files = read_3mf(path)
     model = files["3D/3dmodel.model"].decode("utf-8")
@@ -522,12 +523,17 @@ def place_plate_17(path: Path) -> None:
         )
         if not pending[role]:
             raise RuntimeError("plate 17: more %s items than layout slots" % role)
-        target_x, target_y, lay_flat = pending[role].pop(0)
+        slot = pending[role].pop(0)
+        target_x, target_y, lay_flat, mirror_x = (list(slot) + [False])[:4]
 
         rotation = POST_LAY_ROTATION if lay_flat else [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]]
         rotation, translation = _compose_outer(
             (rotation, [0.0, 0.0, 0.0]), (component_rotation, component_translation)
         )
+        if mirror_x:
+            for row in rotation:
+                row[0] = -row[0]
+            translation[0] = -translation[0]
         rotated = [
             (
                 x * rotation[0][0] + y * rotation[1][0] + z * rotation[2][0] + translation[0],
