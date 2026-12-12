@@ -90,7 +90,7 @@
 - 盘 13/14/15/16 四盘开 tree(auto) 支撑，仅 build-plate + critical regions；其余盘无支撑。盘 13/14 约 13:55 / 479 g、盘 15/16 约 26:18 / 470 g，19 盘合计 149:26:21 / 4041.8 g（H2S 0.4 代理）；平台两半先打一半观察板面与支撑。
 - 盘 17 柱 216 高、底仅 12×12，必须保留 5 mm brim；盘 18 下缘 1.0 mm、盘 19 右缘 2 mm 均贴 2 mm 校核线，越界时整盘向内移 3–5 mm，不要单独移动零件。
 - 正式切片必须在 GUI 用 H2C；CLI 多喷嘴报 `No valid nozzle found`，用 `--engine h2s` 只能做代理估算。
-- 本表基于 2026-12-12 v10 平台版 CAD（M8 tip）；改 `params.scad` 后须重跑 build/validate/make_3mf。整机最高 287（束带），两侧各悬 50，靠墙摆放两侧留 ≥50、后面留 287。分盘以 `print/3mf/manifest.json` 为准。
+- 本表基于 2026-12-12 v10 平台版 CAD（M7+M8+M9 tip）；改 `params.scad` 后须重跑 build/validate/make_3mf。整机最高 287（束带），两侧各悬 50，靠墙摆放两侧留 ≥50、后面留 287。分盘以 `print/3mf/manifest.json` 为准。
 
 ## 6. 复现
 
