@@ -435,6 +435,8 @@ module module_cell() {
         union() {
             translate([0, 0, 0]) cube([mod_wall, mod_d, mod_h]);
             translate([mod_w - mod_wall, 0, 0]) cube([mod_wall, mod_d, mod_h]);
+            // 2 mm dividers between the three host slots
+            for (x = [55, 110]) translate([x, 0, 0]) cube([2, mod_d, mod_h]);
             translate([0, 0, 0]) cube([mod_w, mod_d, tray_t]);
             // outer rod boss, 8 wide outside the module
             translate([mod_w, boss_y0, 0]) cube([boss_w, boss_y1 - boss_y0, mod_h]);
@@ -740,9 +742,10 @@ module posts() {
 module beam_half() {
     difference() {
         translate([0, 0, 0]) cube([beam_half_len, beam_w, beam_h]);
-        // post pocket, through
+        // post pocket, blind: the 3 mm roof rests on the post and stops the
+        // segment from dropping when the platform is lifted
         translate([beam_post_slot_x - beam_post_slot/2, (beam_w - beam_post_slot)/2, -1])
-            cube([beam_post_slot, beam_post_slot, beam_h + 2]);
+            cube([beam_post_slot, beam_post_slot, beam_h - 2]);
         // host pass-through slots, 52 wide and full height; the front beam
         // reuses the same half and its caddies (45 wide) sit inside them
         for (x = beam_host_slot_x) {
@@ -876,14 +879,13 @@ module platform_half(side = 1) {
         for (x = adapter_x) {
             translate([x - adapter_pocket_w/2, adapter_pocket_y0, platform_z1 - adapter_pocket_t])
                 cube([adapter_pocket_w, adapter_pocket_d, adapter_pocket_t + 1]);
-            translate([x - adapter_tie_w/2,
-                       adapter_pocket_y0 + (adapter_d - adapter_tie_d)/2,
+            translate([x - adapter_tie_w/2, adapter_strap_y - adapter_tie_d/2,
                        platform_z0 - 1])
                 cube([adapter_tie_w, adapter_tie_d, platform_t + 2]);
             // 6 x 12 strap pass under each strap foot
             for (sx = [-1, 1])
                 translate([x + sx*adapter_foot_x - adapter_foot_hole_w/2,
-                           adapter_pocket_y0 + (adapter_d - adapter_foot_hole_d)/2,
+                           adapter_strap_y - adapter_foot_hole_d/2,
                            platform_z0 - 1])
                     cube([adapter_foot_hole_w, adapter_foot_hole_d, platform_t + 2]);
         }
@@ -944,8 +946,8 @@ module switch_refs(alpha = 1) {
 
 module strap(x0, x1, y, top_z) {
     color([0.10, 0.65, 0.25, 0.95]) {
-        translate([x0, y - 5, platform_z1]) cube([1.6, 10, top_z - platform_z1 - 1.6]);
-        translate([x1 - 1.6, y - 5, platform_z1]) cube([1.6, 10, top_z - platform_z1 - 1.6]);
+        translate([x0, y - 5, strap_leg_z0]) cube([1.6, 10, top_z - strap_leg_z0 - 1.6]);
+        translate([x1 - 1.6, y - 5, strap_leg_z0]) cube([1.6, 10, top_z - strap_leg_z0 - 1.6]);
         translate([x0, y - 5, top_z - 1.6]) cube([x1 - x0, 10, 1.6]);
     }
 }
@@ -956,9 +958,8 @@ module straps() {
     strap(-platform_half_w + 2.5, platform_half_w - 2.5, -100,
           platform_z1 - adapter_pocket_t + adapter_h + 2.6);   // 270.4, clears adapters
     for (x = adapter_x)
-        strap(x - adapter_w/2 - 2, x + adapter_w/2 + 2,
-              adapter_pocket_y0 + (adapter_d - adapter_tie_d)/2,
-              platform_z1 + adapter_h + 1);
+        strap(x - adapter_w/2 - 2, x + adapter_w/2 + 2, adapter_strap_y,
+              platform_z1 + adapter_h + 2);   // 272, above the TP strap 270.4
 }
 
 // ================================================================== EXTRA ===
@@ -1626,7 +1627,7 @@ module air_section_view() {
 }
 
 module air_view(z = platform_z1 + 6, z_b = 8, label_rot = 0) {
-    rack_assembly(true, true, true, false, true, false, false, false);
+    rack_assembly(true, true, true, false, true, false, true, false);
     air_overlay(z, z_b, platform_z1 + 12, label_rot);
     stage_floor(-40);
 }

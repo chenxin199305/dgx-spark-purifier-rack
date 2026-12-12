@@ -39,9 +39,13 @@ GROUPS = {
     "adapter": ("for (x = adapter_x) translate([x - adapter_w/2, adapter_pocket_y0,"
                 " platform_z1 - adapter_pocket_t]) cube([adapter_w, adapter_d, adapter_h]);"),
     "strap": "straps();",
+    "strap_tp": "strap(-platform_half_w + 2.5, platform_half_w - 2.5, -100, platform_z1 - adapter_pocket_t + adapter_h + 2.6);",
+    "strap_adapter": ("for (x = adapter_x) strap(x - adapter_w/2 - 2, x + adapter_w/2 + 2,"
+                      " adapter_strap_y, platform_z1 + adapter_h + 2);"),
     "lip": "for (side = [-1, 1]) scale([side, 1, 1]) translate([lip_x_in, platform_y0, platform_z1]) cube([platform_half_w - lip_x_in, lip_t, lip_h]);",
     "module_l": "module_at(-1);",
     "host": "for (sx = [-1, 1], x = host_x) translate([sx*x - host_w/2, mod_y0, host_z0 + 0.04]) cube([host_w, host_d, host_h]);",
+    "host_lift15": "for (sx = [-1, 1], x = host_x) translate([sx*x - host_w/2, mod_y0, host_z0 + 15.04]) cube([host_w, host_d, host_h]);",
     "host_lift5": "for (sx = [-1, 1], x = host_x) translate([sx*x - host_w/2, mod_y0, host_z0 + 5.04]) cube([host_w, host_d, host_h]);",
     "host_lift6": "for (sx = [-1, 1], x = host_x) translate([sx*x - host_w/2, mod_y0, host_z0 + 6.04]) cube([host_w, host_d, host_h]);",
     "host_lift20": "for (sx = [-1, 1], x = host_x) translate([sx*x - host_w/2, mod_y0, host_z0 + 20.04]) cube([host_w, host_d, host_h]);",
@@ -51,6 +55,8 @@ GROUPS = {
     "duct_l": "duct_at(-1);",
     "duct_cap": "for (sx = [-1, 1]) duct_cap_at(sx);",
     "cap": "for (sx = [-1, 1]) watch_cap_at(sx);",
+    "cap_edge": "translate([-175, 170, 180]) cube([350, 2, 8]);",
+    "clip_fallen": "translate([0, 0, -31]) clips();",
     "corner_cap": "for (corner = [0:3]) place_cap(corner);",
     "corner_cap1": "place_cap(0);",
     "foot": "for (p = feet_xy) translate([p[0], p[1], 0]) base_foot();",
@@ -161,6 +167,10 @@ CASES: List[Tuple] = [
     ("cables", "pad", 0.0, 6.0),
     ("cable_net", "cable_ac"),
     ("cap", "foot"),
+    ("cap", "cap_edge"),
+    ("host_lift15", "clip_fallen"),
+    ("strap_tp", "strap_adapter"),
+    ("strap", "crs", 0.0, 7000.0),
     ("duct_cap", "duct"),
     ("module", "base"),
     ("module", "host", 0.5),           # nominal 0.04 ear grip, no clearance
@@ -185,8 +195,8 @@ CASES: List[Tuple] = [
 
     # host service: 5 mm free lift under both caps (fails before the edges are
     # relieved), 20 mm with the caps off under the platform, full 155 mm out
-    ("host_lift5", "cap", 0.0, 750.0),   # 0.04 model float contact, no jam
-    ("host_lift6", "cap", 0.0, 18700.0),  # 5 mm touches; service lift >= 6 mm
+    ("host_lift5", "cap", 0.0, 710.0),   # 0.04 model float contact, no jam
+    ("host_lift6", "cap", 0.0, 18200.0),  # 5 mm touches; service lift >= 6 mm
     ("host_lift6", "duct_cap"),
     ("host_lift6", "duct"),
     ("host_lift5", "duct_cap"),
@@ -206,7 +216,7 @@ CASES: List[Tuple] = [
     ("strap", "adapter"),
     ("cable_ac", "psu_drop", 0.0, 60.0),
     # 10 mm rear pull is stopped by the six 3.1 thick tie ears (documented)
-    ("host_pull10", "module", 0.0, 9100.0),
+    ("host_pull10", "module", 0.0, 9000.0),
     ("host_pull10", "cap"),
 ]
 
