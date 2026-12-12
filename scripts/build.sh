@@ -40,7 +40,6 @@ path = sys.argv[1]
 raw = open(path, "rb").read()
 count = struct.unpack_from("<I", raw, 80)[0]
 recs = [struct.unpack_from("<12f", raw, 84 + i*50) for i in range(count)]
-attrs = [raw[84 + i*50 + 48: 84 + (i+1)*50] for i in range(count)]
 
 keys, verts, index = {}, [], {}
 def vindex(k):
@@ -168,8 +167,11 @@ echo "==> renders/assembly-top.png"
 # 216^2 = 46,656 (100% inside the wall, 0% outside); wall inner 332^2 =
 # 110,224; the 3 mm strip outside the wall is 4,164 dead area (8.9% of the
 # window, 31.2% of the 13,360 slot); the 12 pass gaps are 3,024 (22.6% of the
-# slot, before foam refill); slot / window = 28.6%, the only intended
-# restriction.  Platform stays ghosted, IN arrows sit under the deck.
+# slot, before foam refill); the 12 strap holes (576 mm2) also cross the plate
+# (adapter holes inside the wall, rim slots outside); slot / window = 28.6%,
+# the main restriction.  Platform stays
+# ghosted and the duct caps are omitted; the IN arrows sit on the deck at the
+# duct windows (under-deck arrows get lost in the transparent sort).
 echo "==> renders/airflow.png"
 "$OPENSCAD" -D 'part="assembly"' -D 'detail="air"' --render --projection=o --imgsize=1400,1400 \
   --camera=0,0,10,0,0,0,1500 -o renders/airflow.png cad/rack.scad >/dev/null

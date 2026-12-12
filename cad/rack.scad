@@ -429,17 +429,19 @@ module platform_screws() {
 }
 
 // ================================================================== MODULE ==
-// local x 0..167 (outer end at 167), y 0..150, open front and rear.
+// local x 0..167 (outer end at 167), y 0..150, open front and rear.  The y
+// params (boss, rod) are world; module_at adds mod_y0 22, so subtract it here.
 module module_cell() {
     difference() {
         union() {
             translate([0, 0, 0]) cube([mod_wall, mod_d, mod_h]);
             translate([mod_w - mod_wall, 0, 0]) cube([mod_wall, mod_d, mod_h]);
             // 2 mm dividers between the three host slots
-            for (x = [55, 110]) translate([x, 0, 0]) cube([2, mod_d, mod_h]);
+            for (x = [55, 110]) translate([x, 0, 0]) cube([mod_divider, mod_d, mod_h]);
             translate([0, 0, 0]) cube([mod_w, mod_d, tray_t]);
             // outer rod boss, 8 wide outside the module
-            translate([mod_w, boss_y0, 0]) cube([boss_w, boss_y1 - boss_y0, mod_h]);
+            translate([mod_w, boss_y0 - mod_y0, 0])
+                cube([boss_w, boss_y1 - boss_y0, mod_h]);
             // LAN tie ears are added after the slot cut (see below)
         }
         for (x = slot_x)
@@ -450,12 +452,12 @@ module module_cell() {
                    mod_d - cap_clamp_notch_d, -0.1])
             cube([cap_clamp_w, cap_clamp_notch_d + 0.1, 3.9]);
         // clamp-lip relief in the outer boss bottom (both wall roles)
-        translate([mod_w - 1, boss_y0, -0.1])
+        translate([mod_w - 1, boss_y0 - mod_y0, -0.1])
             cube([boss_w + 2, cap_clamp_w + 0.4, 3.8]);
         // rod holes: outer boss and the shared centre rod
-        translate([mod_w + boss_w/2, rod_y, -0.1])
+        translate([mod_w + boss_w/2, rod_y - mod_y0, -0.1])
             cylinder(d = rod_hole_d, h = mod_h + 0.2, $fn = 16);
-        translate([0, rod_y, -0.1])
+        translate([0, rod_y - mod_y0, -0.1])
             cylinder(d = rod_hole_d, h = mod_h + 0.2, $fn = 16);
         for (x = cable_notch_x) if (x > 0) translate([x + 5 - 2.5, mod_d - 0.2, 72]) cube([5, 3.3, 8]);
         translate([mod_w/2, mod_d + 0.6, 100]) rotate([90, 0, 0])
@@ -726,8 +728,8 @@ module post(side = 1) {
             }
         }
         translate([0, 0, -1]) cylinder(d = post_pilot_d, h = post_foot_h + 11, $fn = 14);
-        // toe relief through the top: local y -3.5...3.5, z 209...212 (world
-        // 229...232), symmetric so the left post works rotated 180 deg
+        // toe relief through the top: local y -3.2...3.2 (6.4 wide), z 209...212
+        // (world 229...232), symmetric so the left post works rotated 180 deg
         translate([-post_w/2 - 1, post_relief_y0, post_relief_z0])
             cube([post_w + 2, post_relief_y1 - post_relief_y0,
                   post_relief_z1 - post_relief_z0]);
@@ -806,8 +808,10 @@ module beam_cleats() {
 // wide rib and a 9.6 wide nose under the platform.  The platform toe has a
 // 1.6 notch that straddles the rib; the two 4.7 toe prongs carry the lift on
 // the nose.  The 8 wide legs stay outside the nose, so the whole 10 mm slide
-// runs beside rib and nose.
-module clip() {
+// runs beside rib and nose.  The web is cut 8.5 wide on the host side
+// (clip_host_relief) so the fixed clip clears the outer host's 155 mm lift
+// path; the nose, rib and screw sit outside that relief.
+module clip(side = 1) {
     color(c_cap_top) difference() {
         union() {
             translate([0, 0, clip_z0]) cube([clip_w, clip_t, clip_web_t]);
@@ -820,12 +824,19 @@ module clip() {
             cylinder(d = clip_screw_d, h = clip_t + 2, $fn = 12);
         translate([clip_w/2, clip_t, clip_screw_z]) rotate([90, 0, 0])
             cylinder(d1 = 8, d2 = clip_screw_d, h = 1.6, $fn = 16);
+        // machine-side web relief: the outer host's lift path runs here
+        if (side > 0)
+            translate([-0.1, -0.1, clip_z0 - 0.1])
+                cube([clip_host_relief + 0.2, clip_t + 0.2, clip_web_t + 0.2]);
+        else
+            translate([clip_w - clip_host_relief - 0.1, -0.1, clip_z0 - 0.1])
+                cube([clip_host_relief + 0.2, clip_t + 0.2, clip_web_t + 0.2]);
     }
 }
 
 module clips() {
     for (sx = [-1, 1])
-        translate([sx*post_x - clip_w/2, clip_y0, 0]) clip();
+        translate([sx*post_x - clip_w/2, clip_y0, 0]) clip(sx);
 }
 
 // Platform half: built at x 0..225, y world -110..190, then mirrored.
@@ -1273,20 +1284,23 @@ module arrow2d(len, hw = 4, hh = 11) {
              [len - 18, hh], [len - 18, hw], [0, hw]]);
 }
 
-// Airflow overlay.  The IN arrows sit below the deck, in the 12 mm plenum: the
-// purifier blows up through the 216 pad window and the air leaves through the
-// 334 x 40 duct slot.  The platform is drawn ghosted by air_view.
+// Airflow overlay.  The IN arrows sit on the deck above the three duct feed
+// windows per side: the purifier blows up through the 216 pad window into the
+// plenum and the air leaves through the 334 x 40 duct slot.  The platform is
+// drawn ghosted and the duct caps are omitted by air_view; the deck layer
+// would otherwise bury under-deck arrows in the transparent sort.
 //
 // Seal areas for the docs (M9): purifier grille = 26,452 mm2; pad window 216^2
 // = 46,656 (100% inside the seal, 0% outside); seal inner square 332^2 =
 // 110,224; the 3 mm strip outside the wall is 350^2 - 344^2 = 4,164 (8.9% of
 // the window, 31.2% of the 334 x 40 = 13,360 slot, dead area, not flow); the
 // 12 pass gaps are 6 x 16 x 12 + 6 x 26 x 12 = 3,024 (22.6% of the slot,
-// foam refill not modeled); duct slot / window = 28.6%, the only intended
-// restriction.
+// foam refill not modeled); the 12 strap holes, 4 x 12 = 576, also cross the
+// plate (adapter holes inside the wall, rim slots outside).  Duct slot /
+// window = 28.6%, the main restriction.
 // Platform is 61 above the host tops and 18 behind them, so the top is not a
 // straight vertical escape: 61 mm ring + 18 mm rear overhang.
-module air_overlay(z = platform_z1 + 6, z_b = 8, label_z = platform_z1 + 12,
+module air_overlay(z = platform_z1 + 6, z_b = platform_z1 + 4, label_z = platform_z1 + 12,
                    label_rot = 0) {
     for (sx = [-1, 1], x = host_x) {
         color([c_air_in[0], c_air_in[1], c_air_in[2], 0.95])
@@ -1298,11 +1312,11 @@ module air_overlay(z = platform_z1 + 6, z_b = 8, label_z = platform_z1 + 12,
     }
     translate([-235, 232, label_z]) rotate([0, 0, label_rot]) {
         color(c_air_in) linear_extrude(1.0)
-            text("IN  filtered air -> each host front (arrows under the deck)", size = 11, halign = "left");
+            text("IN  filtered air -> each host front (arrows on deck at duct windows)", size = 11, halign = "left");
         color(c_air_out) translate([0, -16, 0]) linear_extrude(1.0)
             text("OUT  rear edge exhaust", size = 11, halign = "left");
         color(c_dark) translate([0, -32, 0]) linear_extrude(1.0)
-            text("platform ghosted, caps omitted; 61 mm escape ring, 18 mm rear overhang", size = 9, halign = "left");
+            text("platform ghosted, caps/duct caps omitted; IN arrows at the duct windows", size = 9, halign = "left");
     }
 }
 
@@ -1314,7 +1328,8 @@ module stage_floor(z = -purifier_h - 34) {
 // ================================================================ ASSEMBLY ==
 module rack_assembly(show_refs = true, ghost = false, platform = true,
                      switches = true, hosts = true, show_cables = true,
-                     base_ghost = false, caps = true) {
+                     base_ghost = false, caps = true, duct_caps = true,
+                     platform_alpha = 0.88) {
     if (show_refs) plate_part();
     color([c_body[0], c_body[1], c_body[2], base_ghost ? 0.30 : 1]) base_part();
     splice_keys();
@@ -1323,7 +1338,8 @@ module rack_assembly(show_refs = true, ghost = false, platform = true,
     for (sx = [-1, 1]) {
         color([c_body[0], c_body[1], c_body[2], ghost ? 0.30 : 1]) module_at(sx);
         color([c_body[0], c_body[1], c_body[2], ghost ? 0.30 : 1]) duct_at(sx);
-        color([c_body[0], c_body[1], c_body[2], ghost ? 0.45 : 1]) duct_cap_at(sx);
+        if (duct_caps)
+            color([c_body[0], c_body[1], c_body[2], ghost ? 0.45 : 1]) duct_cap_at(sx);
     }
     for (x = caddy_x)
         color([c_body[0], c_body[1], c_body[2], ghost ? 0.55 : 1]) caddy_at(x);
@@ -1336,7 +1352,7 @@ module rack_assembly(show_refs = true, ghost = false, platform = true,
             thumb_nut();
 
     if (platform) {
-        if (ghost) color([c_body[0], c_body[1], c_body[2], 0.35]) platform_all();
+        if (ghost) color([c_body[0], c_body[1], c_body[2], platform_alpha]) platform_all();
         else platform_assembly();
         if (switches) {
             switch_refs(ghost ? 0.3 : 1);
@@ -1441,8 +1457,7 @@ module top_view() {
         slot_outline(sx*(platform_half_w - tie_slot_d/2), y, tie_slot_d, tie_slot_w, z, c_tie);
     for (x = adapter_x) {
         slot_outline(x, adapter_pocket_y0 + adapter_d/2, adapter_w, adapter_d, z, [1.0, 0.55, 0.10]);
-        slot_outline(x, adapter_pocket_y0 + (adapter_d - adapter_tie_d)/2,
-                     adapter_tie_w, adapter_tie_d, z, c_tie);
+        slot_outline(x, adapter_strap_y, adapter_tie_w, adapter_tie_d, z, c_tie);
     }
     for (sx = [-1, 1]) {
         slot_outline(sx*post_x, (tab_y0 + tab_y1 + tab_stem_t)/2, tab_w,
@@ -1626,8 +1641,11 @@ module air_section_view() {
     stage_floor();
 }
 
-module air_view(z = platform_z1 + 6, z_b = 8, label_rot = 0) {
-    rack_assembly(true, true, true, false, true, false, true, false);
+module air_view(z = platform_z1 + 6, z_b = platform_z1 + 4, label_rot = 0) {
+    rack_assembly(show_refs = true, ghost = true, platform = true,
+                  switches = false, hosts = true, show_cables = false,
+                  base_ghost = true, caps = false, duct_caps = false,
+                  platform_alpha = 0.30);
     air_overlay(z, z_b, platform_z1 + 12, label_rot);
     stage_floor(-40);
 }
@@ -1643,7 +1661,7 @@ module platform_detail() {
             posts();
         }
         for (sx = [-1, 1])
-            translate([sx*post_x - clip_w/2, post_y[1] + post_w/2, 0]) clip();
+            translate([sx*post_x - clip_w/2, post_y[1] + post_w/2, 0]) clip(sx);
         // ear highlight, 0.1 proud of the moulded ears
         color([0.95, 0.55, 0.10, 0.95])
             for (sx = [-1, 1])

@@ -52,8 +52,10 @@ base_tab_slot_y  = [18, 95];            // caddy-local y centres
 // Continuous seal wall under the plate rim (the whole 216 pad window is inside
 // it): 6 thick x 12 high at 166 ... 172, with a 5.4 x 3 foam groove in the
 // underside.  5 x 5 foam in 16 pieces (4 corner L, 8 middle runs, 4 seam
-// strips), pressed to 3.  The wall breaks at the
-// 12 edge cable passes; loose foam pieces refill those gaps after cabling.
+// strips), pressed to 3.  The wall breaks at the 12 edge cable passes; loose
+// foam pieces refill those gaps after cabling.  The 12 strap pass holes,
+// 4 x 12 = 576 mm2, also cross the plate: 6 adapter holes inside the wall,
+// 6 in the rim slots outside it.
 // At the four x0/y0 print seams each joint gets a 10 mm half-width lap step so
 // the seam is not a straight leak and each foam piece butts into solid wall.
 seal_wall_in     = 166;
@@ -318,7 +320,7 @@ beam_y           = post_y;
 beam_z0          = post_z0 + post_h + 3 - beam_h;   // 216
 beam_z1          = post_z0 + post_h + 3;        // 236, 3 mm pocket roof on the post
 beam_half_len    = beam_len / 2;                // 225
-beam_post_slot   = post_w + 0.4;                // 8.0 square through slot
+beam_post_slot   = post_w + 0.4;                // 8.0 square blind pocket
 beam_post_slot_x = post_x + 0.1;                // pocket 0.1 outward: web >= 2.5
 beam_host_slot_w = 52;                          // host pass-through, full height
 beam_host_slot_x = [28.5, 83.5, 138.5];         // module slot centres
@@ -386,8 +388,11 @@ tie_slot_y       = [-100, -80, 30, 140, 180];
 // sits behind the beam so the tab legs never cross it; the platform J tab is
 // two 8 wide legs straddling the 9.6 wide nose with the 10 wide toe between
 // them.  The toe runs through a 7 high notch in the beam and, past 10 mm
-// travel, through a 7 deep x 3 high relief in the post top.
+// travel, through the 6.4 deep x 3 high relief in the post top.  The web is
+// cut 8.5 wide on the host side so the fixed clip clears the outer host's
+// 155 mm lift path.
 clip_w           = 30;                  // web wider than the leg reliefs
+clip_host_relief = 8.5;                 // machine-side web relief, clear of the nose
 clip_t           = 3;
 clip_y0          = beam_y[1] + beam_w/2; // 114, web face on the beam rear
 clip_z0          = 222;                 // web raised: clear host lift 15 after a 31 drop
@@ -485,8 +490,10 @@ post_xy          = [for (sx = [-1, 1], y = post_y) [sx*post_x, y]];
 // strip outside the wall is 350^2 - 344^2 = 4,164 mm2 (8.9% of the window,
 // 31.2% of the 334 x 40 = 13,360 duct slot) of dead area, not a flow path.
 // The 12 pass gaps are 6 x 16 x 12 + 6 x 26 x 12 = 3,024 mm2 (22.6% of the
-// slot, before foam refill); the slot is the only intended restriction and is
-// 28.6% of the window.  Window / seal inner = 42.3%.
+// slot, before foam refill); the 12 strap pass holes, 4 x 12 = 576 mm2, also
+// cross the plate (adapter holes inside the wall, rim slots outside).  The
+// slot is the main intended restriction
+// and is 28.6% of the window.  Window / seal inner = 42.3%.
 grille_area       = 4*3.14159265*43*43 + 3.14159265*32*32;   // 26,452
 seal_window_area  = pad_window * pad_window;
 seal_inner_area   = sq(2*seal_wall_in);
@@ -509,6 +516,8 @@ module validate() {
     assert(mod_h <= h2c_bed_z - 2*print_margin, "module Z");
     assert(mod_y1 == 172 && base_w/2 - mod_y1 == 3, "module 3 mm inside the deck edge");
     assert(2*mod_w == 334 && base_w/2 - 334/2 == 8, "modules leave 8 mm rims");
+    assert(mod_divider == 2 && slot_x[1] - (slot_x[0] + slot_w) == mod_divider &&
+           slot_x[2] - (slot_x[1] + slot_w) == mod_divider, "2 mm dividers between slots");
     assert(watch_cap_w == 175 && 2*watch_cap_w == base_w, "cap strips cover the deck");
     assert(watch_cap_y1 == mod_y1 - 2 && watch_cap_y1 - watch_cap_y0 == 58,
            "cap strip 2 mm lift runway");
@@ -553,7 +562,7 @@ module validate() {
     assert(seal_window_area == 46656 && seal_inner_area == 110224, "seal areas");
     assert(seal_edge_area == 4164, "edge seam area");
     assert(seal_slot_area == 13360 && seal_slot_area > seal_window_area/4,
-           "slot is the intended restriction");
+           "slot is the main restriction");
     assert(duct_slot_w/2 <= seal_wall_out - 1 && duct_slot_d < 2*seal_wall_in,
            "feed slot inside the seal wall");
     assert(duct_slot_y + duct_slot_d/2 <= duct_y1 + 0.01 && duct_slot_y - duct_slot_d/2 >= duct_y0 - 0.01,
@@ -713,6 +722,11 @@ module validate() {
     assert(post_y[1] + post_w/2 <= tab_y0 - clip_slide, "toe clears the post at 10 mm forward");
     assert(clip_y0 == beam_y[1] + beam_w/2, "clip web on the beam rear face");
     assert(clip_z0 == beam_z0 + 6 && clip_web_t == 6, "clip web bottom clear of host lift 15");
+    assert(clip_host_relief == 8.5 && clip_host_relief < (clip_w - clip_nose_w)/2,
+           "8.5 host relief, clear of the nose");
+    assert(post_x - clip_w/2 + clip_host_relief - (host_x[2] + host_w/2) == 0.25,
+           "clip relief clears the outer host edge by 0.25");
+    assert(post_x - clip_w/2 + clip_host_relief < post_x - 0.5, "relief clear of the screw");
     assert(beam_slot_z0 == beam_z1 - 7 && beam_slot_z0 - beam_z0 == 13, "beam notch leaves 13 mm");
     assert(beam_notch_w >= ear_w + 2 && beam_slot_w >= tab_w + 1, "notch clearance");
     assert(platform_splice_y - platform_splice_l/2 > 0 && platform_splice_y + platform_splice_l/2 < 80, "splice between the beams");

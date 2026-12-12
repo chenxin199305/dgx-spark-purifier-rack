@@ -56,7 +56,7 @@ GROUPS = {
     "duct_cap": "for (sx = [-1, 1]) duct_cap_at(sx);",
     "cap": "for (sx = [-1, 1]) watch_cap_at(sx);",
     "cap_edge": "translate([-175, 170, 180]) cube([350, 2, 8]);",
-    "clip_fallen": "translate([0, 0, -31]) clips();",
+    "clip_fallen": "translate([0, 0, -37]) clips();",
     "corner_cap": "for (corner = [0:3]) place_cap(corner);",
     "corner_cap1": "place_cap(0);",
     "foot": "for (p = feet_xy) translate([p[0], p[1], 0]) base_foot();",
@@ -170,11 +170,12 @@ CASES: List[Tuple] = [
     ("cap", "cap_edge"),
     ("host_lift15", "clip_fallen"),
     ("strap_tp", "strap_adapter"),
-    ("strap", "crs", 0.0, 7000.0),
+    ("strap", "crs", 0.0, 7000.0),         # bound; passes at 5316 before too
     ("duct_cap", "duct"),
     ("module", "base"),
     ("module", "host", 0.5),           # nominal 0.04 ear grip, no clearance
     ("key", "rod"),
+    ("module", "rod"),
 
     ("cap", "purifier"),
     ("plate", "purifier"),
@@ -193,9 +194,10 @@ CASES: List[Tuple] = [
     ("corner_cap1", "cable_notch"),
     ("caddy", "base"),
 
-    # host service: 5 mm free lift under both caps (fails before the edges are
-    # relieved), 20 mm with the caps off under the platform, full 155 mm out
-    ("host_lift5", "cap", 0.0, 710.0),   # 0.04 float; lift5 also passes before,
+    # host service: 5 mm free lift under both caps, 20 mm with the caps off
+    # under the platform, full 155 mm out.  The 710 / 18,200 bounds also reject
+    # the pre-relief 719.4 / 18,668.8; the 155 group includes the fixed clips.
+    ("host_lift5", "cap", 0.0, 710.0),   # 0.04 float
     ("host_lift6", "cap", 0.0, 18200.0),  # duct_cap is the discriminator
     ("host_lift6", "duct_cap"),
     ("host_lift6", "duct"),
@@ -208,15 +210,16 @@ CASES: List[Tuple] = [
     ("host_lift155", "base"),
     ("host_lift155", "beam"),
     ("host_lift155", "beam_cleat"),
+    ("host_lift155", "clip"),
     ("host_lift155", "cap", 0.0, 150000.0),   # caps removed; pass-through volume
     ("host_lift155", "duct_cap"),
     ("host_lift155", "platform", 265000.0, 280000.0),  # platform removed; pass-through volume
     ("psu_lift110", "beam"),
     ("psu_lift110", "beam_cleat"),
     ("strap", "adapter"),
-    ("cable_ac", "psu_drop", 0.0, 60.0),
+    ("cable_ac", "psu_drop", 0.0, 60.0),  # bound; passes at 42.2 before too
     # 10 mm rear pull is stopped by the six 3.1 thick tie ears (documented)
-    ("host_pull10", "module", 0.0, 9000.0),
+    ("host_pull10", "module", 0.0, 9000.0),  # bound; passes at 8632 before too
     ("host_pull10", "cap"),
 ]
 
