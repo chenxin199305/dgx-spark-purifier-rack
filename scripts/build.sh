@@ -28,18 +28,96 @@ emit() {
   fi
 }
 
-# Caddy exports can come back with a different triangle order between runs;
-# sort the triangles (identical geometry, stable bytes for the manifest).
+# Caddy exports come back in a different triangle order and with coplanar
+# quads re-triangulated either way between runs.  Canonicalise: flip coplanar
+# quad diagonals to the lexicographically smaller split, then sort triangles
+# (identical geometry, stable bytes for the manifest).
 canon_stl() {
   python3 - "$1" <<'PY'
-import struct, sys
+import math, struct, sys
 
 path = sys.argv[1]
 raw = open(path, "rb").read()
 count = struct.unpack_from("<I", raw, 80)[0]
-tris = [raw[84 + i*50: 84 + (i+1)*50] for i in range(count)]
-tris.sort(key=lambda tri: struct.unpack("<12f", tri[:48]))
-open(path, "wb").write(raw[:80] + struct.pack("<I", count) + b"".join(tris))
+recs = [struct.unpack_from("<12f", raw, 84 + i*50) for i in range(count)]
+attrs = [raw[84 + i*50 + 48: 84 + (i+1)*50] for i in range(count)]
+
+keys, verts, index = {}, [], {}
+def vindex(k):
+    if k not in index:
+        index[k] = len(verts)
+        verts.append(k)
+    return index[k]
+
+faces = []
+for rec in recs:
+    faces.append([vindex(tuple(round(v, 4) for v in rec[3:6])),
+                  vindex(tuple(round(v, 4) for v in rec[6:9])),
+                  vindex(tuple(round(v, 4) for v in rec[9:12]))])
+
+def normal(f):
+    ax, ay, az = verts[f[0]]
+    bx, by, bz = verts[f[1]]
+    cx, cy, cz = verts[f[2]]
+    ux, uy, uz = bx-ax, by-ay, bz-az
+    vx, vy, vz = cx-ax, cy-ay, cz-az
+    nx, ny, nz = uy*vz-uz*vy, uz*vx-ux*vz, ux*vy-uy*vx
+    l = math.sqrt(nx*nx+ny*ny+nz*nz) or 1.0
+    return nx/l, ny/l, nz/l
+
+def dot(p, q):
+    return p[0]*q[0]+p[1]*q[1]+p[2]*q[2]
+
+def tkey(f):
+    return tuple(sorted(verts[k] for k in f))
+
+for _ in range(40):
+    edges = {}
+    for i, f in enumerate(faces):
+        for j in range(3):
+            a, b = f[j], f[(j+1)%3]
+            edges.setdefault((min(a, b), max(a, b)), []).append((i, a, b))
+    touched, changed = set(), False
+    for e in sorted(edges):
+        pair = edges[e]
+        if len(pair) != 2:
+            continue
+        (i, a, b), (j, c, d) = pair
+        if not (a == d and b == c) or i in touched or j in touched:
+            continue
+        if len(set(faces[i]) | set(faces[j])) != 4:
+            continue
+        ni, nj = normal(faces[i]), normal(faces[j])
+        if dot(ni, nj) < 0.9999:
+            continue
+        x = [k for k in faces[i] if k not in (a, b)][0]
+        y = [k for k in faces[j] if k not in (a, b)][0]
+        alts = [([x, y, a], [y, x, b]), ([y, x, a], [x, y, b])]
+        alt = None
+        for cand in alts:
+            if dot(normal(cand[0]), ni) > 0.9999 and dot(normal(cand[1]), ni) > 0.9999:
+                alt = cand
+                break
+        if alt is None:
+            continue
+        cur_key = tuple(sorted([tkey(faces[i]), tkey(faces[j])]))
+        alt_key = tuple(sorted([tkey(alt[0]), tkey(alt[1])]))
+        if alt_key < cur_key:
+            faces[i], faces[j] = alt[0], alt[1]
+            touched.update((i, j))
+            changed = True
+    if not changed:
+        break
+
+out = []
+for f in faces:
+    # rotate so the smallest vertex key starts the record (winding unchanged)
+    rots = [(f[k], f[(k+1) % 3], f[(k+2) % 3]) for k in range(3)]
+    f = min(rots, key=lambda t: (verts[t[0]], verts[t[1]], verts[t[2]]))
+    n = normal(f)
+    out.append(struct.pack("<12f", *n, *verts[f[0]], *verts[f[1]], *verts[f[2]]) + b"\0\0")
+out.sort(key=lambda tri: struct.unpack("<12f", tri[:48]))
+open(path, "wb").write(raw[:80] + struct.pack("<I", count) + b"".join(out))
 PY
 }
 

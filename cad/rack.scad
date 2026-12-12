@@ -129,7 +129,7 @@ module seal_wall() {
     }
 }
 
-// 5 x 5 foam, four segments: joints at the seam laps, gaps at the cable passes.
+// 5 x 5 foam in 16 pieces: joints at the seam laps, gaps at the cable passes.
 module seal_foam_2d() {
     difference() {
         difference() {

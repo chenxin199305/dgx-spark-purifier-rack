@@ -195,8 +195,8 @@ CASES: List[Tuple] = [
 
     # host service: 5 mm free lift under both caps (fails before the edges are
     # relieved), 20 mm with the caps off under the platform, full 155 mm out
-    ("host_lift5", "cap", 0.0, 710.0),   # 0.04 model float contact, no jam
-    ("host_lift6", "cap", 0.0, 18200.0),  # 5 mm touches; service lift >= 6 mm
+    ("host_lift5", "cap", 0.0, 710.0),   # 0.04 float; lift5 also passes before,
+    ("host_lift6", "cap", 0.0, 18200.0),  # duct_cap is the discriminator
     ("host_lift6", "duct_cap"),
     ("host_lift6", "duct"),
     ("host_lift5", "duct_cap"),

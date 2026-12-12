@@ -331,7 +331,7 @@ beam_notch_w     = 12;                  // front hang-ear notch
 beam_notch_d     = 10;
 beam_slot_w      = 14;                  // rear toe pass notch
 beam_slot_d      = 10;
-beam_slot_z0     = beam_z1 - 7;         // 229: 7 high, leaves 8 mm of beam
+beam_slot_z0     = beam_z1 - 7;         // 229: 7 high, leaves 13 mm of beam
 
 platform_w       = 450;
 platform_half_w  = platform_w / 2;      // 225
