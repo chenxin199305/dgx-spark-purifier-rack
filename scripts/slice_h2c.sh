@@ -73,7 +73,10 @@ bambu_version() {
 flatten() {
     local preset="$1" brim="$2" out="$3" support="${4:-0}"
     "$PYTHON" "$ROOT_DIR/scripts/flatten_profiles.py" \
-        --preset "$preset" --brim "$brim" --support "$support" --out-dir "$out" >/dev/null
+        --preset "$preset" --brim "$brim" --support "$support" \
+        --process-override "support_on_build_plate_only=$support" \
+        --process-override "support_critical_regions_only=$support" \
+        --out-dir "$out" >/dev/null
 }
 
 slice_attempt() {
@@ -117,8 +120,8 @@ def time_seconds(value):
     if not value:
         return None
     total = 0
-    for amount, unit in re.findall(r"(\d+)\s*([hms])", value):
-        total += int(amount) * {"h": 3600, "m": 60, "s": 1}[unit]
+    for amount, unit in re.findall(r"(\d+)\s*([dhms])", value):
+        total += int(amount) * {"d": 86400, "h": 3600, "m": 60, "s": 1}[unit]
     return total
 
 
@@ -326,7 +329,7 @@ while IFS='|' read -r number brim file; do
     mkdir -p "$outdir"
 
     support=0
-    case "$number" in 13|14) support=1 ;; esac
+    case "$number" in 13|14|15|16) support=1 ;; esac
     flatten h2c "$brim" "$PROFILE_DIR/h2c_plate_$number" "$support"
     flatten h2s-proxy "$brim" "$PROFILE_DIR/h2s_plate_$number" "$support"
 

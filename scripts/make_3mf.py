@@ -22,8 +22,8 @@ BambuStudio, then patched so ``curr_bed_type`` is Textured PEI Plate. The
 resulting build items are re-measured and shifted as a group if the automatic
 arrangement leaves any part outside the 325 x 320 mm usable area.  The two
 platform halves are flipped 180 degrees in the item transform (deck face and
-hole mouths toward the bed, lip and hang ears hanging down) and printed
-without support.
+hole mouths toward the bed, lip and hang ears hanging down) and printed on
+build-plate tree supports.
 """
 
 from __future__ import annotations
@@ -60,6 +60,7 @@ EDGE_MARGIN_MM = 2.0
 BRIM_MM = 5.0
 BASE_PLATES = {1, 2, 3, 4}
 PLATFORM_PLATES = {15, 16}
+SUPPORT_PLATES = {13, 14, 15, 16}
 
 ROLE_PATTERNS: Dict[str, List[str]] = {
     "base0": ["base_quad_0.stl"],
@@ -647,9 +648,16 @@ def main(argv: Optional[List[str]] = None) -> int:
         if args.dry_run:
             continue
 
-        support = number in (13, 14)
-        overrides = ({"enable_support": "1", "support_type": "tree(auto)"}
-                     if support else None)
+        support = number in SUPPORT_PLATES
+        overrides = (
+            {
+                "enable_support": "1",
+                "support_type": "tree(auto)",
+                "support_on_build_plate_only": "1",
+                "support_critical_regions_only": "1",
+            }
+            if support else None
+        )
         flattened, chains = fp.build_preset(
             args.preset, profile_root, brim=brim, process_overrides=overrides)
         fp.write_preset(profiles_dir, flattened, chains, args.preset, brim,
@@ -679,9 +687,14 @@ def main(argv: Optional[List[str]] = None) -> int:
                 "brim_width": fp.BRIM_OVERRIDES[brim]["brim_width"],
                 "brim_object_gap": "0.1",
                 # caddy plates: the suspended floor is bolted (printed) 6 mm
-                # above the bed on the two hook feet
-                "enable_support": "1" if number in (13, 14) else "0",
+                # above the bed on the two hook feet; platform plates: the deck
+                # is 35.2 mm above the bed on the flipped hang-ear tips.  Tree
+                # supports grow from the build plate only and only where the
+                # overhang checker demands them.
+                "enable_support": "1" if number in SUPPORT_PLATES else "0",
                 "support_type": "tree(auto)",
+                "support_on_build_plate_only": "1" if number in SUPPORT_PLATES else "0",
+                "support_critical_regions_only": "1" if number in SUPPORT_PLATES else "0",
             },
         )
         problems = check_settings(settings, args.preset)
