@@ -1278,9 +1278,11 @@ module arrow2d(len, hw = 4, hh = 11) {
 //
 // Seal areas for the docs (M9): purifier grille = 26,452 mm2; pad window 216^2
 // = 46,656 (100% inside the seal, 0% outside); seal inner square 332^2 =
-// 110,224; open edge seam 350^2 - 344^2 = 4,164 (8.9% of the window, 31.2% of
-// the 334 x 40 = 13,360 slot, now only a dead strip outside the seal); duct
-// slot / window = 28.6%, so the slot is the only intended restriction.
+// 110,224; the 3 mm strip outside the wall is 350^2 - 344^2 = 4,164 (8.9% of
+// the window, 31.2% of the 334 x 40 = 13,360 slot, dead area, not flow); the
+// 12 pass gaps are 6 x 16 x 12 + 6 x 26 x 12 = 3,024 (22.6% of the slot,
+// foam refill not modeled); duct slot / window = 28.6%, the only intended
+// restriction.
 // Platform is 61 above the host tops and 18 behind them, so the top is not a
 // straight vertical escape: 61 mm ring + 18 mm rear overhang.
 module air_overlay(z = platform_z1 + 6, z_b = 8, label_z = platform_z1 + 12,

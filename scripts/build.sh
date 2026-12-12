@@ -88,9 +88,10 @@ echo "==> renders/assembly-top.png"
 
 # Airflow render.  Seal areas for the docs (M9): grille 26,452 mm2; pad window
 # 216^2 = 46,656 (100% inside the wall, 0% outside); wall inner 332^2 =
-# 110,224; edge seam 350^2 - 344^2 = 4,164 (8.9% of the window, 31.2% of the
-# 334x40 = 13,360 slot); slot / window = 28.6% (the slot is the only intended
-# restriction).  Platform stays in frame ghosted, IN arrows sit under the deck.
+# 110,224; the 3 mm strip outside the wall is 4,164 dead area (8.9% of the
+# window, 31.2% of the 13,360 slot); the 12 pass gaps are 3,024 (22.6% of the
+# slot, before foam refill); slot / window = 28.6%, the only intended
+# restriction.  Platform stays ghosted, IN arrows sit under the deck.
 echo "==> renders/airflow.png"
 "$OPENSCAD" -D 'part="assembly"' -D 'detail="air"' --render --projection=o --imgsize=1400,1400 \
   --camera=0,0,10,0,0,0,1500 -o renders/airflow.png cad/rack.scad >/dev/null

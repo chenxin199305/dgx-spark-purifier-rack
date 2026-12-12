@@ -479,10 +479,12 @@ post_xy          = [for (sx = [-1, 1], y = post_y) [sx*post_x, y]];
 // ------------------------------------------------- seal areas (doc data) -----
 // Purifier grille = 4 x Ø86 + Ø64 = 26,452 mm2.  Pad window 216^2 = 46,656 and
 // the 332^2 = 110,224 seal inner square contains it fully, so 100% of the
-// grille and 100% of the window are inside the seal; 0% outside.  The open
-// edge seam is 350^2 - 344^2 = 4,164 mm2 (8.9% of the window, 31.2% of the
-// 334 x 40 = 13,360 duct slot); the slot is now the only intended restriction
-// and is 28.6% of the window.  Window / seal inner = 42.3%.
+// grille and 100% of the window are inside the seal; 0% outside.  The 3 mm
+// strip outside the wall is 350^2 - 344^2 = 4,164 mm2 (8.9% of the window,
+// 31.2% of the 334 x 40 = 13,360 duct slot) of dead area, not a flow path.
+// The 12 pass gaps are 6 x 16 x 12 + 6 x 26 x 12 = 3,024 mm2 (22.6% of the
+// slot, before foam refill); the slot is the only intended restriction and is
+// 28.6% of the window.  Window / seal inner = 42.3%.
 grille_area       = 4*3.14159265*43*43 + 3.14159265*32*32;   // 26,452
 seal_window_area  = pad_window * pad_window;
 seal_inner_area   = sq(2*seal_wall_in);
