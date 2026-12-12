@@ -4,4 +4,5 @@ __pycache__/
 *.pyc
 *.gcode
 *.bgcode
+# scratch gcode/logs/profiles; tracked validation sidecars live in print/
 print/tmp/

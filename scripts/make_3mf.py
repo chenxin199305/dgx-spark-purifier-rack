@@ -20,7 +20,10 @@ margin (plus the brim where one is used). The 19-plate plan is:
 Each 3MF is exported with the flattened H2C 0.4 mm profile, arranged by
 BambuStudio, then patched so ``curr_bed_type`` is Textured PEI Plate. The
 resulting build items are re-measured and shifted as a group if the automatic
-arrangement leaves any part outside the 325 x 320 mm usable area.
+arrangement leaves any part outside the 325 x 320 mm usable area.  The two
+platform halves are flipped 180 degrees in the item transform (deck face and
+hole mouths toward the bed, lip and hang ears hanging down) and printed
+without support.
 """
 
 from __future__ import annotations
@@ -56,6 +59,7 @@ USABLE_Y_MM = 320.0
 EDGE_MARGIN_MM = 2.0
 BRIM_MM = 5.0
 BASE_PLATES = {1, 2, 3, 4}
+PLATFORM_PLATES = {15, 16}
 
 ROLE_PATTERNS: Dict[str, List[str]] = {
     "base0": ["base_quad_0.stl"],
@@ -204,8 +208,8 @@ def plate_specs(resolved: Dict[str, Path]) -> List[Dict[str, object]]:
     plates.append({"number": 16, "slug": "platform_r",
                    "parts": [("platform_r", 1)], "brim": "outer"})
     plates.append({"number": 17, "slug": "platform_hardware",
-                   "parts": [("beam_l", 1), ("beam_r", 1), ("beam_cleat", 2),
-                             ("post", 4), ("clip", 2), ("thumb_nut", 2),
+                   "parts": [("beam_l", 2), ("beam_r", 2), ("beam_cleat", 2),
+                             ("post", 4), ("clip", 2), ("thumb_nut", 3),
                              ("platform_splice", 1)], "brim": "outer"})
     plates.append({"number": 18, "slug": "corner_caps_feet_keys",
                    "parts": [("corner_cap", 8), ("foot", 4), ("key", 8)], "brim": "outer"})
@@ -397,6 +401,52 @@ def place_single_item(path: Path, x: float, y: float) -> None:
     """Shift the only build item so its world-space minimum corner is (x, y)."""
     min_x, min_y, _, _, _, _ = plate_bounds(path)
     shift_all_items(path, x - min_x, y - min_y)
+
+
+def center_single_item(path: Path) -> None:
+    """Centre the only build item in the usable X/Y area and rest it on the bed."""
+    min_x, min_y, min_z, max_x, max_y, _ = plate_bounds(path)
+    dx = (USABLE_X_MM - (max_x - min_x)) / 2.0 - min_x
+    dy = (USABLE_Y_MM - (max_y - min_y)) / 2.0 - min_y
+    shift_all_items(path, dx, dy, -min_z)
+
+
+def rotate_items_180(path: Path, axis: str = "x") -> None:
+    """Flip every build item 180 degrees about a world axis, then bed it.
+
+    The platform halves are modelled deck-up with the front lip and hang ears
+    on the deck side.  Flipping them puts the deck face (and every hole mouth)
+    toward the bed, with the lip and ears hanging down; the slicer is not asked
+    to auto-orient, so the flip is baked into the item transforms here.
+    """
+    if axis == "x":
+        matrix = [[1.0, 0.0, 0.0], [0.0, -1.0, 0.0], [0.0, 0.0, -1.0]]
+    elif axis == "y":
+        matrix = [[-1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, -1.0]]
+    else:
+        raise ValueError("axis must be x or y")
+
+    entries, files = read_3mf(path)
+    model = files["3D/3dmodel.model"].decode("utf-8")
+    for item_tag in re.findall(r"<item\b[^>]*>", model):
+        rotation, translation = _split_transform(
+            _transform_values(_attribute(item_tag, "transform"), "build item")
+        )
+        new_rotation, new_translation = _compose_outer(
+            (matrix, [0.0, 0.0, 0.0]), (rotation, translation)
+        )
+        values = [value for row in new_rotation for value in row] + new_translation
+        old_transform = _attribute(item_tag, "transform") or ""
+        new_transform = " ".join("%g" % value for value in values)
+        patched_tag = item_tag.replace(
+            'transform="%s"' % old_transform, 'transform="%s"' % new_transform, 1
+        )
+        model = model.replace(item_tag, patched_tag, 1)
+    files["3D/3dmodel.model"] = model.encode("utf-8")
+    write_3mf(path, entries, files)
+
+    _, _, min_z, _, _, _ = plate_bounds(path)
+    shift_all_items(path, 0.0, 0.0, -min_z)
 
 
 def check_plate_bounds(path: Path, brim: str, number: int) -> Tuple[float, float, float, float, float, float]:
@@ -642,6 +692,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         try:
             if number in BASE_PLATES:
                 place_single_item(out_path, BASE_X_MM, BASE_Y_MM)
+            elif number in PLATFORM_PLATES:
+                rotate_items_180(out_path)
+                center_single_item(out_path)
             bounds = check_plate_bounds(out_path, brim, number)
         except RuntimeError as exc:
             print("Boundary check failed for plate %d: %s" % (number, exc), file=sys.stderr)

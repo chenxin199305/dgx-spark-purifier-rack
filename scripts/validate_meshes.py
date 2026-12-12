@@ -78,12 +78,19 @@ def fmt(value: float, digits: int = 1) -> str:
     return ("%." + str(digits) + "f") % value
 
 
+def display_path(path: Path) -> str:
+    try:
+        return str(path.relative_to(REPO_ROOT))
+    except ValueError:
+        return str(path)
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--stl-dir", default=str(REPO_ROOT / "stl"), help="directory containing part STLs")
     parser.add_argument("--envelope", type=parse_envelope, default=(330.0, 320.0, 320.0))
     parser.add_argument("--margin", type=float, default=5.0, help="required clearance per side (mm)")
-    parser.add_argument("--json-out", default=str(REPO_ROOT / "print" / "tmp" / "mesh-validation.json"))
+    parser.add_argument("--json-out", default=str(REPO_ROOT / "print" / "mesh-validation.json"))
     parser.add_argument(
         "--exclude",
         action="append",
@@ -194,7 +201,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         rows.append(
             {
                 "part": path.name,
-                "file": str(path),
+                "file": display_path(path),
                 "triangles": int(len(mesh.faces)),
                 "watertight": watertight,
                 "winding_consistent": winding,
@@ -209,7 +216,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         )
 
     result = {
-        "stl_dir": str(stl_dir),
+        "stl_dir": display_path(stl_dir),
         "envelope_mm": list(args.envelope),
         "margin_mm": args.margin,
         "limits_mm": [round(value, 3) for value in limits],

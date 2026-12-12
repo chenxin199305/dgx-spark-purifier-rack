@@ -92,12 +92,13 @@ slice_attempt() {
 
 write_stats() {
     local gcode="$1" result="$2" engine="$3" plate="$4" out="$5"
-    "$PYTHON" - "$gcode" "$result" "$engine" "$plate" "$out" <<'PY'
+    "$PYTHON" - "$gcode" "$result" "$engine" "$plate" "$out" "$ROOT_DIR" <<'PY'
 import json
+import os
 import re
 import sys
 
-gcode, result, engine, plate, out = sys.argv[1:6]
+gcode, result, engine, plate, out, root = sys.argv[1:7]
 text = open(gcode, encoding="utf-8", errors="replace").read(30000)
 header = text.split("; CONFIG_BLOCK_START")[0]
 
@@ -128,7 +129,7 @@ total_time = match.group(2).strip() if match else None
 stats = {
     "plate": int(plate),
     "engine": engine,
-    "gcode": gcode,
+    "gcode": os.path.relpath(gcode, root),
     "model_time": model_time,
     "total_time": total_time,
     "model_time_s": time_seconds(model_time),
@@ -381,14 +382,15 @@ if [ ! -s "$RUN_LIST" ]; then
     exit 2
 fi
 
-"$PYTHON" - "$TMP_DIR" "$failures" "$RUN_LIST" <<'PY'
+"$PYTHON" - "$TMP_DIR" "$ROOT_DIR/print" "$failures" "$RUN_LIST" <<'PY'
 import json
 import sys
 from pathlib import Path
 
 tmp = Path(sys.argv[1])
-failures = int(sys.argv[2])
-wanted = {int(value) for value in Path(sys.argv[3]).read_text(encoding="utf-8").split() if value.strip()}
+out_dir = Path(sys.argv[2])
+failures = int(sys.argv[3])
+wanted = {int(value) for value in Path(sys.argv[4]).read_text(encoding="utf-8").split() if value.strip()}
 plates = []
 for stats_path in sorted(tmp.glob("gcode/plate_*/stats.json")):
     stats = json.loads(stats_path.read_text(encoding="utf-8"))
@@ -396,7 +398,8 @@ for stats_path in sorted(tmp.glob("gcode/plate_*/stats.json")):
         plates.append(stats)
 
 summary = {"plates": plates, "failures": failures}
-(tmp / "slice-stats.json").write_text(
+summary_path = out_dir / "slice-stats.json"
+summary_path.write_text(
     json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
 )
 
@@ -415,7 +418,7 @@ if plates:
                 Path(item.get("gcode", "")).name,
             )
         )
-print("\nWrote %s" % (tmp / "slice-stats.json"))
+print("\nWrote %s" % summary_path)
 PY
 
 if [ "$failures" -gt 0 ]; then
