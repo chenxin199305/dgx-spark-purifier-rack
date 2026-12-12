@@ -345,13 +345,12 @@ module corner_cap() {
             cap_wall_add();
             rotate([0, 0, 90]) mirror([0, 1, 0]) cap_wall_add();
         }
-        // cable clearance under the base front/rear ports, aligned with the
-        // 16 x 12 edge ports.  The cut spans 34...50 from the corner while the
-        // tongue occupies 51...61: the 1 mm gap keeps them from intersecting.
-        // Applied after the tongues so the bridge and the upper finger are
-        // trimmed too; the barb (below z -3) stays full width.  Both edges are
-        // cut so the caps stay interchangeable under 180 deg; 1 mm of wall
-        // bridge stays at the top (cut stops at z 11).
+        // cable clearance under the base edge ports, aligned with the 16 x 12
+        // ports.  Cut after the tongues so the bridge and upper finger are
+        // trimmed; the barb (below z -3) stays full width.  The cut spans
+        // 34...50 from the corner and the tongue 51...61, so 1 mm of wall
+        // bridge stays at the top (cut stops at z 11).  Both edges are cut so
+        // the caps stay interchangeable when turned 180 deg.
         translate([-cap_cable_cut_x0 - cap_cable_cut_w, -9, -3])
             cube([cap_cable_cut_w, 12, cap_flange_z1 - 1 + 3]);
         translate([-9, -cap_cable_cut_x0 - cap_cable_cut_w, -3])
@@ -451,7 +450,8 @@ module module_cell() {
         translate([cap_origin + cap_clamp_y - cap_clamp_w/2,
                    mod_d - cap_clamp_notch_d, -0.1])
             cube([cap_clamp_w, cap_clamp_notch_d + 0.1, 3.9]);
-        // clamp-lip relief in the outer boss bottom (both wall roles)
+        // clamp-lip relief in the boss underside; it is already under the rod
+        // (both wall roles)
         translate([mod_w - 1, boss_y0 - mod_y0, -0.1])
             cube([boss_w + 2, cap_clamp_w + 0.4, 3.8]);
         // rod holes: outer boss and the shared centre rod
@@ -1602,7 +1602,8 @@ module fold_arrow(x, y0 = 4) {
 }
 
 module air_iso_view() {
-    rack_assembly(true, true, true, false, false, false);
+    rack_assembly(true, true, true, false, false, false,
+                  platform_alpha = 0.30);
     %host_refs(0.5);
     for (sx = [-1, 1], x = host_x) fold_arrow(sx*x);
     for (sx = [-1, 1], x = host_x)
