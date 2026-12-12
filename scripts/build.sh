@@ -2,6 +2,10 @@
 # Render every STL and the README/detail PNGs from cad/rack.scad.
 set -euo pipefail
 
+# Single-threaded CSG keeps the PNGs (depth peeling) and STL triangle order
+# byte-stable between runs.
+export OPENSCAD_NUM_THREADS=1
+
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 OPENSCAD="${OPENSCAD:-/Applications/OpenSCAD.app/Contents/MacOS/OpenSCAD}"
 cd "$ROOT"
@@ -24,6 +28,21 @@ emit() {
   fi
 }
 
+# Caddy exports can come back with a different triangle order between runs;
+# sort the triangles (identical geometry, stable bytes for the manifest).
+canon_stl() {
+  python3 - "$1" <<'PY'
+import struct, sys
+
+path = sys.argv[1]
+raw = open(path, "rb").read()
+count = struct.unpack_from("<I", raw, 80)[0]
+tris = [raw[84 + i*50: 84 + (i+1)*50] for i in range(count)]
+tris.sort(key=lambda tri: struct.unpack("<12f", tri[:48]))
+open(path, "wb").write(raw[:80] + struct.pack("<I", count) + b"".join(tris))
+PY
+}
+
 for k in 0 1 2 3; do emit base_quad_print "stl/base_quad_$k.stl" "$k"; done
 emit module stl/module.stl
 for k in 0 1; do emit duct "stl/duct_$k.stl"; done
@@ -31,6 +50,8 @@ for k in 0 1; do emit duct_cap "stl/duct_cap_$k.stl"; done
 emit cap stl/cap.stl
 emit caddy_r stl/caddy_r.stl
 emit caddy_l stl/caddy_l.stl
+canon_stl stl/caddy_r.stl
+canon_stl stl/caddy_l.stl
 emit thumb_nut stl/thumb_nut.stl
 emit corner_cap_print stl/corner_cap_print.stl
 emit base_foot stl/base_foot.stl
@@ -65,6 +86,11 @@ echo "==> renders/assembly-top.png"
 "$OPENSCAD" -D 'part="assembly"' -D 'detail="top"' --render --projection=o --imgsize=1400,1400 \
   --camera=0,0,10,0,0,0,1500 -o renders/assembly-top.png cad/rack.scad >/dev/null
 
+# Airflow render.  Seal areas for the docs (M9): grille 26,452 mm2; pad window
+# 216^2 = 46,656 (100% inside the wall, 0% outside); wall inner 332^2 =
+# 110,224; edge seam 350^2 - 344^2 = 4,164 (8.9% of the window, 31.2% of the
+# 334x40 = 13,360 slot); slot / window = 28.6% (the slot is the only intended
+# restriction).  Platform stays in frame ghosted, IN arrows sit under the deck.
 echo "==> renders/airflow.png"
 "$OPENSCAD" -D 'part="assembly"' -D 'detail="air"' --render --projection=o --imgsize=1400,1400 \
   --camera=0,0,10,0,0,0,1500 -o renders/airflow.png cad/rack.scad >/dev/null
@@ -103,7 +129,7 @@ echo "==> renders/detail-caddy.png"
 
 echo "==> renders/detail-platform.png"
 "$OPENSCAD" -D 'part="assembly"' -D 'detail="platform"' --render --imgsize=1600,1200 \
-  --camera=0,-60,120,50,0,0,1000 -o renders/detail-platform.png cad/rack.scad >/dev/null
+  --camera=0,-60,150,55,0,0,900 -o renders/detail-platform.png cad/rack.scad >/dev/null
 
 echo "==> fit check"
 python3 scripts/check_fits.py

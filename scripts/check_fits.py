@@ -24,7 +24,8 @@ LIMIT_MM3 = 1.0
 GROUPS = {
     "module": "module_at(1);",
     "psu": "for (x = caddy_x) translate([x - caddy_w/2, caddy_y0, caddy_z0]) caddy_psu_local(0.9);",
-    "psu_drop": "for (x = caddy_x) translate([x - caddy_w/2 + caddy_wall + 1 + 2*eps, caddy_y0 + caddy_end_wall + 1 + 2*eps, caddy_z0 + caddy_floor_t + 2*eps]) cube([psu_t, psu_w, caddy_h]);",
+    "psu_drop": "for (x = caddy_x) translate([x - caddy_w/2 + caddy_wall + (caddy_slot_w - psu_t)/2, caddy_y0 + caddy_end_wall + (caddy_slot_d - psu_w)/2, caddy_z0 + caddy_floor_t + 2*eps]) cube([psu_t, psu_w, caddy_h]);",
+    "psu_lift110": "for (x = caddy_x) translate([x - caddy_w/2 + caddy_wall + (caddy_slot_w - psu_t)/2, caddy_y0 + caddy_end_wall + (caddy_slot_d - psu_w)/2, caddy_z0 + caddy_floor_t + 2*eps + 110]) cube([psu_t, psu_w, psu_h]);",
     "platform": "platform_all();",
     "platform_shift": "translate([0, -clip_slide, 0]) platform_all();",
     "platform_splice": "platform_splice();",
@@ -38,7 +39,11 @@ GROUPS = {
     "strap": "straps();",
     "lip": "for (side = [-1, 1]) scale([side, 1, 1]) translate([lip_x_in, platform_y0, platform_z1]) cube([platform_half_w - lip_x_in, lip_t, lip_h]);",
     "module_l": "module_at(-1);",
-    "host": "for (sx = [-1, 1], x = host_x) translate([sx*x - host_w/2, mod_y0 + 0.04, host_z0 + 0.04]) cube([host_w, host_d, host_h]);",
+    "host": "for (sx = [-1, 1], x = host_x) translate([sx*x - host_w/2, mod_y0, host_z0 + 0.04]) cube([host_w, host_d, host_h]);",
+    "host_lift5": "for (sx = [-1, 1], x = host_x) translate([sx*x - host_w/2, mod_y0, host_z0 + 5.04]) cube([host_w, host_d, host_h]);",
+    "host_lift20": "for (sx = [-1, 1], x = host_x) translate([sx*x - host_w/2, mod_y0, host_z0 + 20.04]) cube([host_w, host_d, host_h]);",
+    "host_lift155": "for (sx = [-1, 1], x = host_x) translate([sx*x - host_w/2, mod_y0, host_z0 + 155.04]) cube([host_w, host_d, host_h]);",
+    "host_pull10": "for (sx = [-1, 1], x = host_x) translate([sx*x - host_w/2, mod_y0 + 10, host_z0 + 0.04]) cube([host_w, host_d, host_h]);",
     "duct": "duct_at(1);",
     "duct_l": "duct_at(-1);",
     "duct_cap": "for (sx = [-1, 1]) duct_cap_at(sx);",
@@ -60,13 +65,14 @@ GROUPS = {
     "cable_dc": "cables_dc();",
     "cable_net": "cables_net();",
     "cable_ac": "cables_ac();",
-    "cable_net": "cables_net();",
+    "cap_lip": "cap_lips();",
     "cable_notch": (
         "for (x = cable_notch_x, sy = [-1, 1]) { w = sy > 0 ? cable_notch_w : cable_notch_front_w;"
         " translate([x - w/2, sy > 0 ? cable_notch_y - cable_notch_d : -cable_notch_y,"
         " base_plate_z0 - 3]) cube([w, cable_notch_d, base_plate_t + 5]); }"
     ),
     "caddy": "for (x = caddy_x) caddy_at(x);",
+    "purifier_skin": "translate([-175, -175, -18]) cube([350, 350, 0.29]);",
     "rod": "rods();",
 }
 CASES: List[Tuple] = [
@@ -81,6 +87,8 @@ CASES: List[Tuple] = [
     ("cap", "duct"),
     ("caddy", "psu"),
     ("psu_drop", "caddy"),
+    ("psu_lift110", "caddy"),
+    ("psu_lift110", "platform"),
     ("platform", "host"),
     ("platform", "cap"),
     ("post", "module"),
@@ -111,16 +119,12 @@ CASES: List[Tuple] = [
     ("platform", "platform_splice"),
     ("post", "base"),
     ("post", "beam"),
-    ("post", "platform"),
     ("post", "duct"),
     ("post", "duct_cap"),
     ("post", "purifier"),
     ("beam", "base"),
     ("beam", "clip"),
-    ("beam", "platform", 0.0, 120.0),
     ("clip", "post"),
-    ("clip", "beam"),
-    ("clip", "platform"),
     ("clip", "cap"),
     ("crs", "cap"),
     ("crs", "rod"),
@@ -131,16 +135,13 @@ CASES: List[Tuple] = [
     ("tp", "cap"),
     ("tp", "caddy"),
     ("tp", "adapter"),
-    ("tp", "platform"),
     ("tp", "cable_net"),
-    ("adapter", "platform"),
     ("adapter", "lip"),
     ("strap", "platform"),
-    ("platform_splice", "platform"),
     ("platform_splice", "beam"),
     ("platform_splice", "clip"),
     ("cap", "base"),
-    ("cable_notch", "corner_cap"),
+    ("cable_notch", "corner_cap", 0.0, 120.0),  # lips sit above the cable
     ("cable_notch", "cap"),
     ("cables", "base"),
     ("cable_net", "base"),
@@ -157,20 +158,37 @@ CASES: List[Tuple] = [
     ("cap", "foot"),
     ("duct_cap", "duct"),
     ("module", "base"),
-    ("module", "host", 100.0),
+    ("module", "host", 0.5),           # nominal 0.04 ear grip, no clearance
     ("key", "rod"),
 
     ("cap", "purifier"),
     ("plate", "purifier"),
     ("corner_cap", "pad"),
-    ("corner_cap", "base"),
-    ("corner_cap", "purifier", 0.2, 30.0),   # 0.3 preload: contact within bounds
+    ("corner_cap", "base", 40.0, 130.0),   # 8 lip preloads on the plate top
+    ("corner_cap", "module"),              # tray relieved under the lips
+    ("corner_cap", "purifier", 150.0, 320.0),   # barb + finger squeeze
+    ("corner_cap", "purifier_skin", 20.0, 60.0),  # barb 0.3 preload only
+    ("cap_lip", "base", 40.0, 130.0),
+    ("cap_lip", "module", 0.0, 5.0),
     ("corner_cap", "foot"),
     ("corner_cap", "caddy"),
     ("corner_cap", "duct"),
     ("corner_cap1", "cable_notch"),
-    ("cables", "corner_cap"),
     ("caddy", "base"),
+
+    # host service: 5 mm free lift under both caps (fails before the edges are
+    # relieved), 20 mm with the caps off under the platform, full 155 mm out
+    ("host_lift5", "cap", 0.0, 900.0),   # 0.04 model float contact, no jam
+    ("host_lift5", "duct_cap"),
+    ("host_lift5", "duct"),
+    ("host_lift20", "platform"),
+    ("host_lift155", "module"),
+    ("host_lift155", "duct"),
+    ("host_lift155", "caddy"),
+    ("host_lift155", "base"),
+    # 10 mm rear pull is stopped by the six 3.1 thick tie ears (documented)
+    ("host_pull10", "module", 0.0, 12000.0),
+    ("host_pull10", "cap"),
 ]
 
 

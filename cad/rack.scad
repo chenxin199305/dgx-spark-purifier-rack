@@ -71,12 +71,80 @@ module base_2d() {
     rrect_2d(base_w, base_d, base_outer_r);
 }
 
-module seal_ring_2d(w) {
-    translate([0, (groove_y0 + groove_y1)/2])
+module seal_lap_zone_2d() {
+    // full-width 20 mm zone over each of the four print seams (x0 / y0)
+    for (k = [0:3]) rotate([0, 0, 90*k])
+        translate([-seal_lap, -seal_wall_out - 1])
+            square([2*seal_lap, seal_wall_w + 2]);
+}
+
+module seal_lap_step_2d() {
+    // 10 mm half-width lap step at each seam: the +length half of the seam
+    // keeps the inner half of the wall, the -length half keeps the outer half,
+    // so the mating quadrant's step closes the seam.
+    for (k = [0:3]) rotate([0, 0, 90*k]) {
+        translate([0, -seal_wall_out - 1])
+            square([seal_lap, seal_wall_w/2 + 1]);
+        translate([-seal_lap, -seal_wall_in])
+            square([seal_lap, seal_wall_w/2]);
+    }
+}
+
+module seal_cable_clear_2d() {
+    // the wall breaks at the 12 edge passes: 16 around each DC lane at both
+    // edges, 10 more where the AC leaves at the front
+    for (x = seal_lane_x)
+        translate([x - seal_gap_dc_w/2, seal_wall_in - 1])
+            square([seal_gap_dc_w, seal_wall_w + 2]);
+    for (x = cable_notch_x)
+        translate([x - (seal_gap_dc_w + seal_gap_ac_w)/2, -seal_wall_out - 1])
+            square([seal_gap_dc_w + seal_gap_ac_w, seal_wall_w + 2]);
+}
+
+module seal_wall_2d() {
+    difference() {
+        square([2*seal_wall_out, 2*seal_wall_out], center = true);
+        square([2*seal_wall_in, 2*seal_wall_in], center = true);
+        seal_lap_step_2d();
+    }
+}
+
+module seal_groove_2d() {
+    difference() {
         difference() {
-            square([2*groove_x, groove_y1 - groove_y0], center = true);
-            square([2*groove_x - 2*w, groove_y1 - groove_y0 - 2*w], center = true);
+            square([2*seal_groove_out, 2*seal_groove_out], center = true);
+            square([2*seal_groove_in, 2*seal_groove_in], center = true);
         }
+        seal_lap_zone_2d();
+        seal_cable_clear_2d();
+    }
+}
+
+// Continuous perimeter seal wall under the plate rim, foam groove at the bottom.
+module seal_wall() {
+    difference() {
+        linear_extrude(seal_wall_h) seal_wall_2d();
+        translate([0, 0, -0.01]) linear_extrude(seal_depth + 0.01) seal_groove_2d();
+        translate([0, 0, -0.5]) linear_extrude(seal_wall_h + 1) seal_cable_clear_2d();
+    }
+}
+
+// 5 x 5 foam, four segments: joints at the seam laps, gaps at the cable passes.
+module seal_foam_2d() {
+    difference() {
+        difference() {
+            difference() {
+                square([2*(seal_groove_out - 0.2), 2*(seal_groove_out - 0.2)], center = true);
+                square([2*(seal_groove_in + 0.2), 2*(seal_groove_in + 0.2)], center = true);
+            }
+            seal_lap_zone_2d();
+            // 0.4 joint gap at every seam instead of the full lap clear
+            for (k = [0:3]) rotate([0, 0, 90*k])
+                translate([-0.2, -seal_wall_out - 1])
+                    square([0.4, seal_wall_w + 2]);
+        }
+        seal_cable_clear_2d();
+    }
 }
 
 // Edge cable pass-through: 16 x 12 through the plate, open at y = +/-175,
@@ -105,39 +173,23 @@ module base_part() {
     difference() {
         union() {
             translate([0, 0, base_plate_z0]) linear_extrude(base_plate_t) base_2d();
-            // seal skirt under the groove, down to the pad
-            linear_extrude(base_foot_h)
-                intersection() {
-                    base_2d();
-                    translate([0, (groove_y0 + groove_y1)/2])
-                        difference() {
-                            square([2*groove_x + seal_skirt_w, groove_y1 - groove_y0 + seal_skirt_w],
-                                   center = true);
-                            square([2*groove_x - seal_skirt_w, groove_y1 - groove_y0 - seal_skirt_w],
-                                   center = true);
-                        }
-                }
+            // continuous seal wall under the plate rim, foam groove underneath
+            seal_wall();
             for (p = feet_xy) translate([p[0], p[1], 0]) base_foot();
         }
-        // gasket groove on the skirt underside
-        translate([0, 0, -0.01]) linear_extrude(seal_depth + 0.01)
-            seal_ring_2d(seal_w);
         // duct feed slot under the whole duct band
-        translate([-duct_slot_w/2, -duct_slot_d/2, base_plate_z0 - 1])
+        translate([-duct_slot_w/2, duct_slot_y - duct_slot_d/2, base_plate_z0 - 1])
             cube([duct_slot_w, duct_slot_d, base_plate_t + 2]);
         // cable edge pass-throughs (6 rear, 6 front) + tie slots beside each lane
         for (x = cable_notch_x, sy = [-1, 1]) cable_notch_cut(x, sy);
         for (p = cable_tie_xy)
             translate([p[0] - cable_tie_w/2, p[1] - cable_tie_d/2, base_plate_z0 - 1])
                 cube([cable_tie_w, cable_tie_d, base_plate_t + 2]);
-        // AC pass through the plate at each caddy's front-middle
+        // AC pass through the plate, reaching past the caddy floor cut to the
+        // P-clamp pass under the lane
         for (x = caddy_x)
             translate([x - caddy_floor_cut_w/2, caddy_y0, base_plate_z0 - 0.1])
-                cube([caddy_floor_cut_w, caddy_floor_cut_d, base_plate_t + 0.2]);
-        // 10 x 7 relief through the seal skirt at each of the 12 crossings
-        for (xc = cable_skirt_x, sy = [-1, 1])
-            translate([xc - cable_skirt_w/2, sy > 0 ? 18.5 : -32.5, -0.01])
-                cube([cable_skirt_w, 18, cable_skirt_h + 0.02]);
+                cube([caddy_floor_cut_w, base_ac_cut_d, base_plate_t + 0.2]);
         // rods + nut counterbores
         for (p = rod_xy_all) {
             translate([p[0], p[1], base_plate_z0 - 1])
@@ -188,14 +240,14 @@ module base_quad_print(k = 0) {
 // ================================================================ CORNER CAP =
 // Press-on cap for one purifier corner.  The L body hangs 2 mm off the
 // purifier side; each wall carries one 2 x 10 x 20 tongue in that gap and its
-// 3 high x 75 deg barb snaps under the top plate lower skin (-18).  The 14 x 8
+// 3 high x 66.6 deg barb (1.3 deep) snaps under the top plate lower skin (-18).
 // wing on the outside pulls the tongue out for release.
 // Local origin = body inner face, corner at (0, 0).
 module cap_tongue(y0) {
     translate([-cap_finger_t, y0, cap_barb_z1])
         cube([cap_finger_t, cap_finger_w, cap_finger_z1 - cap_barb_z1]);
-    // barb: 0.8 shelf at the top, 3 high x 75 deg lead-in on the underside
-    // (the shallow angle is all the 1.2 body inset leaves room for)
+    // barb: 1.3 shelf at the top, 3 high x 66.6 deg lead-in on the underside
+    // (the 2.2 tongue face at 174.8 leaves 1.5 mm of bite on a 350 plate, 1.0 on 349)
     hull() {
         translate([-cap_finger_t - cap_barb_d, y0, cap_barb_z1])
             cube([cap_barb_d, cap_finger_w, 0.02]);
@@ -248,6 +300,27 @@ module cap_wall_add() {
     cap_tongue(cap_finger_y0);
 }
 
+module cap_clamp_add(y = cap_clamp_y) {
+    // riser fused into the wall inner face (added after the wall lead-in cut)
+    translate([0, y - cap_clamp_w/2, cap_clamp_riser_z0])
+        cube([cap_wall_t, cap_clamp_w, cap_clamp_z1 - cap_clamp_riser_z0]);
+    // lip riding the plate top with 0.3 preload, 2 x 45 lead-in underneath
+    difference() {
+        translate([-cap_clamp_d, y - cap_clamp_w/2, cap_clamp_z0])
+            cube([cap_clamp_d, cap_clamp_w, cap_clamp_z1 - cap_clamp_z0]);
+        translate([0, y + cap_clamp_w/2 + 0.1, 0])
+            rotate([90, 0, 0]) linear_extrude(cap_clamp_w + 0.2)
+                polygon([[-cap_clamp_d, cap_clamp_z0 - 0.1],
+                         [-cap_clamp_d + cap_clamp_lead, cap_clamp_z0 - 0.1],
+                         [-cap_clamp_d, cap_clamp_z0 + cap_clamp_lead]]);
+    }
+}
+
+module cap_lip_pair() {
+    cap_clamp_add();
+    rotate([0, 0, 90]) mirror([0, 1, 0]) cap_clamp_add();
+}
+
 module corner_cap() {
     difference() {
         union() {
@@ -275,22 +348,28 @@ module corner_cap() {
         // cable clearance under the base front/rear ports, aligned with the
         // 16 x 12 edge ports.  Applied after the tongues so the bridge and the
         // upper finger are trimmed too; the barb (below z -3) stays full width.
-        // Both edges are cut so the caps stay interchangeable under 180 deg.
+        // Both edges are cut so the caps stay interchangeable under 180 deg;
+        // 1 mm of wall bridge stays at the top (cut stops at z 11).
         translate([-cap_cable_cut_x0 - cap_cable_cut_w, -9, -3])
-            cube([cap_cable_cut_w, 12, cap_flange_z1 + 3.02]);
+            cube([cap_cable_cut_w, 12, cap_flange_z1 - 1 + 3]);
         translate([-9, -cap_cable_cut_x0 - cap_cable_cut_w, -3])
-            cube([12, cap_cable_cut_w, cap_flange_z1 + 3.02]);
+            cube([12, cap_cable_cut_w, cap_flange_z1 - 1 + 3]);
     }
+    // clamp lips after the cuts: the riser bridges the wall lead-in locally
+    cap_clamp_add();
+    rotate([0, 0, 90]) mirror([0, 1, 0]) cap_clamp_add();
 }
 
 module corner_cap_print_part() {
-    translate([0, 0, cap_top_z]) rotate([180, 0, 0]) corner_cap();
-    // 2 mm pedestals under both release wings, print pose only (the wings
-    // otherwise start 2 mm above the bed)
+    translate([0, 0, cap_clamp_z1]) rotate([180, 0, 0]) corner_cap();
+    // 13.5 mm pedestals under both release wings, print pose only (the wings
+    // start 13.5 mm above the bed in this pose)
     translate([cap_wall_t + cap_wing_gap, 54, 0])
-        cube([cap_wing_t, 6, 2.3]);
+        cube([cap_wing_t, 6, 13.8]);
     translate([-61, -cap_wall_t - cap_wing_gap - cap_wing_t, 0])
-        cube([6, cap_wing_t, 2.3]);
+        cube([6, cap_wing_t, 13.8]);
+    // corner-block pedestal: the corner web is 11.5 above the bed in this pose
+    translate([0, -3, 0]) cube([3, 3, 11.6]);
 }
 
 module place_cap(corner) {
@@ -298,6 +377,17 @@ module place_cap(corner) {
     else if (corner == 1) translate([ cap_origin, -cap_origin, 0]) rotate([0,0,-90]) corner_cap();
     else if (corner == 2) translate([-cap_origin, -cap_origin, 0]) rotate([0,0,180]) corner_cap();
     else                   translate([-cap_origin,  cap_origin, 0]) rotate([0,0,90]) corner_cap();
+}
+
+module place_cap_lip(corner) {
+    if (corner == 0) translate([ cap_origin,  cap_origin, 0]) cap_lip_pair();
+    else if (corner == 1) translate([ cap_origin, -cap_origin, 0]) rotate([0,0,-90]) cap_lip_pair();
+    else if (corner == 2) translate([-cap_origin, -cap_origin, 0]) rotate([0,0,180]) cap_lip_pair();
+    else                   translate([-cap_origin,  cap_origin, 0]) rotate([0,0,90]) cap_lip_pair();
+}
+
+module cap_lips() {
+    for (corner = [0:3]) place_cap_lip(corner);
 }
 
 // Printed knurled thumb nut, Ø18 x 8, M4 self-taps into the pilot.
@@ -346,21 +436,37 @@ module module_cell() {
             translate([0, 0, 0]) cube([mod_w, mod_d, tray_t]);
             // outer rod boss, 8 wide outside the module
             translate([mod_w, boss_y0, 0]) cube([boss_w, boss_y1 - boss_y0, mod_h]);
-            // LAN tie ears, 8 wide, within y 172...175
-            for (x = cable_notch_x) if (x > 0) translate([x + 5 - 4, mod_d - 0.1, 0]) cube([8, 3.1, 130]);
+            // LAN tie ears are added after the slot cut (see below)
         }
         for (x = slot_x)
             translate([x, 0, tray_t - 0.1])
                 cube([slot_w, mod_d, mod_h - tray_t + 0.1]);
+        // clamp lip relief at the rear outer corner, under the host rear edge
+        translate([cap_origin + cap_clamp_y - cap_clamp_w/2,
+                   mod_d - cap_clamp_notch_d, -0.1])
+            cube([cap_clamp_w, cap_clamp_notch_d + 0.1, 3.9]);
+        // clamp-lip relief in the outer boss bottom (both wall roles)
+        translate([mod_w - 1, boss_y0, -0.1])
+            cube([boss_w + 2, cap_clamp_w + 0.4, 3.8]);
         // rod holes: outer boss and the shared centre rod
         translate([mod_w + boss_w/2, rod_y, -0.1])
             cylinder(d = rod_hole_d, h = mod_h + 0.2, $fn = 16);
         translate([0, rod_y, -0.1])
             cylinder(d = rod_hole_d, h = mod_h + 0.2, $fn = 16);
-        for (x = cable_notch_x) if (x > 0) translate([x + 5 - 2.5, mod_d - 0.2, 72]) cube([5, 3.2, 8]);
+        for (x = cable_notch_x) if (x > 0) translate([x + 5 - 2.5, mod_d - 0.2, 72]) cube([5, 3.3, 8]);
         translate([mod_w/2, mod_d + 0.6, 100]) rotate([90, 0, 0])
             linear_extrude(0.6)
                 text("DGX x3", size = 5, halign = "center", valign = "center");
+    }
+    // LAN tie ears, 8 wide, added after the slot cut: the front face sits 0.04
+    // into the host rear (measured grip; 0.04 replaces the old 0.14 claim), 3.1
+    // deep to y 175, tie hole at z 92...100
+    difference() {
+        for (x = cable_notch_x) if (x > 0)
+            translate([x + 5 - 4, mod_d - 0.04, 0]) cube([8, 3.1, 130]);
+        // 5 x 8 tie hole at z 92...100 (the LAN cable passes through it)
+        for (x = cable_notch_x) if (x > 0)
+            translate([x + 5 - 2.5, mod_d - 0.2, 72]) cube([5, 3.3, 8]);
     }
 }
 
@@ -474,7 +580,7 @@ module watch_cap_at(side = 1) {
 }
 
 // =================================================================== CADDY ==
-// 45 wide (X) x 113 deep (Y) x 108 high, cable hook on the -Y face.  side = +1
+// 45 wide (X) x 113 deep (Y) x 110 high, cable hook on the -Y face.  side = +1
 // puts the outer wall (+X) with its two down-insert hooks; side = -1 mirrors.
 module caddy_part(side = 1) {
     color(c_body) difference() {
@@ -498,12 +604,21 @@ module caddy_part(side = 1) {
                             cube([caddy_tab_t - 2, caddy_tab_w - 2*caddy_tab_chamfer, 0.02]);
                     }
         }
-        // slot through the top: only the wall frame remains, so the PSU drops
-        // straight onto the floor
+        // slot through the top, stopping under the 4 mm shelf so the PSU drops
+        // onto the floor; 1 x 45 lead-in on the shelf opening
         for (z = caddy_slot_z)
             translate([caddy_wall, caddy_end_wall, z])
                 cube([caddy_slot_w, caddy_slot_d, caddy_slot_cut_h]);
-        // cable passes at both ends of both levels
+        hull() {
+            translate([caddy_wall, caddy_end_wall, caddy_h - caddy_lead])
+                cube([caddy_slot_w, caddy_slot_d, 0.02]);
+            translate([caddy_wall - caddy_lead, caddy_end_wall - caddy_lead, caddy_h - 0.01])
+                cube([caddy_slot_w + 2*caddy_lead, caddy_slot_d + 2*caddy_lead, 0.02]);
+        }
+        // the shelf is a 4 mm frame around the same opening: cut it through
+        translate([caddy_wall, caddy_end_wall, caddy_h - caddy_shelf_t - 0.1])
+            cube([caddy_slot_w, caddy_slot_d, caddy_shelf_t + 0.2]);
+        // AC floor pass at the front-middle
         for (y = [-0.1, caddy_d - caddy_end_wall - 0.05], x = [caddy_w/2 - 8])
             for (z = [[-0.1, caddy_floor_t + 0.2],
                       [caddy_slot_z[0] + caddy_slot_h - 0.1, caddy_shelf_t + 0.3],
@@ -517,7 +632,7 @@ module caddy_part(side = 1) {
                    z, z + caddy_vent_h, caddy_vent_w);
         }
         // vents: end walls
-        for (z = caddy_vent_z, x = [16, 33]) {
+        for (z = caddy_vent_z, x = [12, 33]) {
             vent_y(x, -0.2, caddy_end_wall + 0.2, z, z + caddy_vent_h, caddy_vent_w);
             vent_y(x, caddy_d - caddy_end_wall - 0.2, caddy_d + 0.2,
                    z, z + caddy_vent_h, caddy_vent_w);
@@ -533,9 +648,10 @@ module caddy_part(side = 1) {
         // AC floor pass at the front-middle
         translate([caddy_w/2 - caddy_floor_cut_w/2, -0.1, -0.1])
             cube([caddy_floor_cut_w, caddy_floor_cut_d + 0.1, caddy_floor_t + 0.2]);
-        // AC P-clamp pass beside the floor cutout
-        translate([caddy_w/2 + 12, 20, -0.1])
-            cube([6, 10, caddy_floor_t + 0.2]);
+        // AC P-clamp pass directly above the lane, just past the floor cut
+        translate([caddy_w/2 + (side > 0 ? 3 : -3) - caddy_pclamp_w/2,
+                   caddy_pclamp_y - caddy_pclamp_d/2, -0.1])
+            cube([caddy_pclamp_w, caddy_pclamp_d, caddy_floor_t + 0.2]);
         // inner-wall floor screws only (outer wall is hooked)
         for (y = caddy_screw_y, x = [side > 0 ? caddy_screw_x[0] : caddy_screw_x[1]]) {
             translate([x, y, -1]) cylinder(d = 4.4, h = caddy_floor_t + 2, $fn = 12);
@@ -713,6 +829,11 @@ module platform_half(side = 1) {
                            tab_y0, tab_z0])
                     cube([tab_prong_w, tab_y1 - tab_y0, tab_toe_t]);
         }
+        // rear finger notch in each hang-ear grab
+        for (sx = [-1, 1])
+            translate([sx*ear_x - ear_w/2 - 0.1, ear_y0, ear_notch_z0])
+                cube([ear_w + 0.2, ear_notch_d + 0.1,
+                      ear_notch_z1 - ear_notch_z0 + 0.1]);
         // host LAN slots, open to the rear edge
         for (x = host_slot_x)
             translate([x - host_slot_w/2, platform_y1 - host_slot_d, platform_z0 - 1])
@@ -731,12 +852,18 @@ module platform_half(side = 1) {
                 cube([qsfp_slot_w, qsfp_slot_d + 1, platform_t + 2]);
         // adapter pockets and tie slots
         for (x = adapter_x) {
-            translate([x - adapter_w/2, adapter_pocket_y0, platform_z1 - adapter_pocket_t])
-                cube([adapter_w, adapter_d, adapter_pocket_t + 1]);
+            translate([x - adapter_pocket_w/2, adapter_pocket_y0, platform_z1 - adapter_pocket_t])
+                cube([adapter_pocket_w, adapter_pocket_d, adapter_pocket_t + 1]);
             translate([x - adapter_tie_w/2,
                        adapter_pocket_y0 + (adapter_d - adapter_tie_d)/2,
                        platform_z0 - 1])
                 cube([adapter_tie_w, adapter_tie_d, platform_t + 2]);
+            // 6 x 12 strap pass under each strap foot
+            for (sx = [-1, 1])
+                translate([x + sx*adapter_foot_x - adapter_foot_hole_w/2,
+                           adapter_pocket_y0 + (adapter_d - adapter_foot_hole_d)/2,
+                           platform_z0 - 1])
+                    cube([adapter_foot_hole_w, adapter_foot_hole_d, platform_t + 2]);
         }
         // perimeter strap slots, five per side
         for (y = tie_slot_y)
@@ -884,7 +1011,7 @@ module purifier_model() {
 module host_refs(alpha = c_spark[3]) {
     color([c_spark[0], c_spark[1], c_spark[2], alpha])
         for (sx = [-1, 1], x = host_x, z = [host_z0])
-            translate([sx*x - host_w/2, mod_y0 + 2*eps, z + 2*eps])
+            translate([sx*x - host_w/2, mod_y0, z + 2*eps])
                 cube([host_w, host_d, host_h]);
 }
 
@@ -990,12 +1117,14 @@ function _cable_net_patch(x) =
         _ln([lx, 196, 252], [lx, 195, 252])
     );
 
+function _ac_top() = 3 + 6.2/2;   // AC cable top, z 6.1
+
 function _cable_ac(x) =
-    let(ax = x + (x > 0 ? 3 : -3))
+    let(ax = x + (x > 0 ? 3 : -3), ay = -97.5)
     concat(
-        _ln([ax, -120, 22], [ax, -120, 28]),
-        _arc_yz(ax, -145, 28, 25, 0, -90),
-        _ln([ax, -145, 3], [ax, -205, 3])
+        _ln([ax, ay, 22], [ax, ay, 10]),
+        _arc_yz(ax, ay - 7, 10, 7, 0, -90),
+        _ln([ax, ay - 7, 3], [ax, -205, 3])
     );
 
 function _in_box(p, mn, mx) =
@@ -1008,8 +1137,10 @@ for (x = cable_notch_x) {
            "DC start in the hook U slot");
     assert(_in_box(_cable_net(x)[0], [x - 25, 169, 94], [x + 25, 173, 98]),
            "LAN start at the host tail");
-    assert(_in_box(_cable_ac(x)[0], [x - 11, -143, 20], [x + 11, -107, 24]),
-           "AC start in the floor cut");
+    assert(_in_box(_cable_ac(x)[0], [x - 11, -103, 20], [x + 11, -93, 24]),
+           "AC start in the P-clamp pass / plate pass");
+    assert(max([for (p = _cable_ac(x)) p[2]]) <= 24, "AC never above the chamber floor");
+    assert(min([for (p = _cable_ac(x)) p[2]]) == 3, "AC runs under the plate at z3");
 }
 
 function _plen(pts, i = 0, acc = 0) =
@@ -1081,7 +1212,7 @@ module pad_2d() {
                        sy > 0 ? base_d/2 - pad_notch_w : -base_d/2])
                 square([pad_notch_len, pad_notch_w]);
         }
-        // cable reliefs outside the 208 x 208 window
+        // cable reliefs between the 216 window and the edge
         for (x = cable_notch_x) {
             sx = x > 0 ? 1 : -1;
             lx = x - sx*3;
@@ -1089,14 +1220,14 @@ module pad_2d() {
             x0 = x + sx*3;
             for (sy = [-1, 1]) {
                 if (abs(x) > 100) {
-                    translate([lx - 3, sy > 0 ? 155 : -168])
-                        square([6, 13]);
+                    translate([lx - 3, sy > 0 ? 158 : -176])
+                        square([6, 18]);
                     translate([sx > 0 ? cx - 3 : cx - 13,
                                sy > 0 ? 154 : -164])
                         square([16, 10]);
                 } else {
-                    translate([lx - 3, sy > 0 ? 106.5 : -173.5])
-                        square([6, 67]);
+                    translate([lx - 3, sy > 0 ? 108 : -173.5])
+                        square([6, 65.5]);
                 }
             }
             if (abs(x) > 100)
@@ -1117,22 +1248,34 @@ module arrow2d(len, hw = 4, hh = 11) {
              [len - 18, hh], [len - 18, hw], [0, hw]]);
 }
 
-module air_overlay(z = platform_z1 + 6, z_b = 200, label_rot = 0) {
+// Airflow overlay.  The IN arrows sit below the deck, in the 12 mm plenum: the
+// purifier blows up through the 216 pad window and the air leaves through the
+// 334 x 40 duct slot.  The platform is drawn ghosted by air_view.
+//
+// Seal areas for the docs (M9): purifier grille = 26,452 mm2; pad window 216^2
+// = 46,656 (100% inside the seal, 0% outside); seal inner square 332^2 =
+// 110,224; open edge seam 350^2 - 344^2 = 4,164 (8.9% of the window, 31.2% of
+// the 334 x 40 = 13,360 slot, now only a dead strip outside the seal); duct
+// slot / window = 28.6%, so the slot is the only intended restriction.
+// Platform is 61 above the host tops and 18 behind them, so the top is not a
+// straight vertical escape: 61 mm ring + 18 mm rear overhang.
+module air_overlay(z = platform_z1 + 6, z_b = 8, label_z = platform_z1 + 12,
+                   label_rot = 0) {
     for (sx = [-1, 1], x = host_x) {
-        color(c_air_in)
-            translate([sx*x, duct_y0 + 13, z_b]) rotate([0, 0, 90])
-                linear_extrude(1.4) arrow2d(50, 7, 16);
+        color([c_air_in[0], c_air_in[1], c_air_in[2], 0.95])
+            translate([sx*x, duct_y0 + 2, z_b]) rotate([0, 0, 90])
+                linear_extrude(1.4) arrow2d(34, 7, 14);
         color(c_air_out)
             translate([sx*x, mod_y0 + 103, z]) rotate([0, 0, 90])
                 linear_extrude(1.4) arrow2d(80, 7, 16);
     }
-    translate([-235, 232, 235]) rotate([0, 0, label_rot]) {
+    translate([-235, 232, label_z]) rotate([0, 0, label_rot]) {
         color(c_air_in) linear_extrude(1.0)
-            text("IN  filtered air -> each host front", size = 11, halign = "left");
+            text("IN  filtered air -> each host front (arrows under the deck)", size = 11, halign = "left");
         color(c_air_out) translate([0, -16, 0]) linear_extrude(1.0)
             text("OUT  rear edge exhaust", size = 11, halign = "left");
         color(c_dark) translate([0, -32, 0]) linear_extrude(1.0)
-            text("front duct band + plates; platform + caps omitted", size = 9, halign = "left");
+            text("platform ghosted, caps omitted; 61 mm escape ring, 18 mm rear overhang", size = 9, halign = "left");
     }
 }
 
@@ -1143,11 +1286,12 @@ module stage_floor(z = -purifier_h - 34) {
 
 // ================================================================ ASSEMBLY ==
 module rack_assembly(show_refs = true, ghost = false, platform = true,
-                     switches = true, hosts = true, show_cables = true) {
+                     switches = true, hosts = true, show_cables = true,
+                     base_ghost = false, caps = true) {
     if (show_refs) plate_part();
-    color(c_body) base_part();
+    color([c_body[0], c_body[1], c_body[2], base_ghost ? 0.30 : 1]) base_part();
     splice_keys();
-    for (corner = [0:3]) color(c_body) place_cap(corner);
+    if (caps) for (corner = [0:3]) color(c_body) place_cap(corner);
 
     for (sx = [-1, 1]) {
         color([c_body[0], c_body[1], c_body[2], ghost ? 0.30 : 1]) module_at(sx);
@@ -1186,7 +1330,7 @@ module rack_assembly(show_refs = true, ghost = false, platform = true,
 module base_under_detail() {
     color([0.55, 0.55, 0.55])
         translate([0, 0, 40 - seal_depth - eps]) linear_extrude(foam_t)
-            seal_ring_2d(foam_w);
+            seal_foam_2d();
     color(c_ref)
         translate([-purifier_w/2, -purifier_d/2, 52])
             cube([purifier_w, purifier_d, purifier_ref_h]);
@@ -1201,10 +1345,10 @@ module corner_detail() {
             color([0.90, 0.48, 0.12]) place_cap(0);
             intersection() {
                 purifier_model();
-                translate([118, 118, -40]) cube([68, 68, 80]);
+                translate([112, 112, -40]) cube([74, 74, 80]);
             }
         }
-        translate([118, 118, -32]) cube([68, 68, 57]);
+        translate([112, 112, -32]) cube([74, 74, 57]);
     }
 }
 
@@ -1356,7 +1500,7 @@ module cable_view() {
     for (x = host_slot_x)
         slot_outline(x, platform_y1 - host_slot_d/2, host_slot_w, host_slot_d,
                      platform_z1 + 1, c_wire_net);
-    cables(1, 0.55);
+    cables(1, 1);
 
     // one projected route per lane: rear port -> front port -> caddy top, AC out
     for (x = cable_notch_x) {
@@ -1366,34 +1510,43 @@ module cable_view() {
         flat_arrow(x, cable_notch_y + 4, 1, c_wire_dc);
         flat_arrow(x - 5, -cable_notch_y - 17, -1, c_wire_ac);
         for (sy = [-1, 1]) cable_notch_mark(x, sy);
-        for (sy = [-1, 1]) slot_outline(x - sy*cable_tie_dx, sy*cable_tie_y,
-                                        cable_tie_w, cable_tie_d,
-                                        base_top_z + 0.18, c_tie);
-        // seal-groove crossings: foam is segmented here, cable lies in the groove
-        for (yb = cable_cross_y)
-            color(c_cross) translate([x - 4.5, yb - 1, base_top_z + 0.20])
-                cube([9, 2, 0.03]);
+        for (sy = [-1, 1])
+            slot_outline(x - (x > 0 ? cable_tie_dx : -cable_tie_dx), sy*cable_tie_y,
+                         cable_tie_w, cable_tie_d,
+                         base_top_z + 0.18, c_tie);
+        // seal-wall break at each pass: rear DC only, front DC + AC
+        color(c_cross)
+            translate([x - (x > 0 ? 3 : -3) - seal_gap_dc_w/2,
+                       cable_cross_y[1] - 1, base_top_z + 0.20])
+                cube([seal_gap_dc_w, 2, 0.03]);
+        color(c_cross)
+            translate([x - (seal_gap_dc_w + seal_gap_ac_w)/2,
+                       cable_cross_y[0] - 1, base_top_z + 0.20])
+                cube([seal_gap_dc_w + seal_gap_ac_w, 2, 0.03]);
     }
 
     color(c_dark) {
-        translate([-320, 118, base_top_z + 1]) linear_extrude(0.8)
-            text("城下走线（板下投影）", size = 10, font = "Heiti SC");
-        color(c_cable) translate([-320, 103, base_top_z + 1]) linear_extrude(0.8)
-            text("点线 = 实际走线投影", size = 8, font = "Heiti SC");
-        color(c_wire_ac) translate([-320, 92, base_top_z + 1]) linear_extrude(0.8)
-            text("黑 = AC（仓底缺口低出）", size = 8, font = "Heiti SC");
-        translate([-320, 68, base_top_z + 1]) linear_extrude(0.8)
-            text("灰=DC、蓝=网线、黑=AC", size = 8, font = "Heiti SC");
-        translate([195, 182, base_top_z + 1]) linear_extrude(0.8)
-            text("后口 16 x 12 / 前口 12 x 12（各 6 处）", size = 9, font = "Heiti SC");
-        translate([195, -22, base_top_z + 1]) linear_extrude(0.8)
+        lz = platform_z1 + 20;
+        translate([-340, 118, lz]) linear_extrude(0.8)
+            text("板下走线投影", size = 10, font = "Heiti SC");
+        color(c_cable) translate([-340, 104, lz]) linear_extrude(0.8)
+            text("点线 = 实线投影", size = 8, font = "Heiti SC");
+        color(c_wire_ac) translate([-340, 92, lz]) linear_extrude(0.8)
+            text("黑 = AC（仓底低出）", size = 8, font = "Heiti SC");
+        translate([-340, 68, lz]) linear_extrude(0.8)
+            text("灰=DC 蓝=网线 黑=AC", size = 8, font = "Heiti SC");
+        translate([180, 182, lz]) linear_extrude(0.8)
+            text("后口 16 x 12 / 前口 12 x 12", size = 9, font = "Heiti SC");
+        translate([180, 170, lz]) linear_extrude(0.8)
+            text("红 = 密封墙断口（各 6 处）", size = 8, font = "Heiti SC");
+        translate([180, -22, lz]) linear_extrude(0.8)
             text("绸带孔 4 x 12（12 处）", size = 9, font = "Heiti SC");
-        color(c_tie) translate([195, -34, base_top_z + 1]) linear_extrude(0.8)
-            text("每线两侧各一孔", size = 7, font = "Heiti SC");
-        color(c_cross) translate([-320, 205, base_top_z + 1]) linear_extrude(0.8)
-            text("红 = 密封槽过线点 x12：泡棉断开，过线后小块补实", size = 7.5, font = "Heiti SC");
-        translate([-320, 193, base_top_z + 1]) linear_extrude(0.8)
-            text("线径 ≤5 走 6.5 x 3 槽内；AC 全程在电源侧，不进 +Y 排风", size = 7.5, font = "Heiti SC");
+        color(c_tie) translate([180, -34, lz]) linear_extrude(0.8)
+            text("每线外侧一孔，前后对称", size = 7, font = "Heiti SC");
+        color(c_cross) translate([-340, 205, lz]) linear_extrude(0.8)
+            text("红 = 密封墙断口：泡棉断开，过后补实", size = 7.5, font = "Heiti SC");
+        translate([-340, 193, lz]) linear_extrude(0.8)
+            text("线径 ≤5 走 5.4 x 3 槽；AC 全程在电源侧", size = 7.5, font = "Heiti SC");
     }
 }
 
@@ -1446,9 +1599,9 @@ module air_section_view() {
     stage_floor();
 }
 
-module air_view(z = platform_z1 + 6, z_b = 200, label_rot = 0) {
-    rack_assembly(true, true, true, false, true, false);
-    air_overlay(z, z_b, label_rot);
+module air_view(z = platform_z1 + 6, z_b = 8, label_rot = 0) {
+    rack_assembly(true, true, true, false, true, false, false, false);
+    air_overlay(z, z_b, platform_z1 + 12, label_rot);
     stage_floor(-40);
 }
 
@@ -1476,7 +1629,7 @@ module platform_detail() {
         translate([-160, -140, 78]) linear_extrude(0.8)
             text("2 L clips (orange) on the rear beam: push back 10 mm to lock", size = 7.5);
         translate([-160, -152, 78]) linear_extrude(0.8)
-            text("2 hang ears (orange) hook under the front beam", size = 7.5);
+            text("2 hang ears (orange) hook under the front beam; 277 high, 5 deep rear notch", size = 7.5);
         translate([-160, -164, 78]) linear_extrude(0.8)
             text("front lip 30 high; adapter pockets + tie slots at the far edge", size = 7.5);
     }
@@ -1505,15 +1658,15 @@ module assembly_view() {
 module check_gauge() {
     difference() {
         linear_extrude(8) rrect_2d(300, 200, 10);
-        translate([-70, 0, -1]) linear_extrude(10) rrect_2d(153, 53.5, 3);
-        translate([78, 0, -1]) linear_extrude(10) rrect_2d(38, 101.4, 2);
+        translate([-70, 0, -1]) linear_extrude(10) rrect_2d(150, 53, 3);
+        translate([78, 0, -1]) linear_extrude(10) rrect_2d(37, 101.4, 2);
         translate([60, -68, -1]) linear_extrude(10) square([16.4, 16.4], center = true);
         translate([105, -68, -1]) cylinder(d = 4.5, h = 10, $fn = 24);
         translate([105, -68, 3.5]) cylinder(d = 9.5, h = 5.6, $fn = 32);
         translate([-70, -88, 7.45]) linear_extrude(0.6)
-            text("SPARK 153", size = 4, halign = "center", valign = "center");
+            text("SPARK 150", size = 4, halign = "center", valign = "center");
         translate([78, -31, 7.45]) linear_extrude(0.6)
-            text("PSU 38x101", size = 4, halign = "center", valign = "center");
+            text("PSU 37x101", size = 4, halign = "center", valign = "center");
         translate([60, -82, 7.45]) linear_extrude(0.6)
             text("BOSS 16.4", size = 4, halign = "center", valign = "center");
         translate([120, -82, 7.45]) linear_extrude(0.6)

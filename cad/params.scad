@@ -49,13 +49,21 @@ base_tab_slot_d  = 6;
 base_tab_slot_y  = [18, 95];            // caddy-local y centres
 
 // -------------------------------------------------- duct feed / seal ---------
-// Rectangular gasket groove around the whole duct band, on a 16 mm seal skirt.
-groove_x         = 172;                 // groove outer edge, left and right
-groove_y0        = -23;                 // groove outer edge, front
-groove_y1        = 27;                  // groove outer edge, rear
-seal_w           = 6.5;
+// Continuous seal wall under the plate rim (the whole 216 pad window is inside
+// it): 6 thick x 12 high at 166 ... 172, with a 5.4 x 3 foam groove in the
+// underside.  5 x 5 foam, four segments, pressed to 3.  The wall breaks at the
+// 12 edge cable passes; loose foam pieces refill those gaps after cabling.
+// At the four x0/y0 print seams each joint gets a 10 mm half-width lap step so
+// the seam is not a straight leak and each foam piece butts into solid wall.
+seal_wall_in     = 166;
+seal_wall_w      = 6;
+seal_wall_out    = seal_wall_in + seal_wall_w;   // 172, 3 inside the plate edge
+seal_wall_h      = 12;                           // z0...12, same as the feet
+seal_wall_groove = 5.4;
+seal_groove_out  = seal_wall_out - (seal_wall_w - seal_wall_groove)/2;   // 171.7
+seal_groove_in   = seal_wall_in + (seal_wall_w - seal_wall_groove)/2;    // 166.3
 seal_depth       = 3;
-seal_skirt_w     = 16;
+seal_lap         = 10;                           // half-width lap at each seam
 foam_w           = 5;
 foam_t           = 5;
 foam_squash      = 2;
@@ -84,7 +92,7 @@ washer_t         = 1.0;
 
 // ---------------------------------------------------------- corner caps -----
 // Press-on caps: the L body stays 2 mm off the purifier side, two 2 x 10 x 20
-// PETG tongues hang in that gap and their 3 high x 75 deg barbs snap under the
+// PETG tongues hang in that gap and their 3 high x 66.6 deg barbs snap under the
 // top plate lower skin (z -18 = pad bottom -6 minus the 12 thick top plate).
 // No screws; the pad keeps only its corner slots.
 cap_clear        = 2;
@@ -98,26 +106,38 @@ cap_flange_t     = 2;                           // web fills the 2 mm gap
 cap_flange_z0    = cap_top_z - 8;               // 4
 cap_flange_z1    = cap_top_z;                   // 12
 cap_lead         = 5;                           // 5 mm lead-in on the wall top
-cap_finger_t     = 2;
+cap_finger_t     = 2.2;                         // face at 174.8, inside the plate edge
 cap_finger_w     = 10;
 cap_finger_len   = 20;                          // root at 2 down to the barb
 cap_finger_y0    = -61;
 cap_finger_z1    = 2;                           // finger root, under the web
-cap_barb_h       = 3;                           // barb is 3 high x 75 deg (0.8 deep)
+cap_barb_h       = 3;                           // barb is 3 high x 66.6 deg (1.3 deep)
 cap_preload      = 0.3;                         // barb shelf pressed into the skin
-cap_barb_d       = 0.8;                         // 1.2 body inset limits the barb
+cap_barb_d       = 1.3;                         // tip 173.5: 1.5 mm bite on 350, 1.0 on 349
 cap_finger_r     = 1.5;                         // root fillet
 cap_wing_w       = 14;
 cap_wing_h       = 8;
 cap_wing_t       = 2;
 cap_wing_gap     = 0.6;                         // free gap to the wall
+// Upper clamp lip on each wall inner face: rides the plate top with 0.3 preload
+// and clamps the plate between lip and barb.  The riser is fused into the wall
+// and the lip's 2 x 45 lower inner edge rides over the plate edge when pressing
+// on.
+cap_clamp_w      = 8;                           // along the wall
+cap_clamp_d      = 8;                           // inward over the plate top
+cap_clamp_y      = -28;                         // both lips: clear of the tie ear (>=145)
+cap_clamp_z0     = base_top_z - cap_preload;    // 19.7, pressed onto the plate top
+cap_clamp_z1     = 23.5;
+cap_clamp_lead   = 2;                           // 2 x 45 lead-in, lower inner edge
+cap_clamp_riser_z0 = 7;                         // riser root, above the AC cable
+cap_clamp_notch_d  = 3.2;                       // corner-cap lip relief in the tray
 cap_lift_w       = 12;
 cap_lift_d       = 8;
 cap_cable_cut_w  = 16;                          // cable pass under the cap wall
 cap_cable_cut_x0 = 34;                          // inboard edge, local from the corner
 cap_nut_recess_d   = 10;
 cap_nut_recess_depth = 3;
-pad_notch_w      = 6;
+pad_notch_w      = 2;                   // only the 2.2 tongue band, wall stays on the pad
 pad_ac_slot_w    = 12;                // pad relief under each AC
 pad_ac_slot_len  = 33;
 pad_notch_len    = 66;
@@ -151,7 +171,7 @@ duct_side_t      = 2;
 duct_h           = 160;
 duct_win_z0      = 25;
 duct_win_z1      = 175;
-win_w            = host_w;
+win_w            = host_w + 1.5;        // 52: 0.75 reveal each side
 plate_in         = 6;
 plate_t          = 4;
 plate_hole_d     = 6;
@@ -163,7 +183,7 @@ plate_hole_zpitch= 14.4;
 
 // --------------------------------------------------------------- duct cap ---
 duct_cap_w       = 167;
-duct_cap_d       = 44;
+duct_cap_d       = 41.5;                // rear edge 21.5: 0.5 ahead of the host front
 duct_cap_t       = 6;
 duct_cap_y0      = duct_y0 - 2;
 cap_z0           = base_top_z + mod_h;  // 180
@@ -172,14 +192,14 @@ stack_top        = cap_z0 + cap_h;      // 188
 watch_cap_w      = 175;
 watch_cap_d      = 60;
 watch_cap_y0     = 112;
-watch_cap_y1     = mod_y1;              // 172
+watch_cap_y1     = mod_y1 - 2;          // 170: 2 mm lift runway behind the host
 watch_cap_label  = "DGX SPARK x3";
 watch_cap_chamfer= 1.0;
 
 // ------------------------------------------------------------------ caddy ---
 caddy_w          = 45;                  // X
 caddy_d          = 113;                 // Y
-caddy_h          = 108;
+caddy_h          = 110;
 caddy_y0         = -143;
 caddy_y1         = -30;
 caddy_z0         = base_top_z;
@@ -187,10 +207,11 @@ caddy_wall       = 4;
 caddy_end_wall   = 6;
 caddy_slot_w     = 37;
 caddy_slot_d     = 101;
-caddy_slot_h     = 100;
-caddy_shelf_t    = 4;
+caddy_slot_h     = 102;
+caddy_shelf_t    = 4;                   // real top frame: slot stops under it
 caddy_floor_t    = 4;
-caddy_slot_cut_h = caddy_h - caddy_floor_t + 1;   // 105: cut through the top
+caddy_slot_cut_h = caddy_slot_h;        // 102: cut to the shelf underside
+caddy_lead       = 1;                   // 1 x 45 lead-in on the top opening
 caddy_top_open   = caddy_slot_w * caddy_slot_d;   // 3,737 mm2 top opening
 caddy_slot_z     = [caddy_floor_t];    // one layer, one PSU
 caddy_x          = [-135, -81, -27, 27, 81, 135];
@@ -202,7 +223,7 @@ caddy_notch_h    = 14;
 caddy_vent_w     = 5;
 caddy_vent_z     = [14, 60];
 caddy_vent_h     = 16;
-caddy_screw_x    = [3, 41];             // inner-wall screw, local x
+caddy_screw_x    = [3, 42];             // inner-wall screw, mirror-symmetric
 caddy_screw_y    = [9, 104];
 caddy_pilot_d    = 3.2;
 caddy_pilot_depth= 4.5;
@@ -221,7 +242,8 @@ caddy_tab_y      = base_tab_slot_y;
 // ------------------------------------------------------------ cable route ---
 // 12 edge pass-throughs on the host/caddy centre lines (6 rear y=+175, 6 front
 // y=-175), 3 x 45 top-rim entry chamfer.  12 tie slots flank every lane in the
-// front/rear fields, well outside the seal ring so they can be laced from below.
+// front/rear fields, well outside the perimeter seal wall so they can be laced
+// from below.
 cable_notch_w    = 16;
 cable_notch_front_w = 12;
 cable_notch_d    = 12;
@@ -230,25 +252,34 @@ cable_notch_chamfer = 3;
 cable_notch_x    = caddy_x;            // ±27/±81/±135
 cable_tie_w      = 4;
 cable_tie_d      = 12;
-cable_tie_dx     = 13;                 // offset beside each lane
+cable_tie_dx     = 16;                 // outboard offset of the tie beside a lane
 cable_tie_y      = 70;                 // front/rear tie fields
+// the tie sits 13 mm outboard of the wire (wire runs at x -/+3), so both edges
+// are symmetric: x -/+16 for every lane
 cable_tie_xy     = [for (x = cable_notch_x, sy = [-1, 1])
-                      [x + (sy > 0 || abs(x) == 27 ? -cable_tie_dx : cable_tie_dx),
+                      [x - (x > 0 ? cable_tie_dx : -cable_tie_dx),
                        sy*cable_tie_y]];
-cable_cross_y    = [groove_y0 + seal_w/2, groove_y1 - seal_w/2];
-// 10 x 8 skirt relief at each of the 12 seal crossings: only the DC runs in
-// it at z1.6, so the skirt (solid z0..12) is not pierced.
-cable_skirt_w    = 10;
-cable_skirt_h    = 8;
-cable_skirt_x    = [-122, -78, -24, 24, 78, 122];
+cable_cross_y    = [-(seal_wall_in + seal_wall_out)/2,
+                    (seal_wall_in + seal_wall_out)/2];   // ±169, wall centre
+// The seal wall breaks at the 12 edge passes: 16 wide around each DC lane
+// (x -/+3), 10 extra where the AC leaves (x +/+3) at the front.  The base plate
+// notch is 12/16 wide at the very edge; the wall gap is wider so no cable rubs
+// the wall.
+seal_gap_dc_w    = 16;
+seal_gap_ac_w    = 10;
+seal_lane_x      = [for (x = cable_notch_x) x - (x > 0 ? 3 : -3)];
 caddy_floor_cut_w = 22;               // AC floor pass, front-middle
-caddy_floor_cut_d = 36;
+caddy_floor_cut_d = 40;
+base_ac_cut_d    = 50;                // plate pass reaches the P-clamp pass
+caddy_pclamp_w   = 6.4;               // P-clamp pass directly above the AC lane
+caddy_pclamp_d   = 12;
+caddy_pclamp_y   = 48;                // local, directly above the under-floor AC
 
 // ------------------------------------------------------------- load pad -----
 plate_w          = 350;
 plate_d          = 350;
 pad_t            = 6;
-pad_window       = 208;
+pad_window       = 216;
 pad_cut          = 0;
 
 // ------------------------------------------------------------------ caps ----
@@ -318,11 +349,16 @@ lip_t            = 5;
 lip_x_in         = 86;                  // lip runs from here to the side edge
 adapter_w        = 42;
 adapter_d        = 28;
+adapter_pocket_w = adapter_w + 1;       // 43, 0.5 clearance per side
+adapter_pocket_d = adapter_d + 1;       // 29
 adapter_pocket_t = 2.2;
 adapter_x        = [-135, 135];
 adapter_pocket_y0= -104;                // 1 mm behind the lip
 adapter_tie_w    = 6;
 adapter_tie_d    = 12;
+adapter_foot_hole_w = 6;                // strap pass under each strap foot
+adapter_foot_hole_d = 12;
+adapter_foot_x   = 22.2;                // foot centre offset from adapter centre
 
 host_slot_w      = 14;
 host_slot_d      = 10;
@@ -380,7 +416,10 @@ ear_stem_t       = 3;
 ear_hook_l       = 8;
 ear_hook_drop    = 18;
 ear_grab_d       = 10;
-ear_grab_h       = 12;
+ear_grab_h       = 35;                  // grab top 277, 5 above the lip top
+ear_notch_d      = 5;                   // finger notch in the grab rear edge
+ear_notch_z0     = 265;
+ear_notch_z1     = platform_z1 + ear_grab_h;   // 277
 
 // equipment reference: CRS804 at the rear (ports +Y at 195), TP-Link in front
 crs_w            = 443;
@@ -402,6 +441,7 @@ mass_adapter     = 0.4;
 
 // --------------------------------------------------------------- derived ---
 function d2(a,b) = sqrt((a[0]-b[0])*(a[0]-b[0]) + (a[1]-b[1])*(a[1]-b[1]));
+function sq(v) = v*v;
 function rotd(a, p) = [p[0]*cos(a) - p[1]*sin(a), p[0]*sin(a) + p[1]*cos(a)];
 function rot2(k, p) = rotd(k*90, p);
 
@@ -419,14 +459,28 @@ caddy_tab_world  = [for (x = caddy_x, y = caddy_tab_y)
                       [x + (x > 0 ? caddy_w/2 : -caddy_w/2), caddy_y0 + y]];
 base_tab_slot_xy = [for (p = caddy_tab_world)
                       [p[0] + (p[0] > 0 ? -1 : 1 - base_tab_slot_d), p[1]]];
-win_x            = [28.5, 83.5, 138.5]; // window centres inside a duct, local
+win_x            = [29, 84, 139];       // window centres inside a duct, local
 host_x           = win_x;
 
 duct_slot_w      = 334;
-duct_slot_d      = 30;
+duct_slot_d      = 40;
+duct_slot_y      = 2;                   // centred under the 40 deep duct band
 base_slot_area   = duct_slot_w * duct_slot_d;
-post_z1          = post_z0 + post_h;   // 236
+post_z1          = post_z0 + post_h;    // 236
 post_xy          = [for (sx = [-1, 1], y = post_y) [sx*post_x, y]];
+
+// ------------------------------------------------- seal areas (doc data) -----
+// Purifier grille = 4 x Ø86 + Ø64 = 26,452 mm2.  Pad window 216^2 = 46,656 and
+// the 332^2 = 110,224 seal inner square contains it fully, so 100% of the
+// grille and 100% of the window are inside the seal; 0% outside.  The open
+// edge seam is 350^2 - 344^2 = 4,164 mm2 (8.9% of the window, 31.2% of the
+// 334 x 40 = 13,360 duct slot); the slot is now the only intended restriction
+// and is 28.6% of the window.  Window / seal inner = 42.3%.
+grille_area       = 4*3.14159265*43*43 + 3.14159265*32*32;   // 26,452
+seal_window_area  = pad_window * pad_window;
+seal_inner_area   = sq(2*seal_wall_in);
+seal_edge_area    = sq(base_w) - sq(2*seal_wall_out);	 // 4,164 edge seam
+seal_slot_area    = duct_slot_w * duct_slot_d;
 
 // ------------------------------------------------------------- validation ---
 module validate() {
@@ -445,7 +499,8 @@ module validate() {
     assert(mod_y1 == 172 && base_w/2 - mod_y1 == 3, "module 3 mm inside the deck edge");
     assert(2*mod_w == 334 && base_w/2 - 334/2 == 8, "modules leave 8 mm rims");
     assert(watch_cap_w == 175 && 2*watch_cap_w == base_w, "cap strips cover the deck");
-    assert(watch_cap_y1 == mod_y1 && watch_cap_y1 - watch_cap_y0 == 60, "cap strip depth");
+    assert(watch_cap_y1 == mod_y1 - 2 && watch_cap_y1 - watch_cap_y0 == 58,
+           "cap strip 2 mm lift runway");
     assert(duct_h + base_top_z == cap_z0, "duct height");
     assert(cap_z0 == 180 && stack_top == 188, "cap height");
     assert(rod_z_top - (stack_top - cap_nut_recess_depth) >= 4, "thumb nut engagement");
@@ -455,39 +510,63 @@ module validate() {
     assert(abs(rod_x[0]) + boss_w/2 <= base_w/2, "outer boss inside the deck");
     assert(duct_d == 40 && duct_y0 == -18, "duct band");
     assert(duct_cap_w == mod_w && duct_cap_d >= duct_d, "duct cap covers the duct");
+    assert(duct_cap_y0 + duct_cap_d == 21.5, "duct cap rear edge 0.5 ahead of the host");
     assert(len(caddy_x) == 6, "six caddies");
     for (x = caddy_x)
         assert(abs(x) + caddy_w/2 <= base_w/2 - 3, "caddy inside the deck");
     assert(caddy_y0 >= -base_d/2 + 3 && caddy_y1 <= 0, "caddy row in the front band");
     assert(abs(caddy_x[3] - caddy_x[2]) == 54, "caddy pitch");
     assert(caddy_slot_w > 35.2 && caddy_slot_d > 99 && caddy_slot_h > 99, "PSU fits");
-    assert(caddy_slot_z[0] + caddy_slot_cut_h > caddy_h, "slot cuts through the caddy top");
+    assert(caddy_slot_h - psu_h >= 3, "PSU headroom >= 3");
+    assert(caddy_slot_z[0] + caddy_slot_cut_h == caddy_h - caddy_shelf_t,
+           "slot stops under the top shelf");
+    assert(caddy_slot_cut_h == caddy_slot_h && caddy_shelf_t == 4, "top shelf is real");
+    assert(caddy_lead == 1 && caddy_slot_w <= caddy_w - 2*caddy_wall, "top opening lead-in");
     assert(caddy_top_open >= 1200, "caddy top opening >= 1200 mm2");
     assert(caddy_slot_w - psu_t >= 1 && caddy_slot_d - psu_w >= 1,
            "35.2 x 99 x 99 PSU drops to the cavity floor (>= 1 mm/side)");
     assert(caddy_slot_w + 2*caddy_wall == caddy_w, "caddy X layout");
+    assert(caddy_screw_x[0] + caddy_screw_x[1] == caddy_w, "screw mirror symmetry");
+    assert(12 + 33 == caddy_w, "end vent mirror symmetry");
     assert(caddy_slot_d + 2*caddy_end_wall == caddy_d, "caddy Y layout");
     assert(caddy_y0 - caddy_hook_len >= -170, "hook tip inside the deck");
     assert(caddy_h == caddy_floor_t + caddy_slot_h + caddy_shelf_t, "caddy stack");
     assert(len(caddy_slot_z) == 1 && len(caddy_hook_z) == 1, "one PSU and one hook per caddy");
-    assert(groove_x <= base_w/2 - 3, "groove inside the deck");
-    assert(groove_y0 >= -base_d/2 + 3 && groove_y1 <= base_d/2 - 3, "groove inside the deck");
-    assert(seal_skirt_w > seal_w && seal_skirt_w >= 16 - 0.01, "skirt wider than the groove");
-    assert(groove_y1 - groove_y0 > duct_d, "groove surrounds the duct");
-    assert(duct_slot_w/2 < groove_x, "feed slot inside the seal ring");
+    assert(seal_wall_out == base_q - 3, "seal wall 3 mm inside the plate edge");
+    assert(seal_wall_in == 166 && seal_wall_w == 6 && seal_wall_h == 12, "seal wall 6 x 12 at 166");
+    assert(seal_wall_groove < seal_wall_w && seal_wall_groove > foam_w,
+           "foam groove inside the wall");
+    assert(seal_lap == 10, "10 mm seam lap");
+    assert(pad_window == 216 && pad_window/2 <= seal_wall_in - 50,
+           "window inside the seal wall");
+    assert(seal_window_area == 46656 && seal_inner_area == 110224, "seal areas");
+    assert(seal_edge_area == 4164, "edge seam area");
+    assert(seal_slot_area == 13360 && seal_slot_area > seal_window_area/4,
+           "slot is the intended restriction");
+    assert(duct_slot_w/2 <= seal_wall_out - 1 && duct_slot_d < 2*seal_wall_in,
+           "feed slot inside the seal wall");
+    assert(duct_slot_y + duct_slot_d/2 <= duct_y1 + 0.01 && duct_slot_y - duct_slot_d/2 >= duct_y0 - 0.01,
+           "feed slot under the whole duct band");
+    assert(seal_gap_dc_w == 16 && seal_gap_ac_w == 10, "wall cable gaps");
+    for (x = cable_notch_x) {
+        let(lx = x - (x > 0 ? 3 : -3))
+            assert(abs(lx - x) + 3.1 <= seal_gap_dc_w/2, "gap covers the DC lane");
+    }
     assert(win_x[0] - win_w/2 >= 3, "first window clear of the end rib");
+    assert(win_w == host_w + 1.5, "window 0.75 reveal per side");
     assert(caddy_z0 + caddy_h + 10 + caddy_hook_t/2 <= platform_z0, "hook below the platform");
-    // cable route: notches clear the corner caps by >=20 and stay out of the seal
+    // cable route: notches clear the corner caps by >=20 and cross the seal wall
     assert(cable_notch_w == 16 && cable_notch_d == 12, "cable notch 16 x 12");
     assert(cable_notch_front_w == 12, "front notch 12 wide");
     assert(cable_notch_y == base_q, "notches open on the plate edges");
     assert(base_q - (abs(cable_notch_x[5]) + cable_notch_w/2) >= 20,
            "edge notch clear of the corner cap");
-    assert(cable_notch_y - cable_notch_d > groove_y1 + 20, "edge notch clear of the seal ring");
+    assert(cable_notch_y - cable_notch_d < seal_wall_out, "edge notch crosses the seal wall");
     for (x = cable_notch_x)
         assert(abs(x) + cable_notch_w/2 <= base_q - 3, "notch inside the deck edge");
-    // tie slots sit beside each lane, outside the seal, inside the host/caddy floor
-    assert(abs(cable_tie_y) - cable_tie_d/2 > groove_y1 + 3, "tie slot outside the seal ring");
+    // tie slots sit 13 outboard of each lane, outside the wall, inside the floor
+    assert(cable_tie_dx == 16, "tie 13 outboard of the wire at x -/+3");
+    assert(abs(cable_tie_y) + cable_tie_d/2 < seal_wall_in, "tie slot inside the seal wall");
     assert(abs(cable_tie_y) - cable_tie_d/2 > 30, "tie slot in the front/rear field");
     assert(cable_tie_dx + cable_tie_w/2 <= slot_w/2, "tie slot inside a host slot");
     assert(cable_tie_dx + cable_tie_w/2 <= caddy_w/2 - caddy_wall, "tie slot inside the caddy floor");
@@ -495,18 +574,18 @@ module validate() {
            "tie slot clear of the edge notches");
     for (p = cable_tie_xy)
         assert(abs(p[0]) <= base_q - 3 && abs(p[1]) <= base_q - 3, "tie slot inside the deck");
-    assert(cable_skirt_h < base_plate_z0, "skirt relief below the plate");
     assert(caddy_floor_cut_w < caddy_w - 2*caddy_wall, "AC floor cut inside the caddy");
     assert(caddy_floor_cut_d < caddy_d - caddy_end_wall, "AC floor cut short of the rear wall");
-    for (xc = cable_skirt_x)
-        assert(abs(xc) + cable_skirt_w/2 <= base_q - 3, "skirt relief inside the deck");
+    assert(caddy_pclamp_w == 6.4 && caddy_pclamp_d == 12, "P-clamp pass 6.4 x 12");
+    for (xc = seal_lane_x)
+        assert(abs(xc) + seal_gap_dc_w/2 <= base_q - 3, "wall gap inside the deck");
     for (p = feet_xy)
         assert(abs(p[0]) > 120 || abs(p[1]) > 120, "foot clear of the cap flange");
-    assert(seal_w > foam_w && seal_depth < foam_t && foam_t - seal_depth == foam_squash,
+    assert(seal_wall_groove > foam_w && seal_depth < foam_t && foam_t - seal_depth == foam_squash,
            "foam in the groove");
-    assert(groove_y1 - groove_y0 <= 50, "seal rectangle");
+    assert(pad_window/2 < seal_wall_in - 6, "window clear of the wall");
     assert(caddy_slot_w > 35.2 && caddy_slot_d > 99, "PSU checks");
-    assert(pad_window/2 + 6 <= duct_y1 + 4 || true, "pad window under the duct");
+    assert(ear_notch_d <= ear_grab_d/2 && ear_notch_z1 <= ear_grab_h + platform_z1, "ear rear notch");
     assert(base_slot_area >= 8000, "plenum feed area");
     assert(len(post_xy) == 4, "four posts");
     for (p = post_xy) {
@@ -543,13 +622,19 @@ module validate() {
     for (x = adapter_x)
         assert(abs(x) + adapter_w/2 <= lip_x_in + 70, "adapter behind the lip run");
     assert(adapter_pocket_y0 > platform_y0 + lip_t, "pocket behind the lip");
-    assert(adapter_pocket_y0 + adapter_d <= post_y[0], "adapter pocket forward of the front beam");
-    assert(adapter_x[1] - adapter_x[0] == 270, "adapter pair spread");
-    for (x = adapter_x) {
-        assert(abs(x) + adapter_w/2 <= platform_half_w - 3, "adapter inside the half");
-        assert(abs(x) + adapter_tie_w/2 <= platform_half_w - 3, "adapter tie inside the half");
-    }
+    assert(adapter_pocket_y0 + adapter_pocket_d <= post_y[0], "adapter pocket forward of the front beam");
+    assert(adapter_pocket_w == adapter_w + 1 && adapter_pocket_d == adapter_d + 1,
+           "adapter pocket 0.5 clearance per side");
+    for (x = adapter_x)
+        assert(abs(x) + adapter_pocket_w/2 <= platform_half_w - 3, "pocket inside the half");
     assert(adapter_pocket_t < platform_t, "pocket shallow");
+    for (x = adapter_x, sx = [-1, 1])
+        let(hx = x + sx*adapter_foot_x) {
+            assert(abs(hx) + adapter_foot_hole_w/2 <= platform_half_w - 3,
+                   "strap foot hole inside the half");
+            assert(abs(hx) - adapter_foot_hole_w/2 > lip_x_in, "strap foot hole outside the lip");
+        }
+    assert(adapter_foot_hole_w == 6 && adapter_foot_hole_d == 12, "strap pass 6 x 12");
     assert(host_slot_d == 10 && host_slot_w == 14, "6 host slots 14 x 10");
     assert(len(host_slot_x) == 6, "six host slots");
     assert(host_slot_x[5] + host_slot_w/2 < uplink_slot_x - uplink_slot_w/2, "uplink clear of the last host slot");
@@ -572,6 +657,11 @@ module validate() {
     assert(ear_x + ear_w/2 + 5 <= h2c_bed_x - 2*print_margin, "hang ear inside the bed");
     assert(ear_y0 >= platform_y0 + 3, "ear inside the front field");
     assert(platform_z1 + ear_grab_h <= 286, "grab below 286");
+    assert(ear_grab_h == 35 && ear_notch_z1 == platform_z1 + ear_grab_h,
+           "grab top 277, above the lip top 272");
+    assert(ear_notch_z1 - ear_notch_z0 == 12 && ear_notch_d == 5, "12 high x 5 rear finger notch");
+    assert(lip_x_in + lip_t <= platform_half_w && platform_z1 + lip_h < ear_notch_z1,
+           "lip top below the grab top");
     assert(ear_hook_drop == beam_h + 3, "hook reaches below the beam");
     assert(ear_hook_l <= beam_notch_d + clip_slide, "hook toe seats under the beam");
     assert(clip_nose_l <= beam_slot_d + tab_toe_t + 1, "nose over the tab toe");
@@ -604,7 +694,8 @@ module validate() {
 
     assert(cap_origin == base_q + cap_clear && cap_clear == 2, "cap body 2 mm off the purifier side");
     assert(cap_origin + cap_wall_t == base_q + 5, "cap body 5 mm proud of the deck edge");
-    assert(cap_finger_t == 2 && cap_finger_w == 10 && cap_finger_len == 20, "snap tongue 2 x 10 x 20");
+    assert(cap_finger_t == 2.2 && cap_finger_w == 10 && cap_finger_len == 20,
+           "snap tongue 2.2 x 10 x 20, face at 174.8");
     assert(cap_finger_z1 <= cap_flange_z0, "tongue root strain zone clear of the web");
     assert(cap_finger_z1 - cap_barb_z1 >= cap_finger_len - 0.5, "finger length reaches the barb");
     assert(cap_lip_z0 == -(pad_t + purifier_top_t), "barb shelf under the top plate lower skin");
@@ -612,8 +703,8 @@ module validate() {
     assert(cap_barb_z1 > cap_lip_z0 && cap_barb_z1 <= cap_lip_z0 + 0.5, "preload 0.3");
     assert(cap_barb_z0 - 0.5 > cap_bottom_z, "0.5 press-down stays clear of the cap bottom");
     assert(cap_barb_z0 > cap_bottom_z, "barb clear of the cap bottom");
-    assert(cap_barb_h == 3 && cap_barb_d == 0.8, "3 high x 75 deg barb, 0.8 deep");
-    assert(cap_origin - cap_finger_t - cap_barb_d <= base_q, "barb tip inside 175");
+    assert(cap_barb_h == 3 && cap_barb_d == 1.3, "3 high x 66.6 deg barb, 1.3 deep");
+    assert(cap_origin - cap_finger_t - cap_barb_d <= base_q - 0.2, "barb tip inside 174.8");
     assert(cap_origin - cap_finger_t - cap_barb_d >= base_q - pad_notch_w, "barb over the pad corner slot");
     assert(cap_finger_y0 >= -pad_notch_len && cap_finger_y0 + cap_finger_w <= 0,
            "tongue inside the pad corner slot");
@@ -622,6 +713,24 @@ module validate() {
     assert(thumb_nut_flute_off - thumb_nut_flute_r < thumb_nut_d/2, "knurl rooted in the body");
     assert(cap_wing_w == 14 && cap_wing_h == 8, "release wing 14 x 8");
     assert(cap_lift_w == 12 && cap_lift_d == 8, "lift finger notch 12 x 8");
+    assert(cap_clamp_w == 8 && cap_clamp_d == 8, "clamp lip 8 x 8");
+    assert(cap_clamp_z0 == base_top_z - cap_preload && cap_clamp_z1 == 23.5, "lip 19.7...23.5");
+    assert(cap_clamp_z0 > cap_top_z && cap_clamp_z0 - cap_top_z >= 7,
+           "lip above the cap top, clear of the wall lead-in");
+    assert(cap_clamp_lead == 2 && cap_clamp_lead < cap_clamp_d, "2 x 45 lower lead-in");
+    assert(cap_clamp_riser_z0 < cap_flange_z1 && cap_clamp_riser_z0 >= cap_flange_z0,
+           "riser fused into the wall / flange");
+    assert(cap_clamp_y - cap_clamp_w/2 >= -cap_w && cap_clamp_y + cap_clamp_w/2 <= -20,
+           "lips inside the wall, 20 clear of the corner");
+    assert(cap_origin - cap_clamp_d <= seal_wall_out, "lip presses over the seal wall");
+    assert(cap_origin - cap_clamp_d >= seal_wall_in - 1, "lip tip stays over the wall");
+    assert(cap_origin + cap_clamp_y + cap_clamp_w/2 <= mod_w - 10,
+           "tray notch leaves 10 mm to the module end");
+    assert(mod_d - cap_clamp_notch_d == 146.8, "tray notch starts under the lip");
+    assert(cap_origin + cap_clamp_y - cap_clamp_w/2 >= 144.5, "lip clear of the tie ear");
+    assert(cap_origin + cap_clamp_y + cap_clamp_w/2 <= 153.5, "lip inside the boss relief");
+    assert(cap_clamp_y - cap_clamp_w/2 <= -cap_flange_w, "lip clear of the corner web");
+    assert(cap_clamp_riser_z0 > _ac_top(), "riser above the AC cable");
     assert(caddy_tab_w == 10 && caddy_tab_t == 4 && caddy_tab_l == 6, "caddy down hook 10 x 4 x 6");
     assert(base_tab_slot_w - caddy_tab_w == 2 && base_tab_slot_d - caddy_tab_t == 2,
            "1 mm hook clearance per side");
@@ -644,7 +753,14 @@ module report() {
     echo(str("CHECK|module_span|", "-167..167"));
     echo(str("CHECK|duct_span|", duct_y0, "..", duct_y1));
     echo(str("CHECK|caddy_span|", caddy_x[0], "..", caddy_x[5]));
-    echo(str("CHECK|groove|", groove_x, " x ", groove_y0, "..", groove_y1));
+    echo(str("CHECK|seal_wall|", seal_wall_in, "..", seal_wall_out, " x ", seal_wall_h));
+    echo(str("CHECK|seal_window_mm2|", seal_window_area));
+    echo(str("CHECK|seal_inner_mm2|", seal_inner_area));
+    echo(str("CHECK|seal_edge_seam_mm2|", seal_edge_area));
+    echo(str("CHECK|seal_edge_vs_slot_pct|", 100*seal_edge_area/seal_slot_area));
+    echo(str("CHECK|seal_slot_mm2|", seal_slot_area));
+    echo(str("CHECK|slot_vs_window_pct|", 100*seal_slot_area/seal_window_area));
+    echo(str("CHECK|seal_grille_inside_pct|", "100"));
     echo(str("CHECK|stack_top|", stack_top));
     echo(str("CHECK|platform_total_h|", platform_z1 + crs_h));
     echo(str("CHECK|platform_overhang_x|", (platform_w - base_w)/2));
@@ -655,5 +771,7 @@ module report() {
     echo(str("CHECK|caddy_top_open|", caddy_top_open));
     echo(str("CHECK|barb_angle_deg|", atan(cap_barb_h / cap_barb_d)));
     echo(str("CHECK|cable_notch_cap_gap|", base_q - (abs(cable_notch_x[5]) + cable_notch_w/2)));
-    echo(str("CHECK|cable_tie_seal_gap|", abs(cable_tie_y) - cable_tie_d/2 - groove_y1));
+    echo(str("CHECK|barb_tip|", cap_origin - cap_finger_t - cap_barb_d));
+    echo(str("CHECK|ear_grab_top|", platform_z1 + ear_grab_h));
+    echo(str("CHECK|caddy_slot_h|", caddy_slot_h));
 }
